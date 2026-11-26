@@ -75,3 +75,5 @@ Not changed (needs Hussain's decision): launcher icon / loading-screen D mark ar
 - 19:33 build OK (check_session_assets OK). APK zipaligned, v2/v3 signer a40da80a...5dc (same as test7), aapt2: com.futuremagic.deck 26 / 0.1-test8, no debuggable,
   adaptive icon has monochrome, roundIcon set, about_version Test 8. /workspace/future-magic-deck-0.1-test8.apk 172056414 bytes
   sha256 091a5629651baabd63ffd2ca85cc704c841bfbb532502da894bee7371aefb7a9. Next: commit, release.
+- 19:38 committed 1c206ab. GitHub release v0.1-test8 created (futuremagic-apps/future-magic-deck-apk), download URL HTTP 200, content-length 172056414, first MB cmp match.
+  Deleted /workspace/future-magic-deck-0.1-test7.apk. DONE.
