@@ -1,3 +1,15 @@
+> # Future Magic Deck — accessibility-first fork
+>
+> **Future Magic Deck** is a local, accessibility-first fork of **DroidDeck** (below),
+> built so that a blind user running a screen reader (e.g. Jieshuo) can operate the
+> launcher and start Steam Gaming Mode without sighted help. It is a derivative work of
+> DroidDeck and, like DroidDeck, is licensed under the **GNU GPL v3.0** (see `LICENSE`).
+> Upstream project: https://github.com/Droid-Deck/DroidDeck. See `NOTICE` for attribution
+> and `CHANGES.md` for the full list of changes. The app name and id (`com.futuremagic.deck`)
+> are placeholders and can be changed before distribution.
+>
+> The original DroidDeck README follows unchanged.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="artwork/droiddeck-banner-dark.svg">

@@ -186,6 +186,7 @@ internal fun SetupPanel(
     var editSgdbKey by remember { mutableStateOf(false) }
     var editDownloadPrefix by remember { mutableStateOf(false) }
     var editDownloadProxy by remember { mutableStateOf(false) }
+    var showSteamSignIn by remember { mutableStateOf(false) }
     if (editSgdbKey) SgdbKeyDialog(s.sgdbUserKey, onSave = { a.onSgdbKey(it); editSgdbKey = false }, onDismiss = { editSgdbKey = false })
 
     if (editDownloadPrefix) TextEntryDialog(
@@ -198,6 +199,7 @@ internal fun SetupPanel(
         onDismiss = { editDownloadProxy = false },
         onSave = { a.onDownloadProxy(it); editDownloadProxy = false },
     )
+    if (showSteamSignIn) SteamSignInDialog(onClose = { showSteamSignIn = false })
     val tabs = SettingsSection.entries.map { stringResource(it.title) }
     var tab by rememberSaveable { mutableStateOf(SetupTabs.openSection?.ordinal ?: if (SetupTabs.openLauncher) LAUNCHER_TAB else OVERVIEW_TAB) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -411,6 +413,16 @@ internal fun SetupPanel(
                             }
                         }
                         SettingsGroup(stringResource(R.string.setup_runtime)) { runtimeCheck(false) }
+                        // Future Magic Deck: accessibility-first additions, kept next to the account check.
+                        ScreenReaderSettingsGroup()
+                        SettingsGroup(stringResource(R.string.sr_signin_open)) {
+                            ActionRow(
+                                stringResource(R.string.sr_signin_open),
+                                stringResource(R.string.sr_signin_hint),
+                                stringResource(R.string.sr_signin_open),
+                                onClick = { showSteamSignIn = true },
+                            )
+                        }
                         SteamIntegrationGroup(s.integration, s.integrationFocus, a.onIntegration, a.onIntegrationAppInfo, a.onIntegrationLocation)
                     }
                     PERFORMANCE_TAB -> {

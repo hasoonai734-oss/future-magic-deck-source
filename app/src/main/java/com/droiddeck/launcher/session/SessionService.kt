@@ -566,6 +566,9 @@ class SessionService : Service() {
                 pruneSystemVulkanRuntime()
             }
             SessionFiles.stage(this, root, startsSession = true)
+            // Future Magic Deck: publish the player's Steam screen-reader choice so the guest service
+            // (droiddeck-screenreader) reads it before Steam's Gaming Mode starts.
+            runCatching { com.droiddeck.launcher.a11y.SteamScreenReader.publishForSession(this) }
         } catch (error: Exception) {
             Log.e(TAG, "Could not prepare the session graphics runtime", error)
             failSession(gen, "GRAPHICS_RUNTIME_FAILED", getString(R.string.session_graphics_runtime_failed), -1)
@@ -2371,7 +2374,11 @@ class SessionService : Service() {
                     com.droiddeck.launcher.stores.gog.GogComet.end(stoppedSession)
                     auxiliary.forEach { (pid, started) -> teardown(pid, started) }
                     if (prootPid > 1) teardown(prootPid)
-                    killGuestLeftovers()
+                    // LIFE-1: a new session may have started while this teardown waited on Steam.
+                    // Only sweep leftovers when this generation still owns the session, so the
+                    // sweep can't kill the new session's guest processes.
+                    if (stoppedGen == sessionGen && !SessionState.running) killGuestLeftovers()
+                    else Log.i(TAG, "skipping leftover sweep: session $sessionGen started while $stoppedGen was stopping")
                     pruneSystemVulkanRuntime()
                     finishSessionStop(status, stoppedGen, collectEnded)
                     if (launcherEnded) importLauncherGames()

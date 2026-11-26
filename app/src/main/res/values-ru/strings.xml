@@ -7,7 +7,7 @@
     <string name="steamvr_recovery_cancel">Не закрывать</string>
     <string name="steamvr_recovery_restarting">Сброс графики и повторный запуск SteamVR…</string>
     <string name="steamvr_recovery_failed">Не удалось автоматически перезапустить DroidDeck. Полностью закройте приложение и откройте его снова.</string>
-    <string name="app_name">DroidDeck</string>
+    <string name="app_name">Future Magic Deck</string>
     <string-array name="loading_hints">
         <item>При первом запуске загружается Steam. Это может занять несколько минут.</item>
         <item>Ваш контроллер отображается в Steam как контроллер Steam Deck. В настройках сеанса переключите его на Steam Controller, DualShock 4, DualSense или геймпад Xbox 360; изменение вступит в силу со следующего сеанса.</item>

@@ -1,0 +1,607 @@
+#!/usr/bin/python3
+# Future Magic Deck: a stand-in for the screen reader half of steamos-manager's user daemon.
+#
+# Steam's Gaming Mode (-steamdeck -steamos3) shows and drives its screen reader through
+# com.steampowered.SteamOSManager1.ScreenReader0/ScreenReader1 on the session bus. On SteamOS
+# those are served by steamos-manager (holo/steamos-manager, screenreader.rs + manager/user.rs),
+# which starts Orca and writes Orca's user-settings.conf. This service implements the same two
+# interfaces and the same Orca settings mapping, without systemd: it supervises Orca and
+# speech-dispatcher (eSpeak-NG, Arabic by default) directly, as droiddeck-session runs no init.
+#
+# The Android app shares one request file with it (written by ScreenReaderPrefs on the Android
+# side) so the app's own "Steam screen reader" switch works before and during a session.
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+BUS_NAME = "com.steampowered.SteamOSManager1"
+PATH = "/com/steampowered/SteamOSManager1"
+IFACE0 = "com.steampowered.SteamOSManager1.ScreenReader0"
+IFACE1 = "com.steampowered.SteamOSManager1.ScreenReader1"
+
+PITCH_DEFAULT = 5.0
+RATE_DEFAULT = 50.0
+VOLUME_DEFAULT = 10.0
+LOCALE_DEFAULT = "ar"
+
+ACTIONS = [
+    "stop_talking", "read_next_word", "read_previous_word", "read_next_item", "read_previous_item",
+    "move_to_next_landmark", "move_to_previous_landmark", "move_to_next_heading",
+    "move_to_previous_heading", "toggle_mode",
+]
+MODES = ["browse", "focus"]
+
+# Key chords steamos-manager sends through uinput for each action (screenreader.rs trigger_action).
+# There is no /dev/uinput in the proot guest, so they go to the X server Steam draws on via xdotool.
+ACTION_KEYS = {
+    "read_next_word": ["ctrl+Right"],
+    "read_previous_word": ["ctrl+Left"],
+    "read_next_item": ["Down"],
+    "read_previous_item": ["Up"],
+    "move_to_next_landmark": ["m"],
+    "move_to_previous_landmark": ["shift+m"],
+    "move_to_next_heading": ["h"],
+    "move_to_previous_heading": ["shift+h"],
+    "toggle_mode": ["Insert+a"],
+}
+
+XML = """
+<node>
+  <interface name="%(i0)s">
+    <property name="Enabled" type="b" access="readwrite"/>
+    <property name="Rate" type="d" access="readwrite"/>
+    <property name="Pitch" type="d" access="readwrite"/>
+    <property name="Volume" type="d" access="readwrite"/>
+    <property name="Mode" type="u" access="readwrite"/>
+    <property name="Voice" type="s" access="readwrite"/>
+    <property name="VoiceLocales" type="as" access="read"/>
+    <property name="VoicesForLocale" type="a{sas}" access="read"/>
+    <method name="TriggerAction">
+      <arg type="u" name="action" direction="in"/>
+      <arg type="t" name="timestamp" direction="in"/>
+    </method>
+  </interface>
+  <interface name="%(i1)s">
+    <property name="Enabled" type="b" access="readwrite"/>
+    <property name="Rate" type="d" access="readwrite"/>
+    <property name="Pitch" type="d" access="readwrite"/>
+    <property name="Volume" type="d" access="readwrite"/>
+    <property name="Mode" type="s" access="readwrite"/>
+    <property name="VoiceLocales" type="as" access="read"/>
+    <property name="VoiceLocale" type="s" access="readwrite"/>
+    <property name="Voice" type="s" access="readwrite"/>
+    <method name="GetVoices">
+      <arg type="as" name="voices" direction="out"/>
+    </method>
+    <method name="GetVoicesForLocale">
+      <arg type="s" name="locale" direction="in"/>
+      <arg type="as" name="voices" direction="out"/>
+    </method>
+    <method name="TriggerAction">
+      <arg type="s" name="action" direction="in"/>
+      <arg type="t" name="timestamp" direction="in"/>
+    </method>
+  </interface>
+</node>
+""" % {"i0": IFACE0, "i1": IFACE1}
+
+
+def log(message):
+    print("droiddeck-screenreader: " + message, file=sys.stderr, flush=True)
+
+
+def home():
+    return Path(os.environ.get("FMD_SR_HOME") or os.environ.get("HOME") or "/root")
+
+
+def config_dir():
+    return home() / ".config/futuremagic-deck"
+
+
+def request_path():
+    return config_dir() / "screenreader.json"
+
+
+def state_path():
+    return config_dir() / "screenreader-state.json"
+
+
+def orca_settings_path():
+    data = os.environ.get("XDG_DATA_HOME") or str(home() / ".local/share")
+    return Path(data) / "orca/user-settings.conf"
+
+
+def speechd_conf_path():
+    conf = os.environ.get("XDG_CONFIG_HOME") or str(home() / ".config")
+    return Path(conf) / "speech-dispatcher/speechd.conf"
+
+
+def clamp(value, low, high):
+    return max(low, min(high, float(value)))
+
+
+def write_atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+def speechd_config(locale):
+    # A user speechd.conf replaces the system one, so it names everything speech-dispatcher needs.
+    # PULSE_SERVER (set by the app for every guest process) routes it into the session's
+    # PulseAudio, the same DirectAudio/AAudio sink game audio uses.
+    return "\n".join([
+        "# Written by droiddeck-screenreader (Future Magic Deck). Rewritten on every start.",
+        'AudioOutputMethod "pulse"',
+        'AudioPulseServer "default"',
+        "Timeout 0",
+        'DefaultModule "espeak-ng"',
+        'AddModule "espeak-ng" "sd_espeak-ng" "espeak-ng.conf"',
+        'DefaultLanguage "%s"' % locale,
+        'LanguageDefaultModule "%s" "espeak-ng"' % locale,
+        'LanguageDefaultModule "en" "espeak-ng"',
+        'DefaultPunctuationMode "some"',
+        "SymbolsPreproc \"char\"",
+        "",
+    ])
+
+
+def default_map():
+    return {}
+
+
+def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None, locale=None, voice=None):
+    """Same keys steamos-manager edits: general.enableSpeech and profiles.default.voices.default."""
+    try:
+        data = json.loads(path.read_text())
+        if not isinstance(data, dict):
+            data = {}
+    except (OSError, ValueError):
+        data = {}
+    general = data.setdefault("general", {})
+    general.setdefault("speechServerFactory", "orca.speechdispatcherfactory")
+    general.setdefault("speechServerInfo", ["espeak-ng", "espeak-ng"])
+    general.setdefault("enableSpeech", True)
+    if enabled is not None:
+        general["enableSpeech"] = bool(enabled)
+    profile = data.setdefault("profiles", {}).setdefault("default", {})
+    profile.setdefault("profile", ["Default", "default"])
+    default_voice = profile.setdefault("voices", {}).setdefault("default", {})
+    default_voice["established"] = True
+    if rate is not None:
+        default_voice["rate"] = rate
+    if pitch is not None:
+        default_voice["average-pitch"] = pitch
+    if volume is not None:
+        default_voice["gain"] = volume
+    if locale is not None or voice is not None:
+        family = default_voice.setdefault("family", {})
+        if locale is not None:
+            lang, _, dialect = locale.partition("-")
+            family["lang"] = lang
+            family["dialect"] = dialect
+        if voice is not None:
+            family["name"] = voice
+    write_atomic(path, json.dumps(data, indent=4, ensure_ascii=False))
+    return data
+
+
+def read_orca_values(path):
+    try:
+        data = json.loads(path.read_text())
+        voice = data["profiles"]["default"]["voices"]["default"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    out = {}
+    for key, name in (("rate", "rate"), ("average-pitch", "pitch"), ("gain", "volume")):
+        if isinstance(voice.get(key), (int, float)):
+            out[name] = float(voice[key])
+    family = voice.get("family") or {}
+    if isinstance(family.get("name"), str):
+        out["voice"] = family["name"]
+    if isinstance(family.get("lang"), str) and family["lang"]:
+        out["locale"] = family["lang"] + ("-" + family["dialect"] if family.get("dialect") else "")
+    return out
+
+
+def list_voices():
+    """{locale: [voice names]} from espeak-ng, the only synthesizer the runtime ships."""
+    voices = {}
+    exe = shutil.which("espeak-ng")
+    if exe:
+        try:
+            out = subprocess.run([exe, "--voices"], capture_output=True, text=True, timeout=10).stdout
+            for line in out.splitlines()[1:]:
+                parts = line.split()
+                if len(parts) >= 4:
+                    voices.setdefault(parts[1], []).append(parts[3])
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if not voices.get("ar"):
+        voices["ar"] = ["Arabic"]
+    if not voices.get("en"):
+        voices["en"] = ["English"]
+    return voices
+
+
+class Speech:
+    """Runs speech-dispatcher and Orca as children; no systemd in the guest."""
+
+    def __init__(self, on_status):
+        self.orca = None
+        self.speechd = None
+        self.installing = False
+        self.on_status = on_status
+        self.lock = threading.Lock()
+
+    def orca_cmd(self):
+        return os.environ.get("FMD_SR_ORCA") or "/usr/bin/orca"
+
+    def available(self):
+        return os.path.exists(self.orca_cmd().split()[0])
+
+    def start(self, locale):
+        with self.lock:
+            if not self.available():
+                self.install_async(locale)
+                return False
+            write_atomic(speechd_conf_path(), speechd_config(locale))
+            if self.speechd is None or self.speechd.poll() is not None:
+                exe = os.environ.get("FMD_SR_SPEECHD") or shutil.which("speech-dispatcher")
+                if exe:
+                    try:
+                        self.speechd = subprocess.Popen(exe.split() + ["--spawn", "-t", "0"],
+                                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        self.speechd.wait(timeout=10)
+                    except (OSError, subprocess.SubprocessError) as error:
+                        log("speech-dispatcher did not start: %s" % error)
+            set_a11y_enabled(True)
+            if self.orca is None or self.orca.poll() is not None:
+                try:
+                    self.orca = subprocess.Popen(self.orca_cmd().split() + ["--replace"], start_new_session=True)
+                    log("orca started (pid %d)" % self.orca.pid)
+                except OSError as error:
+                    log("orca did not start: %s" % error)
+                    return False
+            return True
+
+    def stop(self):
+        with self.lock:
+            proc, self.orca = self.orca, None
+            if proc and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+            set_a11y_enabled(False)
+
+    def reload(self):
+        if self.orca and self.orca.poll() is None:
+            self.orca.send_signal(signal.SIGUSR1)
+
+    def stop_talking(self):
+        if self.orca and self.orca.poll() is None:
+            self.orca.send_signal(signal.SIGUSR2)
+
+    def alive(self):
+        return self.orca is not None and self.orca.poll() is None
+
+    def install_async(self, locale):
+        if self.installing:
+            return
+        setup = os.environ.get("FMD_SR_SETUP") or shutil.which("droiddeck-screenreader-setup")
+        if not setup:
+            self.on_status("missing")
+            return
+        self.installing = True
+        self.on_status("installing")
+
+        def run():
+            ok = subprocess.run([setup, "install"]).returncode == 0
+            self.installing = False
+            self.on_status("installed" if ok else "install-failed")
+            if ok:
+                GLib.idle_add(self.on_status, "restart")
+        threading.Thread(target=run, daemon=True).start()
+
+
+def set_a11y_enabled(on):
+    """Chromium (Steam's CEF) only builds its AT-SPI tree when the a11y bus says a reader runs."""
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        for prop in ("IsEnabled", "ScreenReaderEnabled"):
+            bus.call_sync("org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Set",
+                          GLib.Variant("(ssv)", ("org.a11y.Status", prop, GLib.Variant("b", on))),
+                          None, Gio.DBusCallFlags.NONE, 3000, None)
+    except GLib.Error as error:
+        log("a11y bus: %s" % error.message)
+    try:
+        source = Gio.SettingsSchemaSource.get_default()
+        if source and source.lookup("org.gnome.desktop.a11y.applications", True):
+            Gio.Settings.new("org.gnome.desktop.a11y.applications").set_boolean("screen-reader-enabled", on)
+    except GLib.Error:
+        pass
+
+
+def send_keys(chords):
+    exe = shutil.which("xdotool")
+    if not exe:
+        log("no xdotool: screen reader navigation from Steam's chords is unavailable")
+        return False
+    for chord in chords:
+        subprocess.run([exe, "key", "--clearmodifiers", chord], timeout=3)
+    return True
+
+
+class Service:
+    def __init__(self, connection=None):
+        self.connection = connection
+        self.enabled = False
+        self.rate = RATE_DEFAULT
+        self.pitch = PITCH_DEFAULT
+        self.volume = VOLUME_DEFAULT
+        self.mode = 0
+        self.locale = LOCALE_DEFAULT
+        self.voice = "Arabic"
+        self.status = "idle"
+        self.request_mtime = None
+        self.voices = list_voices()
+        self.speech = Speech(self.on_status)
+        values = read_orca_values(orca_settings_path())
+        self.rate = values.get("rate", self.rate)
+        self.pitch = values.get("pitch", self.pitch)
+        self.volume = values.get("volume", self.volume)
+        self.locale = values.get("locale", self.locale)
+        self.voice = values.get("voice", self.voice)
+        self.registrations = []
+
+    # --- state -------------------------------------------------------------------------------
+    def on_status(self, status, locale=None):
+        if status == "restart":
+            if self.enabled:
+                self.apply_enabled(True)
+            return False
+        self.status = status
+        self.publish_state("service")
+        return False
+
+    def publish_state(self, source):
+        state = {
+            "enabled": self.enabled, "rate": self.rate, "pitch": self.pitch, "volume": self.volume,
+            "mode": MODES[self.mode], "locale": self.locale, "voice": self.voice,
+            "orcaRunning": self.speech.alive(), "orcaInstalled": self.speech.available(),
+            "status": self.status, "source": source, "updated": int(time.time() * 1000),
+        }
+        try:
+            write_atomic(state_path(), json.dumps(state))
+        except OSError as error:
+            log("could not write state: %s" % error)
+
+    def apply_enabled(self, on):
+        try:
+            update_orca_settings(orca_settings_path(), enabled=on)
+        except OSError as error:
+            log("orca settings: %s" % error)
+        if on:
+            self.speech.start(self.locale)
+        else:
+            self.speech.stop()
+        self.enabled = on
+
+    def set_value(self, name, value, source):
+        changed = []
+        if name == "Enabled":
+            value = bool(value)
+            if value != self.enabled or (value and not self.speech.alive()):
+                self.apply_enabled(value)
+                changed.append("Enabled")
+        elif name in ("Rate", "Pitch", "Volume"):
+            limit = {"Rate": 100.0, "Pitch": 10.0, "Volume": 10.0}[name]
+            if not 0.0 <= float(value) <= limit:
+                raise ValueError("%s must be between 0 and %g" % (name, limit))
+            attr = name.lower()
+            if getattr(self, attr) != float(value):
+                setattr(self, attr, float(value))
+                update_orca_settings(orca_settings_path(), **{attr: float(value)})
+                self.speech.reload()
+                changed.append(name)
+        elif name == "Mode":
+            index = value if isinstance(value, int) else MODES.index(str(value).lower()) if str(value).lower() in MODES else -1
+            if index not in (0, 1):
+                raise ValueError("unknown mode %r" % (value,))
+            if index != self.mode:
+                send_keys(["Insert+a", "a"] if index == 1 else ["Insert+a", "a", "a"])
+                self.mode = index
+                changed.append("Mode")
+        elif name == "VoiceLocale":
+            if value not in self.voices:
+                raise ValueError("unknown locale %r" % value)
+            if value != self.locale:
+                self.locale = value
+                update_orca_settings(orca_settings_path(), locale=value)
+                write_atomic(speechd_conf_path(), speechd_config(value))
+                self.speech.reload()
+                changed.append("VoiceLocale")
+        elif name == "Voice":
+            if not any(value in names for names in self.voices.values()) and value != "default":
+                raise ValueError("unknown voice %r" % value)
+            if value != self.voice:
+                self.voice = value
+                for locale, names in self.voices.items():
+                    if value in names:
+                        self.locale = locale
+                update_orca_settings(orca_settings_path(), voice=value, locale=self.locale)
+                self.speech.reload()
+                changed.append("Voice")
+        if changed:
+            self.emit_changed(changed)
+            self.publish_state(source)
+        return changed
+
+    def trigger(self, action):
+        if action == "stop_talking":
+            self.speech.stop_talking()
+        elif action == "toggle_mode":
+            send_keys(ACTION_KEYS[action])
+            self.mode = 1 - self.mode
+            self.emit_changed(["Mode"])
+        elif action in ACTION_KEYS:
+            send_keys(ACTION_KEYS[action])
+        else:
+            raise ValueError("unknown action %r" % action)
+
+    # --- request file shared with the Android app ---------------------------------------------
+    def poll_request(self):
+        path = request_path()
+        try:
+            mtime = path.stat().st_mtime_ns
+        except OSError:
+            return True
+        if mtime == self.request_mtime:
+            return True
+        self.request_mtime = mtime
+        try:
+            req = json.loads(path.read_text())
+        except (OSError, ValueError) as error:
+            log("ignoring unreadable request: %s" % error)
+            return True
+        for key, prop in (("locale", "VoiceLocale"), ("rate", "Rate"), ("pitch", "Pitch"), ("volume", "Volume")):
+            if key in req:
+                try:
+                    self.set_value(prop, req[key], "app")
+                except (ValueError, TypeError) as error:
+                    log("request %s: %s" % (key, error))
+        if "enabled" in req:
+            self.set_value("Enabled", bool(req["enabled"]), "app")
+        if req.get("announce") and self.speech.alive():
+            announce(req["announce"])
+        return True
+
+    def watch_orca(self):
+        if self.enabled and not self.speech.alive() and self.speech.available():
+            log("orca exited; restarting")
+            self.speech.start(self.locale)
+            self.publish_state("service")
+        return True
+
+    # --- D-Bus ----------------------------------------------------------------------------------
+    def props(self, iface):
+        base = {
+            "Enabled": GLib.Variant("b", self.enabled), "Rate": GLib.Variant("d", self.rate),
+            "Pitch": GLib.Variant("d", self.pitch), "Volume": GLib.Variant("d", self.volume),
+            "Voice": GLib.Variant("s", self.voice),
+            "VoiceLocales": GLib.Variant("as", sorted(self.voices)),
+        }
+        if iface == IFACE0:
+            base["Mode"] = GLib.Variant("u", self.mode)
+            base["VoicesForLocale"] = GLib.Variant("a{sas}", self.voices)
+        else:
+            base["Mode"] = GLib.Variant("s", MODES[self.mode])
+            base["VoiceLocale"] = GLib.Variant("s", self.locale)
+        return base
+
+    def emit_changed(self, names):
+        if not self.connection:
+            return
+        for iface in (IFACE0, IFACE1):
+            props = self.props(iface)
+            changed = {n: props[n] for n in names if n in props}
+            if "Voice" in names or "VoiceLocale" in names:
+                changed.update({n: props[n] for n in ("Voice", "VoiceLocale") if n in props})
+            if changed:
+                self.connection.emit_signal(None, PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                            GLib.Variant("(sa{sv}as)", (iface, changed, [])))
+
+    def on_method(self, connection, sender, path, iface, method, params, invocation):
+        try:
+            if method == "TriggerAction":
+                action, _timestamp = params.unpack()
+                if iface == IFACE0:
+                    if not isinstance(action, int) or not 0 <= action < len(ACTIONS):
+                        raise ValueError("unknown action %r" % action)
+                    action = ACTIONS[action]
+                self.trigger(str(action).lower())
+                invocation.return_value(None)
+            elif method == "GetVoices":
+                invocation.return_value(GLib.Variant("(as)", (self.voices.get(self.locale, []),)))
+            elif method == "GetVoicesForLocale":
+                (locale,) = params.unpack()
+                invocation.return_value(GLib.Variant("(as)", (self.voices.get(locale, []),)))
+            else:
+                invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", method)
+        except (ValueError, TypeError) as error:
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", str(error))
+
+    def on_get(self, connection, sender, path, iface, name):
+        return self.props(iface).get(name)
+
+    def on_set(self, connection, sender, path, iface, name, value):
+        try:
+            self.set_value(name, value.unpack(), "steam")
+            return True
+        except (ValueError, TypeError) as error:
+            log("set %s.%s: %s" % (iface, name, error))
+            return False
+
+    def register(self, connection):
+        self.connection = connection
+        info = Gio.DBusNodeInfo.new_for_xml(XML)
+        for iface in info.interfaces:
+            self.registrations.append(connection.register_object(PATH, iface, self.on_method, self.on_get, self.on_set))
+
+
+def announce(text):
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        bus.call_sync("org.gnome.Orca.Service", "/org/gnome/Orca/Service", "org.gnome.Orca.Service",
+                      "PresentMessage", GLib.Variant("(s)", (str(text),)), None, Gio.DBusCallFlags.NONE, 2000, None)
+    except GLib.Error:
+        exe = shutil.which("spd-say")
+        if exe:
+            subprocess.run([exe, "-w", str(text)], timeout=15)
+
+
+def main():
+    loop = GLib.MainLoop()
+    service = Service()
+
+    def acquired(connection, name):
+        log("serving %s on the session bus" % name)
+        service.publish_state("service")
+        service.poll_request()
+
+    def lost(connection, name):
+        log("lost or could not own %s; another manager runs" % name)
+        loop.quit()
+
+    def bus_ready(connection, name):
+        service.register(connection)
+
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE, bus_ready, acquired, lost)
+    GLib.timeout_add(700, service.poll_request)
+    GLib.timeout_add_seconds(3, service.watch_orca)
+
+    def stop(*_):
+        service.speech.stop()
+        loop.quit()
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, stop)
+    loop.run()
+    service.speech.stop()
+
+
+if __name__ == "__main__":
+    main()

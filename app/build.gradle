@@ -129,7 +129,7 @@ android {
         .asText.get().readLines().find { it.startsWith('CI_ANDROID_NDK_VERSION=') }.split('=', 2)[1].trim()
 
     defaultConfig {
-        applicationId "com.droiddeck.launcher"
+        applicationId "com.futuremagic.deck" // Placeholder id for the Future Magic Deck fork; change freely. The Kotlin namespace stays com.droiddeck.launcher to keep the upstream diff small.
         minSdkVersion 26
         targetSdkVersion 34
         versionCode 19
@@ -393,6 +393,7 @@ dependencies {
     // Declares the ComponentActivity that createComposeRule launches, for PreviewRenderTest.
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
     implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation 'androidx.datastore:datastore-preferences:1.1.1'
     implementation 'androidx.compose.material:material-icons-extended'
     implementation 'io.coil-kt:coil-compose:2.6.0'
     implementation 'io.noties.markwon:core:4.6.2'

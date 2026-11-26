@@ -1,5 +1,6 @@
 package com.droiddeck.launcher.ui
 
+import androidx.compose.ui.semantics.selected
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -1054,6 +1055,7 @@ private fun LayerCard(
     title: String, value: String, swapped: Boolean, selected: Boolean, landed: Int, ring: Int,
     modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit,
 ) {
+    val isSelectedTab = selected
     val colors = MaterialTheme.colorScheme
     val pal = LocalPalette.current
     val src = remember { MutableInteractionSource() }
@@ -1071,6 +1073,7 @@ private fun LayerCard(
                 .onFocusChanged { if (it.isFocused) onFocus() }
                 .hoverable(src).clickable(interactionSource = src, indication = null, role = Role.Tab, onClick = onClick)
                 .controllerConfirm(onClick = onClick)
+                .semantics { this.selected = isSelectedTab }
                 .padding(horizontal = 12.dp),
         ) {
             if (swapped) Box(Modifier.size(7.dp).clip(CircleShape).background(pal.signal))

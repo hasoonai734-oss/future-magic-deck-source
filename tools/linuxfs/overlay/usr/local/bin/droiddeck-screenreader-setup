@@ -1,0 +1,25 @@
+#!/bin/bash
+# Future Magic Deck: installs the speech stack behind Steam's Gaming Mode screen reader into an
+# existing runtime (new runtimes get it from tools/ubuntu/packages-runtime.txt). Same apt path
+# droiddeck-emulators uses.
+set -u
+PACKAGES="orca speech-dispatcher speech-dispatcher-espeak-ng espeak-ng espeak-ng-data at-spi2-core gir1.2-atspi-2.0 python3-speechd gsettings-desktop-schemas xdotool"
+case "${1:-}" in
+check)
+  for p in /usr/bin/orca /usr/bin/speech-dispatcher /usr/bin/espeak-ng; do
+    [ -x "$p" ] || { echo "== MISSING $p"; exit 1; }
+  done
+  espeak-ng --voices=ar 2>/dev/null | grep -q ' ar ' || { echo "== MISSING Arabic eSpeak-NG voice"; exit 1; }
+  echo "== OK"
+  ;;
+install)
+  echo "== STEP speech packages"
+  droiddeck-root /usr/bin/apt-get update -q || { echo "== FAIL apt-get update"; exit 1; }
+  droiddeck-root /usr/bin/apt-get install -y -q --no-install-recommends $PACKAGES || { echo "== FAIL apt-get install"; exit 1; }
+  "$0" check
+  ;;
+*)
+  echo "usage: $0 check|install" >&2
+  exit 2
+  ;;
+esac

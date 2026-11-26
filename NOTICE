@@ -1,0 +1,24 @@
+Future Magic Deck
+=================
+
+Future Magic Deck (placeholder name; application id com.futuremagic.deck) is an
+accessibility-first fork of DroidDeck, built for blind and low-vision players who
+use a screen reader (e.g. Jieshuo) as the primary way to operate the device.
+
+This product is a derivative work of:
+
+    DroidDeck
+    Copyright (C) Droid-Deck contributors
+    https://github.com/Droid-Deck/DroidDeck
+    Licensed under the GNU General Public License v3.0
+
+In accordance with the GNU GPL v3.0, this fork is also distributed under the
+GNU GPL v3.0. The full license text is in the LICENSE file. Modifications made
+by this fork (accessibility semantics across the Android UI, a Linux screen-reader
+speech stack, a steamos-manager-compatible ScreenReader D-Bus service, a Steam
+screen-reader toggle, and a native Steam sign-in flow) are described in CHANGES.md.
+
+This fork also incorporates MaliBridge (external/MaliBridge) under its own license.
+
+The name "Future Magic Deck" and the application id "com.futuremagic.deck" are
+placeholders and can be changed before any distribution.

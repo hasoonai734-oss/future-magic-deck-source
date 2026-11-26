@@ -141,6 +141,8 @@ object SessionFiles {
             "usr/local/bin/droiddeck-pace-cores" to "usr/local/bin/droiddeck-pace-cores",
             "usr/local/bin/droiddeck-proton-extra" to "usr/local/bin/droiddeck-proton-extra",
             "usr/local/bin/droiddeck-netmanager" to "usr/local/bin/droiddeck-netmanager",
+            "usr/local/bin/droiddeck-screenreader" to "usr/local/bin/droiddeck-screenreader",
+            "usr/local/bin/droiddeck-screenreader-setup" to "usr/local/bin/droiddeck-screenreader-setup",
             "usr/local/bin/droiddeck-login1" to "usr/local/bin/droiddeck-login1",
             "usr/local/bin/droiddeck-steam-launch" to "usr/local/bin/droiddeck-steam-launch",
             "usr/local/bin/droiddeck-desktop-games" to "usr/local/bin/droiddeck-desktop-games",

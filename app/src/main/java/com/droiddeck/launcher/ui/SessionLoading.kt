@@ -70,7 +70,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
@@ -201,14 +207,19 @@ fun LoadingOverlay(
                 )
             }
             Spacer(Modifier.height(30.dp))
+            val titleText = if (ended) stringResource(R.string.load_ended) else title
             Text(
-                if (ended) stringResource(R.string.load_ended) else title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
+                titleText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                 color = colors.onBackground, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                // A11Y-3: announce the loading pane and its title to screen readers.
+                modifier = Modifier.semantics { heading(); paneTitle = titleText },
             )
             Text(
                 if (ended) step else detail, fontSize = 14.sp, lineHeight = 20.sp, color = colors.onSurfaceVariant, textAlign = TextAlign.Center,
                 maxLines = if (ended) 12 else 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp).widthIn(max = 520.dp),
+                // A11Y-3: speak each step as it changes; assertively when the session has ended/failed.
+                modifier = Modifier.padding(top = 6.dp).widthIn(max = 520.dp)
+                    .semantics { liveRegion = if (ended) LiveRegionMode.Assertive else LiveRegionMode.Polite },
             )
             if (!ended) LoadSegments(stages.size, active, percent, Modifier.padding(top = 18.dp))
             if (ended && endedDetail != null) Text(
@@ -262,7 +273,10 @@ private fun LoadSegments(count: Int, active: Int, percent: Int, modifier: Modifi
     val stepDescription = stringResource(R.string.load_step, active + 1, count)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier.semantics { contentDescription = stepDescription },
+        modifier = modifier.semantics {
+            contentDescription = stepDescription
+            if (percent in 0..100) progressBarRangeInfo = ProgressBarRangeInfo(percent / 100f, 0f..1f)
+        },
     ) {
         repeat(count) { i ->
             Box(

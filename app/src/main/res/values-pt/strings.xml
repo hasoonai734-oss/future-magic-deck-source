@@ -7,7 +7,7 @@
     <string name="steamvr_recovery_cancel">Manter aberto</string>
     <string name="steamvr_recovery_restarting">Redefinindo os gráficos e reabrindo o SteamVR…</string>
     <string name="steamvr_recovery_failed">O DroidDeck não conseguiu reiniciar automaticamente. Feche o app completamente e abra-o de novo.</string>
-    <string name="app_name">DroidDeck</string>
+    <string name="app_name">Future Magic Deck</string>
     <string-array name="loading_hints">
         <item>Na primeira execução, a Steam é baixada. Isso pode levar alguns minutos.</item>
         <item>Seu controle aparece para a Steam como um controle do Steam Deck. Troque para um Steam Controller, DualShock 4, DualSense ou controle Xbox 360 nas configurações da sessão; vale a partir da próxima sessão.</item>

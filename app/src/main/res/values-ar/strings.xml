@@ -7,7 +7,48 @@
     <string name="steamvr_recovery_cancel">إبقاؤه مفتوحًا</string>
     <string name="steamvr_recovery_restarting">جارٍ إعادة ضبط الرسومات وإعادة فتح SteamVR…</string>
     <string name="steamvr_recovery_failed">تعذّر على DroidDeck إعادة التشغيل تلقائيًا. أغلق التطبيق تمامًا، ثم أعد فتحه.</string>
-    <string name="app_name">DroidDeck</string>
+    <string name="app_name">Future Magic Deck</string>
+    <string name="sr_group">قارئ الشاشة</string>
+    <string name="sr_steam_toggle">قارئ شاشة ستيم</string>
+    <string name="sr_steam_toggle_hint">شغّل قارئ الشاشة الناطق في وضع الألعاب (Gaming Mode). يبدأ مع ستيم، فما تحتاج تفتح Big Picture عشان تشغّله.</string>
+    <string name="sr_rate">سرعة النطق</string>
+    <string name="sr_rate_hint">سرعة نطق صوت eSpeak-NG العربي داخل ستيم.</string>
+    <string name="sr_pitch">حدة الصوت</string>
+    <string name="sr_volume">مستوى الصوت</string>
+    <string name="sr_status_running">يتكلم الآن</string>
+    <string name="sr_status_installed">جاهز؛ يبدأ مع ستيم</string>
+    <string name="sr_status_installing">يجري تثبيت صوت النطق…</string>
+    <string name="sr_status_missing">صوت النطق غير مثبّت بعد</string>
+    <string name="sr_status_off">متوقف</string>
+    <string name="sr_announce_on">قارئ شاشة ستيم مُفعّل</string>
+    <string name="sr_announce_off">قارئ شاشة ستيم متوقف</string>
+    <string name="sr_signin_title">تسجيل الدخول إلى ستيم</string>
+    <string name="sr_signin_open">تسجيل الدخول إلى ستيم</string>
+    <string name="sr_signin_hint">سجّل دخولك من هنا بالنطق، بدل ما تفتح Big Picture.</string>
+    <string name="sr_signin_username">اسم مستخدم ستيم</string>
+    <string name="sr_signin_password">كلمة المرور</string>
+    <string name="sr_signin_store_token">ابقَ مسجّلاً على هذا الجهاز</string>
+    <string name="sr_signin_store_token_hint">يحفظ رمز دخول ستيم مشفّراً عبر Android Keystore عشان ما تحتاج تكتب كلمة المرور مرة ثانية. كلمة المرور لا تُحفظ أبداً.</string>
+    <string name="sr_signin_submit">تسجيل الدخول</string>
+    <string name="sr_signin_code">رمز Steam Guard</string>
+    <string name="sr_signin_code_submit">تأكيد الرمز</string>
+    <string name="sr_signin_enter_email_code">أدخل رمز Steam Guard المُرسل إلى بريدك.</string>
+    <string name="sr_signin_enter_app_code">أدخل الرمز من تطبيق Steam Mobile Authenticator.</string>
+    <string name="sr_signin_approve_mobile">وافق على تسجيل الدخول من تطبيق ستيم على جوالك. جارٍ الانتظار…</string>
+    <string name="sr_signin_contacting">جارٍ الاتصال بستيم…</string>
+    <string name="sr_signin_checking_code">جارٍ التحقق من الرمز…</string>
+    <string name="sr_signin_finishing">جارٍ إكمال تسجيل الدخول…</string>
+    <string name="sr_signin_signing_in_client">جارٍ تسجيل الدخول في عميل ستيم…</string>
+    <string name="sr_signin_need_credentials">أدخل اسم مستخدم ستيم وكلمة المرور.</string>
+    <string name="sr_signin_bad_password">ستيم ما قبل اسم المستخدم أو كلمة المرور.</string>
+    <string name="sr_signin_bad_code">رمز Steam Guard غير مقبول. حاول مرة ثانية.</string>
+    <string name="sr_signin_network_error">تعذّر الوصول إلى ستيم. تحقق من اتصالك وحاول مرة ثانية.</string>
+    <string name="sr_signin_timed_out">انتهت مهلة تسجيل الدخول بانتظار التأكيد.</string>
+    <string name="sr_signin_handoff_failed">تم تسجيل الدخول، لكن تعذّر تمرير الجلسة إلى عميل ستيم. ابدأ جلسة ستيم وحاول مرة ثانية.</string>
+    <string name="sr_signin_done">تم تسجيل الدخول باسم %1$s.</string>
+    <string name="sr_signin_saved_no_session">تم تسجيل الدخول. سيُطبّق عند تشغيل ستيم في المرة القادمة.</string>
+    <string name="sr_signin_cancel">إلغاء</string>
+    <string name="sr_signin_close">إغلاق</string>
     <string-array name="loading_hints">
         <item>يقوم التشغيل الأول بتنزيل Steam. قد يستغرق ذلك بضع دقائق.</item>
         <item>تظهر وحدة التحكم لديك في Steam على أنها وحدة تحكم Steam Deck. بدّلها إلى Steam Controller أو DualShock 4 أو DualSense أو Xbox 360 من إعدادات الجلسة، ويُطبَّق ذلك في الجلسة التالية.</item>
@@ -4239,4 +4280,7 @@
     <string name="theme_custom_error">خطأ</string>
     <string name="hud_only_during_game">عرض HUD أثناء اللعب فقط</string>
     <string name="hud_only_during_game_hint">إخفاء HUD عند عدم اكتشاف إطارات اللعبة.</string>
+    <string name="a11y_show_touch_controls">إظهار أزرار اللمس</string>
+    <string name="a11y_hide_touch_controls">إخفاء أزرار اللمس</string>
+    <string name="a11y_game_screen">شاشة اللعبة</string>
 </resources>

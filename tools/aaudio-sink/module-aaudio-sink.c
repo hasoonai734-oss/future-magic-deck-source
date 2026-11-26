@@ -103,6 +103,7 @@ struct userdata {
     pa_memchunk pending;
     pa_usec_t stats_at;
     int32_t xruns_reported;
+    pa_usec_t reopen_at;       /* AUD-1: when to retry a failed reopen; 0 when the stream is live */
 };
 
 #include "android-volume.h"
@@ -266,9 +267,61 @@ static void check_underruns(struct userdata *u) {
     pa_log("aaudio-sink: underrun %d: buffer now %d frames (%u ms)", xruns, u->buffer_frames, (unsigned) (frames_to_usec(u, u->buffer_frames) / PA_USEC_PER_MSEC));
 }
 
+/* AUD-3: after any (re)open the buffer can differ, so resync PulseAudio's latency and request. */
+static void resync_latency(struct userdata *u) {
+    pa_sink_set_fixed_latency_within_thread(u->sink, frames_to_usec(u, u->buffer_frames));
+    pa_sink_set_max_request_within_thread(u->sink, u->chunk_bytes);
+}
+
+/* AUD-1: try to reopen the stream a few times; keep the sink alive and retry on a timer rather
+ * than returning -1 (which unloads the module permanently and leaves the session silent). */
+static int reopen_stream(struct userdata *u) {
+    pa_sample_spec before = u->ss;
+    int32_t keep_buffer = u->buffer_frames;
+
+    close_stream(u);
+    u->rate_requested = true;
+    for (int attempt = 0; attempt < 10; attempt++) {
+        if (open_stream(u) == 0) {
+            if (!pa_sample_spec_equal(&before, &u->ss)) {
+                pa_log("aaudio-sink: the reopened stream changed format; unloading");
+                return -1;
+            }
+            if (keep_buffer > u->buffer_frames && keep_buffer <= u->max_buffer_frames)
+                apply_buffer_size(u, keep_buffer);   /* don't reintroduce underruns the adaptive logic fixed */
+            if (start_stream(u) < 0)
+                continue;
+            resync_latency(u);
+            u->reopen_at = 0;
+            return 0;
+        }
+        pa_msleep(200);
+    }
+    /* Keep the sink: render and discard so clients don't stall, and retry shortly on the timer. */
+    pa_log("aaudio-sink: reopen failed; keeping the sink and retrying");
+    u->reopen_at = pa_rtclock_now() + 500 * PA_USEC_PER_MSEC;
+    return 0;
+}
+
 static int write_one_burst(struct userdata *u) {
     const void *data;
     aaudio_result_t written = 0;
+
+    if (!u->stream) {
+        /* Still waiting on a reopen: drop what we render so the graph keeps running. */
+        if (pa_rtclock_now() >= u->reopen_at && reopen_stream(u) < 0)
+            return -1;
+        if (!u->stream) {
+            if (u->pending.memblock)
+                drop_pending(u);
+            else {
+                pa_memchunk tmp;
+                pa_sink_render(u->sink, u->chunk_bytes, &tmp);
+                pa_memblock_unref(tmp.memblock);
+            }
+            return 0;
+        }
+    }
 
     for (;;) {
         if (!u->pending.memblock) {
@@ -296,21 +349,7 @@ static int write_one_burst(struct userdata *u) {
     }
 
     pa_log("aaudio-sink: AAudioStream_write: %s; reopening the stream", AAudio_convertResultToText(written));
-    {
-        pa_sample_spec before = u->ss;
-
-        close_stream(u);
-        u->rate_requested = true;
-        if (open_stream(u) < 0)
-            return -1;
-        if (!pa_sample_spec_equal(&before, &u->ss)) {
-            pa_log("the reopened stream changed format; unloading");
-            return -1;
-        }
-        if (start_stream(u) < 0)
-            return -1;
-    }
-    return 0;
+    return reopen_stream(u);
 }
 
 static int sink_process_msg(pa_msgobject *o, int code, void *data, int64_t offset, pa_memchunk *chunk) {

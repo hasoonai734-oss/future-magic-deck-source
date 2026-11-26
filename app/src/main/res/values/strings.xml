@@ -30,7 +30,49 @@
     <string name="steamvr_recovery_cancel">Keep open</string>
     <string name="steamvr_recovery_restarting">Resetting graphics and reopening SteamVR…</string>
     <string name="steamvr_recovery_failed">DroidDeck could not restart automatically. Close the app completely, then reopen it.</string>
-    <string name="app_name">DroidDeck</string>
+    <string name="app_name">Future Magic Deck</string>
+    <!-- Future Magic Deck: accessibility-first screen reader and Steam sign-in -->
+    <string name="sr_group">Screen reader</string>
+    <string name="sr_steam_toggle">Steam screen reader</string>
+    <string name="sr_steam_toggle_hint">Turn on Steam\'s spoken screen reader for Gaming Mode. It starts with Steam, so you do not need to open Big Picture to switch it on.</string>
+    <string name="sr_rate">Speech rate</string>
+    <string name="sr_rate_hint">How fast the Arabic eSpeak-NG voice speaks in Steam.</string>
+    <string name="sr_pitch">Speech pitch</string>
+    <string name="sr_volume">Speech volume</string>
+    <string name="sr_status_running">Speaking now</string>
+    <string name="sr_status_installed">Ready; starts with Steam</string>
+    <string name="sr_status_installing">Installing the speech voice…</string>
+    <string name="sr_status_missing">The speech voice is not installed yet</string>
+    <string name="sr_status_off">Off</string>
+    <string name="sr_announce_on">Steam screen reader on</string>
+    <string name="sr_announce_off">Steam screen reader off</string>
+    <string name="sr_signin_title">Sign in to Steam</string>
+    <string name="sr_signin_open">Sign in to Steam</string>
+    <string name="sr_signin_hint">Sign in here, with speech, instead of opening Steam Big Picture.</string>
+    <string name="sr_signin_username">Steam username</string>
+    <string name="sr_signin_password">Password</string>
+    <string name="sr_signin_store_token">Stay signed in on this device</string>
+    <string name="sr_signin_store_token_hint">Keep Steam\'s sign-in token, encrypted with the Android Keystore, so you need not type your password again. Your password is never stored.</string>
+    <string name="sr_signin_submit">Sign in</string>
+    <string name="sr_signin_code">Steam Guard code</string>
+    <string name="sr_signin_code_submit">Confirm code</string>
+    <string name="sr_signin_enter_email_code">Enter the Steam Guard code sent to your email.</string>
+    <string name="sr_signin_enter_app_code">Enter the code from your Steam Mobile Authenticator.</string>
+    <string name="sr_signin_approve_mobile">Approve this sign-in in your Steam mobile app. Waiting…</string>
+    <string name="sr_signin_contacting">Contacting Steam…</string>
+    <string name="sr_signin_checking_code">Checking the code…</string>
+    <string name="sr_signin_finishing">Finishing sign-in…</string>
+    <string name="sr_signin_signing_in_client">Signing in to the Steam client…</string>
+    <string name="sr_signin_need_credentials">Enter your Steam username and password.</string>
+    <string name="sr_signin_bad_password">Steam did not accept that username or password.</string>
+    <string name="sr_signin_bad_code">That Steam Guard code was not accepted. Try again.</string>
+    <string name="sr_signin_network_error">Could not reach Steam. Check your connection and try again.</string>
+    <string name="sr_signin_timed_out">Sign-in timed out waiting for confirmation.</string>
+    <string name="sr_signin_handoff_failed">Signed in, but could not pass the session to the Steam client. Start a Steam session and try again.</string>
+    <string name="sr_signin_done">Signed in as %1$s.</string>
+    <string name="sr_signin_saved_no_session">Signed in. It will take effect when you next start Steam.</string>
+    <string name="sr_signin_cancel">Cancel</string>
+    <string name="sr_signin_close">Close</string>
     <string name="steam_wall_label" translatable="false">DroidDeck Wall</string>
     <string name="wall_settings_fps" translatable="false">Frame rate (fps)</string>
     <string name="wall_settings_match" translatable="false">Match screen</string>
@@ -4386,4 +4428,7 @@
     <string name="hud_only_during_game_hint">Hide the HUD when no game frames are detected.</string>
     <string name="onboarding_button_getting_ready">Getting ready · %1$d%%</string>
     <string name="onboarding_button_finish">Finish setup · %1$d%%</string>
+    <string name="a11y_show_touch_controls">Show touch controls</string>
+    <string name="a11y_hide_touch_controls">Hide touch controls</string>
+    <string name="a11y_game_screen">Game screen</string>
 </resources>

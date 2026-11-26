@@ -1,5 +1,7 @@
 package com.droiddeck.launcher.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
 import android.app.ActivityOptions
@@ -429,7 +431,8 @@ private fun PanelTile(key: String, current: Boolean, badge: Boolean, count: Int,
         modifier.fillMaxSize().clip(shape)
             .background(if (current) pal.signal.copy(alpha = 0.16f) else colors.surface)
             .border(if (current) 2.dp else 1.dp, if (current) pal.signal else Color.White.copy(alpha = 0.06f), shape)
-            .clickable(role = Role.Tab, onClick = onClick).testTag("dual-rail-$key"),
+            .clickable(role = Role.Tab, onClick = onClick).testTag("dual-rail-$key")
+            .semantics { this.selected = current },
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

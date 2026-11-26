@@ -1,5 +1,6 @@
 package com.droiddeck.launcher.ui
 
+import androidx.compose.ui.semantics.selected
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -119,6 +120,7 @@ internal fun BottomDashboard(
 
 @Composable
 private fun PageTab(page: BottomPage, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val isSelected = selected
     val colors = MaterialTheme.colorScheme
     val pal = LocalPalette.current
     val shape = RoundedCornerShape(14.dp)
@@ -127,7 +129,7 @@ private fun PageTab(page: BottomPage, selected: Boolean, modifier: Modifier, onC
         modifier.fillMaxHeight().clip(shape)
             .background(if (selected) pal.signal else Color.Transparent)
             .border(1.dp, if (selected) pal.signal else pal.line, shape)
-            .semantics { contentDescription = name }
+            .semantics { contentDescription = name; this.selected = isSelected }
             .clickable(role = Role.Tab, onClick = onClick).testTag("bottom-page-${page.id}")
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

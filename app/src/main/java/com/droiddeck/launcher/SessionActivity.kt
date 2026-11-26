@@ -911,6 +911,21 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         }
         surfaceView = SurfaceView(this)
         surfaceView.holder.addCallback(this)
+        // A11Y-4: label the game surface and ask screen readers to pass touches through it, so
+        // explore-by-touch does not swallow input to the game or Steam UI. The hint is only
+        // honoured where the screen reader supports it (API 34+).
+        surfaceView.contentDescription = getString(R.string.a11y_game_screen)
+        if (Build.VERSION.SDK_INT >= 34) {
+            surfaceView.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: android.view.View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.setRequestInitialAccessibilityFocus(false)
+                    runCatching { android.view.accessibility.AccessibilityNodeInfo::class.java
+                        .getMethod("setRequestTouchPassthrough", Boolean::class.javaPrimitiveType)
+                        .invoke(info, true) }
+                }
+            }
+        }
         root.addView(surfaceView)
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) uiHandler.post { applyUnfoldedControls() }

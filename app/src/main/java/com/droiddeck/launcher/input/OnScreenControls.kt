@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import com.droiddeck.launcher.R
 import com.droiddeck.launcher.ui.InputSurfaceView
 
 class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayout.Dock? = null) : FrameLayout(context) {
@@ -62,6 +63,7 @@ class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayo
         if (isButtonsOnly || isQuickHidden == hidden) return
         releaseAll()
         isQuickHidden = hidden
+        quickToggle.updateA11y()
         render()
     }
 
@@ -145,6 +147,23 @@ class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayo
         var tint: Int? = ControllerPrefs.STEAM_BLUE
         private val density = resources.displayMetrics.density
         private var armed = false
+
+        init {
+            // A11Y-2: make the custom toggle reachable and activatable by TalkBack/Jieshuo.
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                setQuickHidden(!isQuickHidden)
+            }
+            updateA11y()
+        }
+
+        fun updateA11y() {
+            contentDescription = context.getString(
+                if (isQuickHidden) R.string.a11y_show_touch_controls else R.string.a11y_hide_touch_controls,
+            )
+        }
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * density }
         private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -173,8 +192,7 @@ class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayo
                 MotionEvent.ACTION_CANCEL -> armed = false
                 MotionEvent.ACTION_UP -> {
                     if (armed && event.x in 0f..width.toFloat() && event.y in 0f..height.toFloat()) {
-                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                        setQuickHidden(!isQuickHidden)
+                        performClick()
                     }
                     armed = false
                 }
