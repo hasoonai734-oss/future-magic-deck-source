@@ -1,6 +1,7 @@
 package com.droiddeck.launcher.ui
 
 import android.app.Activity
+import androidx.compose.material.icons.automirrored.filled.Sort
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.KeyEvent
@@ -57,7 +58,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -522,7 +522,7 @@ private fun AppsFilterButton() = HeaderChoiceButton(
 
 @Composable
 private fun AppsSortButton() = HeaderChoiceButton(
-    stringResource(R.string.stores_sort), Icons.Filled.Sort, "apps-sort",
+    stringResource(R.string.stores_sort), Icons.AutoMirrored.Filled.Sort, "apps-sort",
     AppsView.SORTS, AppsView.sort, { appsSortLabel(it) }, AppsView::setSort,
 )
 
@@ -920,7 +920,7 @@ private fun FolderSheet(
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                     if (renaming) {
                         AdbTextField(
-                            value = name, onValueChange = { name = it.take(40) }, label = stringResource(R.string.apps_folder_name),
+                            value = name, onValueChange = { if (it.length <= 40) name = it }, label = stringResource(R.string.apps_folder_name),
                             keyboardType = KeyboardType.Text, imeAction = ImeAction.Done, compact = true, showLabel = false,
                             placeholder = folder.name, focusOnShow = true, onDone = { commit() }, onBack = leaveName,
                         )

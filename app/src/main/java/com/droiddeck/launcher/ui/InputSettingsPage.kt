@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.input.TextFieldValue
 import com.droiddeck.launcher.R
 import com.droiddeck.launcher.input.*
 import com.droiddeck.launcher.session.SessionPrefs
@@ -400,12 +401,12 @@ private fun InputSettingsContent(onBack: () -> Unit, onChanged: () -> Unit, embe
 
 @Composable
 private fun InputNameDialog(request: InputNameRequest, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf(request.initial) }
+    var name by remember { mutableStateOf(TextFieldValue(request.initial)) }
     var source by remember { mutableStateOf(request.source) }
     var shared by remember { mutableStateOf(false) }
     val host = rememberMenuHost()
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(request.title)) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-        OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.input_name)) }, singleLine = true, modifier = Modifier.testTag("input-name"))
+        OutlinedTextField(name, { if (it.text.length <= 80) name = it }, label = { Text(stringResource(R.string.input_name)) }, singleLine = true, modifier = Modifier.testTag("input-name"))
         if (request.sources.isNotEmpty()) ChoiceRow(host, "input-copy-source", stringResource(R.string.input_start_from), null, request.sources, source) { source = it }
         if (request.offerSharing) {
             Row(Modifier.fillMaxWidth().focusRow(role = Role.Checkbox, checked = shared) { shared = !shared }.testTag("input-share-physical"), verticalAlignment = Alignment.CenterVertically) {
@@ -414,7 +415,7 @@ private fun InputNameDialog(request: InputNameRequest, onDismiss: () -> Unit) {
             }
             Text(stringResource(R.string.input_new_independent_hint), style = MaterialTheme.typography.bodySmall)
         }
-    } }, confirmButton = { PadTextButton(enabled = name.isNotBlank(), onClick = { request.save(name.trim(), source, shared); onDismiss() }) { Text(stringResource(R.string.gesture_save_changes)) } },
+    } }, confirmButton = { PadTextButton(enabled = name.text.isNotBlank(), onClick = { request.save(name.text.trim(), source, shared); onDismiss() }) { Text(stringResource(R.string.gesture_save_changes)) } },
         dismissButton = { PadTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } })
 }
 

@@ -11,7 +11,7 @@
     <string name="input_controller_route_hint">Kirim input pengontrol ke Steam Input atau game.</string>
     <string name="input_disabled_hint">Elemen ini tidak mengirim input pengontrol, mouse, atau keyboard.</string>
     <string name="input_mouse_click">Klik mouse</string>
-    <string name="input_command">Tindakan DroidDeck</string>
+    <string name="input_command">Tindakan Future Magic Deck</string>
     <string name="input_action">Tindakan</string>
     <string name="input_scroll_speed">Kecepatan gulir: %1$d langkah/dtk</string>
     <string name="input_new_profile">+ Profil baru</string>
@@ -84,16 +84,16 @@
     <string name="input_mouse_gestures">Gestur touchpad mouse</string>
     <string name="input_mouse_gestures_hint">Jika ditetapkan ke penunjuk mouse: ketuk untuk klik, tahan untuk menyeret, dan gulir dengan dua jari.</string>
     <string name="input_quick_override_hint">%1$s memiliki penggantian menu cepat. Pilih Otomatis di sana untuk memakai profil bawaan dan ketiga bagian tersimpannya.</string>
-    <string name="input_route_local">Input DroidDeck</string>
-    <string name="input_axis_action_hint" formatted="false">Ditahan saat stik digerakkan ke segala arah: tekan di atas 55%, lepas di bawah 35%. Gunakan Tombol arah untuk menetapkan tiap arah secara terpisah. Perintah DroidDeck berjalan sekali per defleksi. Klik stik diatur terpisah.</string>
-    <string name="input_contact_action_hint">Ditahan saat menyentuh touchpad; dilepas saat jari diangkat. Perintah DroidDeck berjalan sekali per sentuhan. Klik touchpad diatur terpisah.</string>
-    <string name="input_trigger_action_hint" formatted="false">Ditahan saat pemicu melewati 55%; dilepas di bawah 35%. Perintah DroidDeck berjalan sekali per penekanan.</string>
+    <string name="input_route_local">Input Future Magic Deck</string>
+    <string name="input_axis_action_hint" formatted="false">Ditahan saat stik digerakkan ke segala arah: tekan di atas 55%, lepas di bawah 35%. Gunakan Tombol arah untuk menetapkan tiap arah secara terpisah. Perintah Future Magic Deck berjalan sekali per defleksi. Klik stik diatur terpisah.</string>
+    <string name="input_contact_action_hint">Ditahan saat menyentuh touchpad; dilepas saat jari diangkat. Perintah Future Magic Deck berjalan sekali per sentuhan. Klik touchpad diatur terpisah.</string>
+    <string name="input_trigger_action_hint" formatted="false">Ditahan saat pemicu melewati 55%; dilepas di bawah 35%. Perintah Future Magic Deck berjalan sekali per penekanan.</string>
     <string name="input_scroll_axis">Arah gulir</string>
     <string name="input_vertical">Vertikal</string>
     <string name="input_horizontal">Horizontal</string>
     <string name="input_scroll_horizontal">Gulir horizontal</string>
     <string name="input_measurements">Pengukuran</string>
-    <string name="input_measure_instructions">Aktifkan perekaman, gunakan kontrol dalam sesi berjalan, lalu kembali dan baca hasilnya. Hanya mengukur waktu pengiriman DroidDeck, bukan latensi layar. Perekaman berakhir saat proses aplikasi ditutup.</string>
+    <string name="input_measure_instructions">Aktifkan perekaman, gunakan kontrol dalam sesi berjalan, lalu kembali dan baca hasilnya. Hanya mengukur waktu pengiriman Future Magic Deck, bukan latensi layar. Perekaman berakhir saat proses aplikasi ditutup.</string>
     <string name="input_layout_count">%1$d kontrol</string>
     <string name="input_other_layouts">Tata letak tersimpan lain (%1$d) ▾</string>
     <string name="input_hide_other_layouts">Sembunyikan tata letak tersimpan lain (%1$d) ▴</string>

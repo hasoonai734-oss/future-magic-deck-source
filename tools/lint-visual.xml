@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Visual/i18n-only lint profile used by the 0.1-test7 audit. To use it: copy over app/lint.xml, run :app:lintDebug, restore. -->
+<lint>
+    <issue id="all" severity="ignore" />
+    <issue id="HardcodedText" severity="warning" />
+    <issue id="SetTextI18n" severity="warning" />
+    <issue id="RtlHardcoded" severity="warning" />
+    <issue id="RtlSymmetry" severity="warning" />
+    <issue id="RtlEnabled" severity="warning" />
+    <issue id="RtlCompat" severity="warning" />
+    <issue id="Overdraw" severity="warning" />
+    <issue id="ContentDescription" severity="warning" />
+    <issue id="SmallSp" severity="warning" />
+    <issue id="MissingTranslation" severity="warning" />
+    <issue id="ExtraTranslation" severity="warning" />
+    <issue id="StringFormatInvalid" severity="warning" />
+    <issue id="StringFormatCount" severity="warning" />
+    <issue id="PluralsCandidate" severity="warning" />
+    <issue id="MissingQuantity" severity="warning" />
+    <issue id="UnusedQuantity" severity="warning" />
+    <issue id="IconDensities" severity="warning" />
+    <issue id="IconMissingDensityFolder" severity="warning" />
+    <issue id="IconLauncherShape" severity="warning" />
+    <issue id="IconDipSize" severity="warning" />
+    <issue id="VectorRaster" severity="warning" />
+    <issue id="UselessParent" severity="warning" />
+    <issue id="InconsistentLayout" severity="warning" />
+    <issue id="TextFields" severity="warning" />
+    <issue id="LabelFor" severity="warning" />
+    <issue id="KeyboardInaccessibleWidget" severity="warning" />
+    <issue id="ClickableViewAccessibility" severity="warning" />
+</lint>

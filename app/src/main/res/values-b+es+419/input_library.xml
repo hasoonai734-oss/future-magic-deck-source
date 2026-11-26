@@ -44,7 +44,7 @@
     <string name="input_controller_route_hint">Envía la entrada del control a Steam Input o al juego.</string>
     <string name="input_disabled_hint">Este elemento no envía entrada de control, mouse ni teclado.</string>
     <string name="input_mouse_click">Clic del mouse</string>
-    <string name="input_command">Acción de DroidDeck</string>
+    <string name="input_command">Acción de Future Magic Deck</string>
     <string name="input_action">Acción</string>
     <string name="input_scroll_speed">Velocidad de desplazamiento: %1$d pasos/s</string>
     <string name="input_new_profile">+ Perfil nuevo</string>
@@ -84,16 +84,16 @@
     <string name="input_mouse_gestures">Gestos del panel táctil del mouse</string>
     <string name="input_mouse_gestures_hint">Si se asigna al puntero del mouse: toca para hacer clic, mantén para arrastrar y desplaza con dos dedos.</string>
     <string name="input_quick_override_hint">%1$s tiene una anulación del menú rápido. Selecciona Auto allí para usar su perfil predeterminado y sus tres partes guardadas.</string>
-    <string name="input_route_local">Entrada de DroidDeck</string>
-    <string name="input_axis_action_hint" formatted="false">Se mantiene mientras la palanca se mueve en cualquier dirección: se presiona por encima del 55 %, se suelta por debajo del 35 %. Usa Teclas de dirección para asignar cada dirección por separado. Los comandos de DroidDeck se ejecutan una vez por desvío. El clic de la palanca se configura aparte.</string>
-    <string name="input_contact_action_hint">Se mantiene mientras se toca el panel táctil; se suelta al levantar el dedo. Los comandos de DroidDeck se ejecutan una vez por toque. El clic del panel se configura aparte.</string>
-    <string name="input_trigger_action_hint" formatted="false">Se mantiene cuando el gatillo supera el 55 %; se suelta por debajo del 35 %. Los comandos de DroidDeck se ejecutan una vez por pulsación.</string>
+    <string name="input_route_local">Entrada de Future Magic Deck</string>
+    <string name="input_axis_action_hint" formatted="false">Se mantiene mientras la palanca se mueve en cualquier dirección: se presiona por encima del 55 %, se suelta por debajo del 35 %. Usa Teclas de dirección para asignar cada dirección por separado. Los comandos de Future Magic Deck se ejecutan una vez por desvío. El clic de la palanca se configura aparte.</string>
+    <string name="input_contact_action_hint">Se mantiene mientras se toca el panel táctil; se suelta al levantar el dedo. Los comandos de Future Magic Deck se ejecutan una vez por toque. El clic del panel se configura aparte.</string>
+    <string name="input_trigger_action_hint" formatted="false">Se mantiene cuando el gatillo supera el 55 %; se suelta por debajo del 35 %. Los comandos de Future Magic Deck se ejecutan una vez por pulsación.</string>
     <string name="input_scroll_axis">Dirección de desplazamiento</string>
     <string name="input_vertical">Vertical</string>
     <string name="input_horizontal">Horizontal</string>
     <string name="input_scroll_horizontal">Desplazar horizontalmente</string>
     <string name="input_measurements">Mediciones</string>
-    <string name="input_measure_instructions">Activa la grabación, usa los controles en una sesión en marcha y luego vuelve y lee los resultados. Mide solo el tiempo de envío de DroidDeck, no la latencia de pantalla. La grabación termina al cerrar el proceso de la app.</string>
+    <string name="input_measure_instructions">Activa la grabación, usa los controles en una sesión en marcha y luego vuelve y lee los resultados. Mide solo el tiempo de envío de Future Magic Deck, no la latencia de pantalla. La grabación termina al cerrar el proceso de la app.</string>
     <string name="input_layout_count">%1$d controles</string>
     <string name="input_other_layouts">Otros diseños guardados (%1$d) ▾</string>
     <string name="input_hide_other_layouts">Ocultar otros diseños guardados (%1$d) ▴</string>

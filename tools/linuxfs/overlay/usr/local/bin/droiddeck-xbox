@@ -501,7 +501,7 @@ def launch(command, env):
             raise RuntimeError('Xbox Windows runtime is missing; update the Linux runtime')
     launch_dir = env.get('DD_LAUNCH_DIR')
     if not launch_dir:
-        raise RuntimeError('No Xbox account channel; start the game from DroidDeck')
+        raise RuntimeError('No Xbox account channel; start the game from Future Magic Deck')
     reply = store['ask'](Path(launch_dir) / 'stores', {'op': 'xbox-prepare', 'id': sidecar['id']}, timeout=190)
     if not reply or not reply.get('ok'):
         raise RuntimeError((reply or {}).get('reason') or 'Xbox account service is unavailable; sign in again and retry')

@@ -37,7 +37,7 @@ object BootMovieReport {
             return null
         }
         val folders = listOfNotNull(
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "DroidDeck"),
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Future Magic Deck"),
             context.getExternalFilesDir(null),
         )
         for (folder in folders) {

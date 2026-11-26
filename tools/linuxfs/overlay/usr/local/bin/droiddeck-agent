@@ -1283,7 +1283,7 @@ def main(argv):
             print("droiddeck-agent: shortcut overview was not ready: %s" % error, file=sys.stderr)
             return 1
         if not prepared["supported"]:
-            print("droiddeck-agent: id is not a DroidDeck shortcut CGameID")
+            print("droiddeck-agent: id is not a Future Magic Deck shortcut CGameID")
             return 3
         print("droiddeck-agent: Steam overview is ready for shortcut app %d" % prepared["appId"])
         return 0

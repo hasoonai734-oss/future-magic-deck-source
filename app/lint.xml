@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compose runtime lint (1.6) cannot read Kotlin 2.1 class metadata and crashes the whole run
+     ("Provided Metadata instance has version 2.1.0"); these detectors are switched off so the rest of lint runs. -->
+<lint>
+    <issue id="StateFlowValueCalledInComposition" severity="ignore" />
+    <issue id="FlowOperatorInvokedInComposition" severity="ignore" />
+    <issue id="CoroutineCreationDuringComposition" severity="ignore" />
+    <issue id="UnrememberedMutableState" severity="ignore" />
+    <issue id="UnrememberedMutableInteractionSource" severity="ignore" />
+</lint>

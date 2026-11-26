@@ -1533,6 +1533,18 @@ case $mode in
         export STEAM_GAMESCOPE_NIS_SUPPORTED=1
         export STEAM_GAMESCOPE_FANCY_SCALING_SUPPORT=1
         echo "== steam: Deck mode on (-steamdeck -steamos3)"
+        # Steam Deck startup movie + its sound. We ship no Valve media; this only lets Steam's own
+        # Gaming Mode boot movie (the assets Steam itself downloads) play, with its audio going
+        # through the session's existing PulseAudio/AAudio sink which is already up by now. The app's
+        # "Steam startup sound" switch sets DD_STEAM_STARTUP_SOUND (default 1).
+        if [ "${DD_STEAM_STARTUP_SOUND:-1}" = 0 ]; then
+          export STEAM_GAMEPADUI_DISABLE_STARTUP_MOVIE=1
+          echo "== steam: startup movie/sound off (user setting)"
+        else
+          unset STEAM_GAMEPADUI_DISABLE_STARTUP_MOVIE
+          export STEAM_GAMEPADUI_STARTUP_MOVIE=1
+          echo "== steam: startup movie/sound on; Steam plays its own boot movie through the audio sink"
+        fi
       fi
     fi
     export STEAMOS_STEAM_SHUTDOWN_SENTINEL="$HOME/.dd-steam-shutdown"
@@ -1824,7 +1836,7 @@ case $mode in
             compat_restarts=$((compat_restarts + 1))
             printf '%s\n' $_dd_new >> "$compat_restarted"
             if [ "$steam_x64" = 1 ]; then
-              step "newly installed title(s) $(echo $_dd_new) set to an ARM64 Proton (Windows builds) or DroidDeck direct (Linux builds): restarting the Steam client once so it takes effect"
+              step "newly installed title(s) $(echo $_dd_new) set to an ARM64 Proton (Windows builds) or Future Magic Deck direct (Linux builds): restarting the Steam client once so it takes effect"
             else
               step "newly installed title(s) $(echo $_dd_new) set to the ARM64 Proton: restarting the Steam client once so it takes effect"
             fi

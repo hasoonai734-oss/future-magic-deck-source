@@ -195,13 +195,13 @@ internal fun AddAppDialog(runtimeReady: Boolean, onDismiss: () -> Unit, onAdd: (
                                     pickImage.launch(InAppFilePicker.buildIntent(ctx, listOf("appimage"), ctx.getString(R.string.add_app_pick_appimage)))
                                 }
                                 AddSource.GITHUB -> CheckedField(
-                                    repo, { repo = it.take(200) }, stringResource(R.string.add_app_repository),
+                                    repo, { if (it.length <= 200) repo = it }, stringResource(R.string.add_app_repository),
                                     stringResource(R.string.add_app_repository_placeholder),
                                     stringResource(R.string.add_app_repository_invalid).takeIf { repo.isNotBlank() && repoId == null },
                                 )
                                 AddSource.FLATPAK -> {
                                     CheckedField(
-                                        flatpak, { flatpak = it.take(200); bundlePath = null }, stringResource(R.string.add_app_flatpak_id),
+                                        flatpak, { if (it.length <= 200) { flatpak = it; bundlePath = null } }, stringResource(R.string.add_app_flatpak_id),
                                         stringResource(R.string.add_app_flatpak_placeholder),
                                         stringResource(R.string.add_app_flatpak_invalid).takeIf { flatpak.isNotBlank() && flatpakId == null },
                                     )

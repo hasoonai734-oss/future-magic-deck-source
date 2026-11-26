@@ -1,6 +1,7 @@
 package com.droiddeck.launcher.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -185,7 +185,7 @@ internal fun TrackPanel(
                 )
             }
             Box {
-                HeaderIconButton(stringResource(R.string.stores_sort), Icons.Filled.Sort, "tracks-sort") { sortMenu = !sortMenu }
+                HeaderIconButton(stringResource(R.string.stores_sort), Icons.AutoMirrored.Filled.Sort, "tracks-sort") { sortMenu = !sortMenu }
                 AnchoredMenu(sortMenu, onDismiss = { sortMenu = false }, title = stringResource(R.string.stores_sort)) { first ->
                     SoundtrackTracks.Sort.values().forEachIndexed { i, option ->
                         MenuItem(sortLabel(option), checked = option == sort, focusRequester = if (i == 0) first else null) {

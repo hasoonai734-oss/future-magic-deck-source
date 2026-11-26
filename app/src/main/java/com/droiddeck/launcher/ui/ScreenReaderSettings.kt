@@ -65,7 +65,7 @@ internal fun ScreenReaderSettingsGroup() {
         }
         // Status line as an assertive live region so the screen reader announces state changes.
         Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-            SettingsRow(statusText, null, stacked = true) {}
+            SettingsRow(stringResource(R.string.sr_status_label), statusText, stacked = true) {}
         }
         if (settings.enabled) {
             SliderRow(

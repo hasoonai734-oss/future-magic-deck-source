@@ -110,6 +110,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.util.lerp
 import com.droiddeck.launcher.R
 import kotlinx.coroutines.coroutineScope
@@ -669,7 +671,8 @@ internal fun Handle(height: Dp, above: Boolean = false) {
             .drawBorderSidesAndFoot(pal.line, 12.dp, flip = above)
             .padding(start = 14.dp, end = 10.dp),
     ) {
-        Text(stringResource(R.string.sheet_lip), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant, maxLines = 1)
+        // The lip has a fixed height; at 200% font its label was cut off at the bottom.
+        CappedFontScale { Text(stringResource(R.string.sheet_lip), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant, maxLines = 1) }
         Icon(
             if (above) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp, null, tint = colors.onSurfaceVariant,
             modifier = Modifier.size(16.dp).graphicsLayer { translationY = if (still) 0f else (if (above) 3.dp else -3.dp).toPx() * lift },
@@ -712,7 +715,16 @@ internal fun SheetChips(
         Modifier.fillMaxWidth().onFocusChanged { within = it.hasFocus },
         contentAlignment = Alignment.CenterStart,
     ) {
-        val equal = !width.isSpecified && maxWidth / labels.size.coerceAtLeast(1) >= 96.dp
+        // Equal-width chips only when every label fits its share; otherwise long labels ("Performance") were cut to "Perform…".
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val chipStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold))
+        val widest = remember(labels, density, chipStyle) {
+            labels.maxOfOrNull { measurer.measure(it, chipStyle, maxLines = 1, softWrap = false).size.width } ?: 0
+        }
+        val n = labels.size.coerceAtLeast(1)
+        val share = (maxWidth - ChipGap * (n - 1)) / n
+        val equal = !width.isSpecified && share >= 96.dp && share >= with(density) { widest.toDp() } + 28.dp + 8.dp
         val least = if (width.isSpecified) maxOf(width, 64.dp) else 64.dp
         val scroll = rememberScrollState()
         Box(if (equal) Modifier.fillMaxWidth() else Modifier.edgeFade(scroll).horizontalScroll(scroll).padding(3.dp)) {

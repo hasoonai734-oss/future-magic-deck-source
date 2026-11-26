@@ -39,6 +39,8 @@ object HostProcess {
                 else builder.redirectOutput(ProcessBuilder.Redirect.appendTo(outputFile))
             }
             val process = builder.start()
+            // RES-1: nothing writes to the child's stdin, so free that pipe fd straight away.
+            runCatching { process.outputStream.close() }
             val pid = pidOf(process)
             Log.i(TAG, "started pid $pid: ${argv.first()} (${argv.size - 1} arguments)")
             if (onLine != null) {

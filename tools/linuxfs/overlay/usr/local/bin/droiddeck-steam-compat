@@ -518,7 +518,7 @@ VR_JS = r"""
       const item = { receiver: this, id, args, timer: null };
       item.timer = setTimeout(() => {
         self.pending.delete(gameid);
-        self.lastError = "SteamVR did not become ready. Start SteamVR from DroidDeck and try the game again.";
+        self.lastError = "SteamVR did not become ready. Start SteamVR from Future Magic Deck and try the game again.";
         console.error("DroidDeck: " + self.lastError);
       }, 600000);
       self.pending.set(gameid, item);
@@ -545,7 +545,7 @@ VR_JS = r"""
 
 
 def launch_steamvr():
-    say("SteamVR library launch: using the DroidDeck ARM64 helper")
+    say("SteamVR library launch: using the Future Magic Deck ARM64 helper")
     state = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "droiddeck-steamvr")
     try:
         os.makedirs(state, exist_ok=True)

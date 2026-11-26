@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.toggleable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -164,7 +165,10 @@ private fun AttributeToggleRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth()
+            .focusGlide()
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onToggle)
+            .padding(vertical = 4.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -183,8 +187,7 @@ private fun AttributeToggleRow(
         androidx.compose.material3.Switch(
             checked = checked,
             enabled = enabled,
-            onCheckedChange = onToggle,
-            modifier = Modifier.focusGlide(),
+            onCheckedChange = null,
         )
     }
 }

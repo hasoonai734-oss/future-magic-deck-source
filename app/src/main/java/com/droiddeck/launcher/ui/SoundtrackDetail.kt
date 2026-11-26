@@ -1,6 +1,8 @@
 package com.droiddeck.launcher.ui
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -32,8 +34,6 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -278,12 +278,13 @@ private fun Volume() {
     val pal = LocalPalette.current
     var level by remember { mutableFloatStateOf(SoundtrackController.volume) }
     LaunchedEffect(SoundtrackController.volume) { level = SoundtrackController.volume }
+    val volumeLabel = stringResource(R.string.soundtracks_volume)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        Icon(if (level <= 0.001f) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, contentDescription = stringResource(R.string.soundtracks_volume), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Icon(if (level <= 0.001f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Slider(
             value = level, onValueChange = { level = it; SoundtrackController.setVolume(ctx, it) },
             colors = SliderDefaults.colors(thumbColor = pal.signal, activeTrackColor = pal.signal, inactiveTrackColor = colors.onBackground.copy(alpha = 0.18f)),
-            modifier = Modifier.weight(1f).testTag("soundtrack-volume"),
+            modifier = Modifier.weight(1f).testTag("soundtrack-volume").semantics { contentDescription = volumeLabel },
         )
     }
 }

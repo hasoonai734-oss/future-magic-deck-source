@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
 import com.droiddeck.launcher.R
 import com.droiddeck.launcher.input.*
 
@@ -70,10 +71,10 @@ internal fun InputQuickSettings(host: MenuHost, desktop: Boolean, onChanged: (In
         }
     }
     if (naming) {
-        var name by remember { mutableStateOf("") }
+        var name by remember { mutableStateOf(TextFieldValue("")) }
         AlertDialog(onDismissRequest = { naming = false }, title = { Text(stringResource(R.string.input_save_combination)) },
-            text = { OutlinedTextField(name, { name = it.take(80) }, singleLine = true, label = { Text(stringResource(R.string.input_name)) }) },
-            confirmButton = { PadTextButton(enabled = name.isNotBlank(), onClick = { update(null) { it.saveSelection(desktop, name) }; naming = false }) { Text(stringResource(R.string.gesture_save_changes)) } },
+            text = { OutlinedTextField(name, { if (it.text.length <= 80) name = it }, singleLine = true, label = { Text(stringResource(R.string.input_name)) }) },
+            confirmButton = { PadTextButton(enabled = name.text.isNotBlank(), onClick = { update(null) { it.saveSelection(desktop, name.text) }; naming = false }) { Text(stringResource(R.string.gesture_save_changes)) } },
             dismissButton = { PadTextButton(onClick = { naming = false }) { Text(stringResource(R.string.common_cancel)) } })
     }
     failure?.let { message -> AlertDialog(onDismissRequest = { failure = null }, title = { Text(stringResource(R.string.input_save_failed)) },

@@ -100,8 +100,9 @@ internal class BottomBarModel(
 @Composable
 internal fun BottomScreenBar(model: BottomBarModel, modifier: Modifier = Modifier) {
     val tabs = model.tabs
-    if (tabs == null) BarRow(model, modifier) else Column(modifier.fillMaxWidth().blockTouches()) {
-        BarRow(model)
+    // The bar has a fixed height, so its labels stop growing at 1.3x; larger scales pushed STEAM off the bar.
+    if (tabs == null) CappedFontScale { BarRow(model, modifier) } else Column(modifier.fillMaxWidth().blockTouches()) {
+        CappedFontScale { BarRow(model) }
         Box(Modifier.fillMaxWidth().padding(start = BAR_PAD, end = BAR_PAD, bottom = 8.dp), contentAlignment = Alignment.Center) {
             TabStrip(tabs.labels, tabs.selected, tabs.onSelect, Modifier.testTag("bottom-bar-tabs"), bumpers = false)
         }
@@ -117,7 +118,9 @@ private fun BarRow(model: BottomBarModel, modifier: Modifier = Modifier) {
         val buttons = listOfNotNull(model.onClose, onMenu, model.onQam).size + model.extras.size
         val steamWidth = if (model.onSteam != null) STEAM_WIDTH + BAR_GAP else 0.dp
         val titleWidth = when {
-            picker != null -> PICKER_WIDTH + BAR_GAP
+            // The picker's label ellipsizes, so it only needs room for its icon, a few letters and the arrow;
+            // reserving its full width made narrow bottom screens scroll STEAM and Quick Access off the edge.
+            picker != null -> PICKER_MIN_WIDTH + BAR_GAP
             model.title != null -> MIN_TITLE + BAR_GAP
             else -> 0.dp
         }
@@ -309,7 +312,7 @@ private val BAR_GAP = 8.dp
 private val BUTTON = 44.dp
 private val STEAM_WIDTH = 80.dp
 private val MIN_TITLE = 72.dp
-private val PICKER_WIDTH = 180.dp
+private val PICKER_MIN_WIDTH = 112.dp
 private val PICKER_MAX_WIDTH = 240.dp
 
 internal fun sessionBarModel(

@@ -22,6 +22,17 @@ import java.io.PrintWriter
  */
 class VenusComponent(private val logFile: File?) : SessionPart() {
     @Volatile private var pid = -1
+    // LIFE-3: supervise the render server so a mid-session crash is restarted (with backoff) and
+    // announced, instead of leaving every later Vulkan process on the Mali route with no server.
+    @Volatile private var generation = 0L
+    @Volatile private var fastFailures = 0
+    @Volatile private var lastLaunchMs = 0L
+    @Volatile private var command: String = ""
+    private var env: Array<String> = emptyArray()
+    @Volatile private var log: PrintWriter? = null
+    private val restarter = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "venus-restart").apply { isDaemon = true }
+    }
 
     override fun start() {
         val context = app()
@@ -29,27 +40,47 @@ class VenusComponent(private val logFile: File?) : SessionPart() {
         val libDir = context.applicationInfo.nativeLibraryDir
         val socket = socket(context)
         socket.delete()
-        val env = arrayOf(
+        env = arrayOf(
             "LD_LIBRARY_PATH=$libDir",
             // vtest forks a render server per client; this is where its executable is.
             "RENDER_SERVER_EXEC_PATH=$libDir/libvirgl_render_server.so",
             "TMPDIR=" + context.cacheDir.path,
         )
-        val command = "$libDir/libvirgl_test_server.so --venus --no-virgl --socket-path " + socket.path
-        val out = logFile?.let { runCatching { PrintWriter(java.io.FileWriter(it, true)) }.getOrNull() }
-        pid = HostProcess.start(command, env, context.filesDir, { status ->
-            Log.w(TAG, "vtest server exited: $status")
-            out?.let { synchronized(it) { it.println("vtest server exited: $status"); it.flush() } }
+        command = "$libDir/libvirgl_test_server.so --venus --no-virgl --socket-path " + socket.path
+        log = logFile?.let { runCatching { PrintWriter(java.io.FileWriter(it, true)) }.getOrNull() }
+        spawn(++generation)
+    }
+
+    private fun spawn(gen: Long) {
+        if (gen != generation) return
+        lastLaunchMs = android.os.SystemClock.elapsedRealtime()
+        pid = HostProcess.start(command, env, app().filesDir, { status ->
+            if (gen == generation) {
+                Log.w(TAG, "vtest server exited: $status")
+                log?.let { synchronized(it) { it.println("vtest server exited: $status"); it.flush() } }
+                runCatching { SessionEvents.record("venus.server_exited", mapOf("status" to status)) }
+                val ranMs = android.os.SystemClock.elapsedRealtime() - lastLaunchMs
+                fastFailures = if (ranMs < 5000L) fastFailures + 1 else 0
+                if (fastFailures > 5) {
+                    Log.e(TAG, "vtest server failed repeatedly; giving up")
+                } else {
+                    val delay = minOf(250L shl fastFailures, 8000L)
+                    runCatching { restarter.schedule({ spawn(gen) }, delay, java.util.concurrent.TimeUnit.MILLISECONDS) }
+                }
+            }
         }, { line ->
             Log.i(TAG, line)
-            out?.let { synchronized(it) { it.println(line); it.flush() } }
+            log?.let { synchronized(it) { it.println(line); it.flush() } }
         })
-        Log.i(TAG, "vtest server pid $pid on $socket")
+        Log.i(TAG, "vtest server pid $pid")
     }
 
     override fun stop() {
+        generation++            // stop supervision before killing, so the exit callback won't respawn
         if (pid > 1) Process.killProcess(pid)
         pid = -1
+        log?.let { synchronized(it) { it.close() } }   // RES-1: close the session log writer
+        log = null
     }
 
     companion object {

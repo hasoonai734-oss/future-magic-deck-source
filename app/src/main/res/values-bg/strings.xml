@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="steamvr_recovery_title">Графиката на SteamVR спря</string>
-    <string name="steamvr_recovery_countdown">DroidDeck ще се рестартира след %1$d секунди, за да нулира графиката и да отвори отново SteamVR. Текущата ви игра ще бъде затворена; незапазеният напредък не може да бъде възстановен.</string>
+    <string name="steamvr_recovery_countdown">Future Magic Deck ще се рестартира след %1$d секунди, за да нулира графиката и да отвори отново SteamVR. Текущата ви игра ще бъде затворена; незапазеният напредък не може да бъде възстановен.</string>
     <string name="steamvr_recovery_repeated">Графичната грешка се появи отново след скорошно рестартиране. Автоматичното възстановяване е на пауза, за да се избегне зацикляне. Рестартирането ще затвори играта ви; незапазеният напредък не може да бъде възстановен.</string>
     <string name="steamvr_recovery_restart">Рестартиране сега</string>
     <string name="steamvr_recovery_cancel">Остави отворено</string>
     <string name="steamvr_recovery_restarting">Нулиране на графиката и повторно отваряне на SteamVR…</string>
-    <string name="steamvr_recovery_failed">DroidDeck не успя да се рестартира автоматично. Затворете приложението напълно и след това го отворете отново.</string>
+    <string name="steamvr_recovery_failed">Future Magic Deck не успя да се рестартира автоматично. Затворете приложението напълно и след това го отворете отново.</string>
     <string name="app_name">Future Magic Deck</string>
     <string-array name="loading_hints">
         <item>При първото стартиране се изтегля Steam. Това може да отнеме няколко минути.</item>
@@ -17,10 +17,10 @@
         <item>Режим на ниска латентност в менюто на сесията изпраща входа от контролера с 1000 Hz вместо 250 Hz, срещу малко повече процесор и батерия.</item>
         <item>Всяка игра има собствен профил с Proton, FEX, компоненти и настройки на средата.</item>
         <item>Менюто на сесията има превключвател за микрофон за гласов чат и бутон Приспи сега, който замразява сесията при нужда.</item>
-        <item>Плъзнете HUD на DroidDeck, за да го преместите, ощипете, за да го преоразмерите, и го избутайте към ръба, за да се закачи като малък раздел с FPS.</item>
+        <item>Плъзнете HUD на Future Magic Deck, за да го преместите, ощипете, за да го преоразмерите, и го избутайте към ръба, за да се закачи като малък раздел с FPS.</item>
         <item>На преносими конзоли с два екрана долният екран може да показва изтегляния, известия, снимки на екрана и чата на Steam. Размяна на екраните поставя играта там.</item>
-        <item>Добавяйте библиотеки на Steam от SD карта, USB устройство или SSD, а DroidDeck държи игрите заедно в Библиотека.</item>
-        <item>Магазини ви позволява да влезете в Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io и Game Jolt, а после да инсталирате и обновявате техните игри от DroidDeck.</item>
+        <item>Добавяйте библиотеки на Steam от SD карта, USB устройство или SSD, а Future Magic Deck държи игрите заедно в Библиотека.</item>
+        <item>Магазини ви позволява да влезете в Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io и Game Jolt, а после да инсталирате и обновявате техните игри от Future Magic Deck.</item>
         <item>Компоненти като FEX, DXVK и VKD3D-Proton се обновяват сами, а Proton Experimental ARM64 е по подразбиране, или Proton 11.0 ARM64, щом тази версия е инсталирана.</item>
         <item>Плъзнете навътре от десния ръб, за да отворите менюто на сесията: режим на тъчпад, Клавиатура за компютър, Режим на ниска латентност, профил на играта и други.</item>
         <item>Играта е бавна? Ограничете кадрите в Quick Access, после опитайте друга версия на Proton или друга предварителна настройка на FEX в компонентите на играта.</item>
@@ -164,7 +164,7 @@
     <string name="user_apps_remove_confirm">Натиснете отново, за да премахнете</string>
     <string name="user_apps_stop_session">Спрете сесията, за да премахнете</string>
     <string name="user_apps_script_linked">Стартира %1$s от папката му, свързана към сесията там, където се намира. Премахването на приложението не докосва тази папка.</string>
-    <string name="user_apps_script_copied">Стартира %1$s от копие на папката му в DroidDeck. Премахването на приложението изтрива копието, а не оригинала.</string>
+    <string name="user_apps_script_copied">Стартира %1$s от копие на папката му в Future Magic Deck. Премахването на приложението изтрива копието, а не оригинала.</string>
     <string name="user_apps_runtime_required">Първо инсталирайте средата на Linux</string>
     <string name="user_apps_file_gone">Файлът вече не съществува</string>
     <string name="user_apps_no_space">Няма достатъчно свободно място: копирането на папката изисква %1$s</string>
@@ -199,8 +199,8 @@
     <string name="app_fex_off">Изключено</string>
     <string name="app_fex_hint">FEX стартира x86 Linux програми на това ARM64 устройство. Автоматично го използва, когато програмата е компилирана за x86.</string>
     <string name="app_fex_x86">%1$s през FEX</string>
-    <string name="app_fex_not_ready">Тази програма е компилирана за %1$s компютри и се стартира през FEX, който още не е настроен. Отворете Steam веднъж, докато сте влезли: DroidDeck ще изтегли FEX и необходимата Steam Linux Runtime, след което тя ще се отвори.</string>
-    <string name="session_proot_missing">proot на DroidDeck не можа да бъде изтеглен. Проверете връзката и опитайте пак. Сесията не беше стартирана, защото резервният proot е твърде бавен за игра.</string>
+    <string name="app_fex_not_ready">Тази програма е компилирана за %1$s компютри и се стартира през FEX, който още не е настроен. Отворете Steam веднъж, докато сте влезли: Future Magic Deck ще изтегли FEX и необходимата Steam Linux Runtime, след което тя ще се отвори.</string>
+    <string name="session_proot_missing">proot на Future Magic Deck не можа да бъде изтеглен. Проверете връзката и опитайте пак. Сесията не беше стартирана, защото резервният proot е твърде бавен за игра.</string>
     <string name="session_powervr_missing">Графичната среда за PowerVR не можа да бъде изтеглена. Проверете връзката и опитайте отново.</string>
     <string name="session_graphics_runtime_failed">Графичната среда не можа да бъде подготвена, затова сесията не беше стартирана.</string>
     <string name="session_game_environment_failed">Средата на играта не можа да бъде настроена, затова сесията не беше стартирана.</string>
@@ -242,13 +242,13 @@
     <string name="edit_app_save">Запиши</string>
     <string name="add_app_checking_folder">Проверка на папката…</string>
     <string name="add_app_folder_linked">Папката му е свързана към сесията: %1$s</string>
-    <string name="add_app_folder_copied">Папката му съдържа Linux програми, които общото хранилище не може да стартира, затова се копира в DroidDeck (%1$s).</string>
+    <string name="add_app_folder_copied">Папката му съдържа Linux програми, които общото хранилище не може да стартира, затова се копира в Future Magic Deck (%1$s).</string>
     <string name="add_app_confirm">Добави</string>
     <string name="add_app_cancel">Отказ</string>
     <string name="add_app_runtime_required">Първо инсталирайте средата на Linux от Настройка.</string>
     <string name="add_app_busy">Изчакайте %1$s да завърши.</string>
     <string name="steam_compat_label">Съвместим</string>
-    <string name="proton_compatible_note">Версиите, отбелязани с „%1$s“ в менюто за съвместимост на Steam, имат поправки на DroidDeck за префикса и стартират игри тук. По подразбиране е Proton Experimental ARM64 (%1$s), или Proton 11.0 ARM64 (%1$s), след като се инсталира тази по-нова версия. Собствените записи на Proton от Valve без тази отметка не могат да стартират игра на това устройство.</string>
+    <string name="proton_compatible_note">Версиите, отбелязани с „%1$s“ в менюто за съвместимост на Steam, имат поправки на Future Magic Deck за префикса и стартират игри тук. По подразбиране е Proton Experimental ARM64 (%1$s), или Proton 11.0 ARM64 (%1$s), след като се инсталира тази по-нова версия. Собствените записи на Proton от Valve без тази отметка не могат да стартират игра на това устройство.</string>
     <string name="proton_installed_compatible">Инсталирано %1$s · %2$s</string>
     <string name="common_cancel">Отказ</string>
     <string name="common_auto">Автоматично</string>
@@ -317,7 +317,7 @@
     <string name="back_double_tap_window">Интервал за двойно докосване</string>
     <string name="back_tap_ms">%1$d ms</string>
     <string name="brightness_permission_title">Разрешаване на управлението на яркостта</string>
-    <string name="brightness_permission_text">Настройте управлението на яркостта в DroidDeck.</string>
+    <string name="brightness_permission_text">Настройте управлението на яркостта в Future Magic Deck.</string>
     <string name="back_menu_then_qam">Меню → QAM</string>
     <string name="back_qam_then_menu">QAM → Меню</string>
     <string name="mode_session">Сесия</string>
@@ -331,7 +331,7 @@
     <string name="mode_suspend_note">Автоматично поставя на пауза във фонов режим и продължава при показване. Ръчно изчаква „Продължи“. Никога продължава да работи.</string>
     <string name="mode_startup">Стартиране</string>
     <string name="mode_startup_session">Отваряне при стартиране</string>
-    <string name="mode_startup_session_hint">Стартира тази сесия, когато DroidDeck се стартира.</string>
+    <string name="mode_startup_session_hint">Стартира тази сесия, когато Future Magic Deck се стартира.</string>
     <string name="mode_decky_checking">Проверка за издания…</string>
     <string name="mode_decky_ready">Готово за инсталиране на %1$s.</string>
     <string name="mode_decky_none">Не е намерена съвместима версия. Опитайте по-късно.</string>
@@ -349,8 +349,8 @@
     <string name="mode_client">Клиент</string>
     <string name="mode_mangoapp">Насложен слой за производителност</string>
     <string name="mode_mangoapp_hint">Изключете, ако игрите забиват или екранът става черен в режим Deck. Прилага се от следващата сесия.</string>
-    <string name="mode_return_after_game">Връщане в DroidDeck след игра</string>
-    <string name="mode_return_after_game_hint">Когато игра, стартирана от DroidDeck или друг стартер, се затвори, Steam излиза правилно (първо се довършват облачните записи) и се връщате там. Изключено: оставате в Steam.</string>
+    <string name="mode_return_after_game">Връщане в Future Magic Deck след игра</string>
+    <string name="mode_return_after_game_hint">Когато игра, стартирана от Future Magic Deck или друг стартер, се затвори, Steam излиза правилно (първо се довършват облачните записи) и се връщате там. Изключено: оставате в Steam.</string>
     <string name="mode_shader_precache">Предварително кеширане на шейдъри</string>
     <string name="mode_shader_precache_hint">Steam изтегля предварително изградени шейдъри за игрите ви и ги обработва във фонов режим, така че игрите засичат по-малко. Изключено пести данни, място и батерия; вместо това игрите изграждат шейдърите по време на игра. Същата настройка като „Изтегляния &gt; Предварително кеширане на шейдъри“ в Steam. Прилага се от следващата сесия.</string>
     <string name="mode_steam_repair">Поправка на клиента на Steam</string>
@@ -433,7 +433,7 @@
     <string name="mode_wifi_open_settings">Отваряне на настройките</string>
     <string name="mode_wifi_continue">Продължи</string>
     <string name="mode_wifi_explain_title">Включване на откриването на Wi-Fi?</string>
-    <string name="mode_wifi_explain_text">Android изисква разрешение за местоположение, за да прочете имената на Wi-Fi и да открие близките мрежи. DroidDeck използва този достъп, за да показва тези мрежи в Steam. Не следим местоположението ви. Достъпът до интернет работи без това разрешение.</string>
+    <string name="mode_wifi_explain_text">Android изисква разрешение за местоположение, за да прочете имената на Wi-Fi и да открие близките мрежи. Future Magic Deck използва този достъп, за да показва тези мрежи в Steam. Не следим местоположението ви. Достъпът до интернет работи без това разрешение.</string>
     <string name="mode_storage">Хранилище за игри</string>
     <string name="mode_storage_auto">Автоматично – SD картата, когато е налична, плюс папките ви Games</string>
     <string name="mode_storage_auto_none">Автоматично – папките ви Games, плюс SD картата, когато е налична (в момента няма)</string>
@@ -453,7 +453,7 @@
     <string name="libraries_found_hint">Открити на това устройство · %1$s · %2$s</string>
     <string name="libraries_add_found">Добави</string>
     <string name="libraries_access_title">Откриване на библиотеки във вътрешната памет</string>
-    <string name="libraries_access_hint">Разреши достъп до всички файлове, за да може DroidDeck да вижда библиотеките на Steam, които други приложения съхраняват във вътрешната памет.</string>
+    <string name="libraries_access_hint">Разреши достъп до всички файлове, за да може Future Magic Deck да вижда библиотеките на Steam, които други приложения съхраняват във вътрешната памет.</string>
     <string name="libraries_access_allow">Разреши</string>
     <string name="libraries_used_inner">Добавена е %1$s, библиотеката на Steam в папката, която избра</string>
     <string name="mode_storage_note">Игри, които стриймват ресурси от SD картата или общото хранилище, може да заекват.</string>
@@ -553,7 +553,7 @@
     <string name="comp_applies_next_game">Прилага се при следващото стартиране на игра</string>
     <string name="comp_import_zip">Импортиране на .zip</string>
     <string name="comp_reading">Четене на Proton версиите…</string>
-    <string name="comp_no_proton">Още няма инсталиран Proton. Стартирайте Steam веднъж, за да изтегли своя ARM64 Proton, или добавете GE-Proton, CachyOS или DroidDeck-Proton от Настройка.</string>
+    <string name="comp_no_proton">Още няма инсталиран Proton. Стартирайте Steam веднъж, за да изтегли своя ARM64 Proton, или добавете GE-Proton, CachyOS или Future Magic Deck-Proton от Настройка.</string>
     <string name="comp_original">Оригинал · %1$s</string>
     <string name="comp_this_build">%1$s · тази версия</string>
     <string name="comp_earlier_build">%1$s · по-стара версия</string>
@@ -571,7 +571,7 @@
     <string name="comp_nightlies_count">В Nightlies · %1$d</string>
     <string name="comp_channel_stable">Стабилна</string>
     <string name="comp_channel_nightly">Нощна</string>
-    <string name="comp_refresh_to_list">Обновете, за да видите пакетите в Nightlies и DroidDeck.</string>
+    <string name="comp_refresh_to_list">Обновете, за да видите пакетите в Nightlies и Future Magic Deck.</string>
     <string name="comp_nothing_new">Нищо ново от последната проверка.</string>
     <string name="comp_import_wcp">Импортиране на .wcp</string>
     <string name="comp_restore_original">Възстановяване на оригинала на този Proton</string>
@@ -583,13 +583,13 @@
     <string name="comp_tag_new">Ново</string>
     <string name="comp_tag_stored">Запазено</string>
     <string name="comp_mode_title">Как се избират версиите</string>
-    <string name="comp_mode_auto_detail">Най-новата версия на DroidDeck, винаги актуална</string>
+    <string name="comp_mode_auto_detail">Най-новата версия на Future Magic Deck, винаги актуална</string>
     <string name="comp_mode_manual_detail">Избирайте и инсталирайте версии сами</string>
     <string name="comp_auto_title">Auto поддържа %1$s актуален</string>
     <string name="comp_auto_hint">Новите версии се инсталират във фонов режим. Ако игра, която е работила, се затвори до секунди два пъти, Auto се връща към работещата версия.</string>
     <string name="comp_auto_fallback">Резервна: %1$s</string>
     <string name="comp_auto_checking">Търсене на версии…</string>
-    <string name="comp_auto_none">Нито един DroidDeck-Proton не го използва</string>
+    <string name="comp_auto_none">Нито един Future Magic Deck-Proton не го използва</string>
     <string name="comp_auto_waits_network">Актуализациите Auto чакат връзка.</string>
     <string name="comp_auto_check_failed">Новите версии не можаха да бъдат проверени.</string>
     <string name="comp_auto_install_failed">%1$s не можа да бъде инсталиран.</string>
@@ -744,7 +744,7 @@
     <string name="hud_temp_red_battery">Батерия в червено от</string>
     <string name="hud_group_more">Повече</string>
     <string name="hud_export">Диагностика на HUD</string>
-    <string name="hud_export_hint">Записва в Downloads/DroidDeck отчет за всеки сензор, който HUD чете.</string>
+    <string name="hud_export_hint">Записва в Downloads/Future Magic Deck отчет за всеки сензор, който HUD чете.</string>
     <string name="hud_export_button">Запиши</string>
     <string name="hud_export_done">Записано в %1$s</string>
     <string name="hud_export_failed">Отчетът за HUD не можа да бъде записан.</string>
@@ -929,7 +929,7 @@
     <string name="setup_language_system">По подразбиране от системата (%1$s)</string>
     <string name="setup_language_system_short">По подразбиране от системата</string>
     <string name="setup_app_scale">Мащаб на приложението</string>
-    <string name="setup_app_scale_hint">Текст и контроли на DroidDeck</string>
+    <string name="setup_app_scale_hint">Текст и контроли на Future Magic Deck</string>
     <string name="setup_app_scale_default">%1$d%% (по подразбиране)</string>
     <string name="setup_theme">Тема</string>
     <string name="setup_theme_hint">Облик на лаунчъра</string>
@@ -937,11 +937,11 @@
     <string name="setup_launcher_icon_dark">Тъмна</string>
     <string name="setup_launcher_icon_light">Светла</string>
     <string name="setup_home">Използване като начален екран</string>
-    <string name="setup_home_on">DroidDeck може да бъде приложението за начален екран</string>
-    <string name="setup_home_off">DroidDeck никога не се предлага като приложение за начален екран</string>
+    <string name="setup_home_on">Future Magic Deck може да бъде приложението за начален екран</string>
+    <string name="setup_home_off">Future Magic Deck никога не се предлага като приложение за начален екран</string>
     <string name="setup_home_page">Бутонът „Начало“ отваря</string>
-    <string name="setup_home_page_hint">Страницата, която се показва, когато DroidDeck е приложението за „Начало“ и натиснеш „Начало“</string>
-    <string name="setup_home_game_space_first">В „Добавяне на игри“ задайте DroidDeck на „Включване“</string>
+    <string name="setup_home_page_hint">Страницата, която се показва, когато Future Magic Deck е приложението за „Начало“ и натиснеш „Начало“</string>
+    <string name="setup_home_game_space_first">В „Добавяне на игри“ задайте Future Magic Deck на „Включване“</string>
     <string name="setup_orientation">Ориентация</string>
     <string name="setup_launcher_orientation">Ориентация на стартера</string>
     <string name="setup_launcher_orientation_auto">Следва завъртането на устройството</string>
@@ -971,7 +971,7 @@
     <string name="setup_default_home">Приложение за начален екран по подразбиране</string>
     <string name="setup_choose_home">Изберете приложение за начален екран</string>
     <string name="setup_hide_home_from_recents">Скрий лаунчера от „Последни приложения“, докато е неактивен</string>
-    <string name="setup_hide_home_from_recents_hint">Важи само когато DroidDeck е приложението по подразбиране за „Начало“ и няма активна сесия.</string>
+    <string name="setup_hide_home_from_recents_hint">Важи само когато Future Magic Deck е приложението по подразбиране за „Начало“ и няма активна сесия.</string>
     <string name="setup_choose">Избор</string>
     <string name="setup_linux_apps">Приложения за Linux (бета)</string>
     <string name="setup_tool_files">Файлове</string>
@@ -1041,16 +1041,16 @@
     <string name="store_website">Уебсайт</string>
     <string name="store_verified">Потвърдено</string>
     <string name="upd_title">Актуализации</string>
-    <string name="upd_build">DroidDeck %1$s · %2$s</string>
+    <string name="upd_build">Future Magic Deck %1$s · %2$s</string>
     <string name="upd_checked">Проверено %1$s</string>
     <string name="upd_not_checked">Още не е проверено</string>
-    <string name="upd_perm_title">Разрешаване на DroidDeck да се актуализира самостоятелно</string>
+    <string name="upd_perm_title">Разрешаване на Future Magic Deck да се актуализира самостоятелно</string>
     <string name="upd_perm_text">На следващия екран включете „Разрешаване от този източник“, след което се върнете. Актуализацията продължава сама.</string>
     <string name="upd_open_settings">Отваряне на настройките</string>
     <string name="upd_not_now">Не сега</string>
     <string name="upd_signed_status">Различно подписано</string>
     <string name="upd_signed_headline">Не може да се актуализира директно</string>
-    <string name="upd_signed_detail">Това копие не е подписано с ключа за издания на DroidDeck, затова актуализациите не могат да се инсталират върху него. Деинсталирайте го, за да превключите.</string>
+    <string name="upd_signed_detail">Това копие не е подписано с ключа за издания на Future Magic Deck, затова актуализациите не могат да се инсталират върху него. Деинсталирайте го, за да превключите.</string>
     <string name="upd_available">Налична актуализация</string>
     <string name="upd_blocked_status">Не може да се инсталира</string>
     <string name="upd_switch">Готово за превключване</string>
@@ -1072,7 +1072,7 @@
     <string name="upd_stop_session">Спрете работещата сесия, за да актуализирате.</string>
     <string name="upd_less">По-малко</string>
     <string name="upd_more">Повече</string>
-    <string name="upd_new_stable">DroidDeck %1$s</string>
+    <string name="upd_new_stable">Future Magic Deck %1$s</string>
     <string name="upd_new_preview">Нова версия на Preview</string>
     <string name="upd_new_test">Тестова версия на PR #%1$d</string>
     <string name="upd_mb">%1$d MB</string>
@@ -1112,7 +1112,7 @@
     <string name="upd_lab">Лабораторна компилация</string>
     <string name="lab_builds">Лабораторни компилации</string>
     <string name="lab_in_use">В употреба</string>
-    <string name="lab_paused_row">На пауза, след като Android повторно оптимизира DroidDeck</string>
+    <string name="lab_paused_row">На пауза, след като Android повторно оптимизира Future Magic Deck</string>
     <string name="lab_not_loaded">Не е заредена: %1$s</string>
     <string name="lab_waiting">В очакване на рестарт</string>
     <string name="lab_kept">Запазена</string>
@@ -1126,17 +1126,17 @@
     <string name="lab_delete_confirm">Изтрий сега</string>
     <string name="lab_restart_failed">Не можа да се подготви рестартът: %1$s. Сдвоете безжичното отстраняване на грешки в Настройки и опитайте отново.</string>
     <string name="lab_installed_title">Лабораторна компилация е инсталирана</string>
-    <string name="lab_installed_text">DroidDeck се рестартира с %1$s</string>
+    <string name="lab_installed_text">Future Magic Deck се рестартира с %1$s</string>
     <string name="lab_paused_title">Лаб компилацията е на пауза</string>
-    <string name="lab_paused_text">Android оптимизира отново DroidDeck, затова %1$s не е заредена. Отворете Актуализации, за да рестартирате с нея.</string>
+    <string name="lab_paused_text">Android оптимизира отново Future Magic Deck, затова %1$s не е заредена. Отворете Актуализации, за да рестартирате с нея.</string>
     <string name="lab_off_title">Лаб компилацията е изключена</string>
-    <string name="lab_off_other_install">Създадена е за друга версия на DroidDeck. Запазена е в Актуализации.</string>
-    <string name="lab_off_did_not_start">DroidDeck не стартира два пъти с нея</string>
+    <string name="lab_off_other_install">Създадена е за друга версия на Future Magic Deck. Запазена е в Актуализации.</string>
+    <string name="lab_off_did_not_start">Future Magic Deck не стартира два пъти с нея</string>
     <string name="rail_agent">Dev Harness</string>
     <string name="agent_channel_name">Агент</string>
     <string name="agent_working">Агентът работи</string>
     <string name="agent_missing">Инсталирайте Claude Code в потребителското пространство на Linux, за да използвате агента.</string>
-    <string name="agent_hint">Попитайте за игра, срив или промяна в DroidDeck</string>
+    <string name="agent_hint">Попитайте за игра, срив или промяна в Future Magic Deck</string>
     <string name="agent_send">Изпрати</string>
     <string name="agent_new">Нов разговор</string>
     <string name="agent_stop">Спри</string>
@@ -1145,20 +1145,20 @@
     <string name="agent_storage_confirm">Премахни сега</string>
     <string name="agent_storage_claude">Claude Code</string>
     <string name="agent_storage_codex">Codex</string>
-    <string name="agent_storage_source">Изходен код на DroidDeck</string>
+    <string name="agent_storage_source">Изходен код на Future Magic Deck</string>
     <string name="agent_storage_caches">Кешове за изтегляне</string>
     <string name="agent_storage_source_warning">Неизпратените промени се губят</string>
     <string name="agent_storage_caches_warning">Компилациите ги изтеглят отново</string>
     <string name="agent_storage_reinstall_warning">Настройката може да го инсталира отново; вписванията се запазват</string>
-    <string name="agent_resumed">DroidDeck рестартира с вашата лаб компилация. Продължете оттам, където спряхте.</string>
-    <string name="agent_empty">Попитайте го защо игра не стартира, помолете го да обясни лог или да промени DroidDeck и да изпробва промяната на това устройство.</string>
+    <string name="agent_resumed">Future Magic Deck рестартира с вашата лаб компилация. Продължете оттам, където спряхте.</string>
+    <string name="agent_empty">Попитайте го защо игра не стартира, помолете го да обясни лог или да промени Future Magic Deck и да изпробва промяната на това устройство.</string>
     <string name="agent_failed">Неуспешно: %1$s</string>
     <string name="agent_exited">%1$s приключи (изход %2$d)</string>
     <string name="agent_stopped">Спряно</string>
     <string name="agent_no_reply">Приключи без отговор</string>
     <string name="agent_retry">Опитай отново</string>
     <string name="agent_setting_up">Настройва се агентът</string>
-    <string name="agent_rebuild_lab">Прекомпилирай моята лаб компилация %1$s за инсталираната версия на DroidDeck и рестартирай с нея.</string>
+    <string name="agent_rebuild_lab">Прекомпилирай моята лаб компилация %1$s за инсталираната версия на Future Magic Deck и рестартирай с нея.</string>
     <string name="agent_tokens">%1$s на вход · %2$s на изход</string>
     <string name="agent_thinking">Мисли</string>
     <string name="agent_thought">Мисъл</string>
@@ -1220,7 +1220,7 @@
     <string name="agent_lab_stage_starting">Стартиране</string>
     <string name="agent_lab_stage_building">%1$d%%</string>
     <string name="agent_lab_stage_packaging">Опаковане</string>
-    <string name="agent_lab_stage_restarting">Рестартиране на DroidDeck върху него</string>
+    <string name="agent_lab_stage_restarting">Рестартиране на Future Magic Deck върху него</string>
     <string name="agent_lab_stage_ready">Готово</string>
     <string name="agent_lab_stage_failed">Неуспешно: %1$s</string>
     <string name="agent_setup_title">Настройка на агента</string>
@@ -1228,7 +1228,7 @@
     <string name="agent_setup_retry">Опитай отново</string>
     <string name="agent_setup_done">Започни разговор</string>
     <string name="agent_step_connection">Връзка с устройството</string>
-    <string name="agent_step_connection_hint">Безжично отстраняване на грешки, за да може агентът да вижда и управлява DroidDeck</string>
+    <string name="agent_step_connection_hint">Безжично отстраняване на грешки, за да може агентът да вижда и управлява Future Magic Deck</string>
     <string name="agent_step_install">Инсталиране на %1$s</string>
     <string name="agent_step_install_hint">В потребителското пространство на Linux, с git, gh и adb</string>
     <string name="agent_step_sign_in">Вход в %1$s</string>
@@ -1251,7 +1251,7 @@
     <string name="agent_action_install">Инсталирай</string>
     <string name="agent_action_sign_in">Влез</string>
     <string name="upd_pr">PR #%1$d</string>
-    <string name="upd_not_built">Не е компилирана за това копие на DroidDeck</string>
+    <string name="upd_not_built">Не е компилирана за това копие на Future Magic Deck</string>
     <string name="upd_updated">Актуализирано %1$s</string>
     <string name="upd_test_name">теста на PR #%1$d</string>
     <string name="upd_while_ago">преди време</string>
@@ -1274,11 +1274,11 @@
     <string name="gate_fix_for_me">Поправи го вместо мен</string>
     <string name="gate_toggle_steps">Включете „Деактивиране на ограниченията за дъщерните процеси“, след което се върнете. Оставете Опции за програмисти включени, иначе превключвателят се изключва отново.</string>
     <string name="gate_open_dev">Отваряне на Опции за програмисти</string>
-    <string name="gate_no_toggle">Тази версия на Android няма превключвател за това, затова DroidDeck го променя чрез безжично отстраняване на грешки. Отнема около минута, не е нужен компютър.</string>
+    <string name="gate_no_toggle">Тази версия на Android няма превключвател за това, затова Future Magic Deck го променя чрез безжично отстраняване на грешки. Отнема около минута, не е нужен компютър.</string>
     <string name="gate_needs_wifi">Безжичното отстраняване на грешки изисква Wi-Fi. Работи с всяка мрежа; не е необходим интернет.</string>
     <string name="gate_step1">Отворете Настройки → Опции за програмисти → Безжично отстраняване на грешки и го включете</string>
     <string name="gate_step2">Докоснете „Сдвояване на устройство с код за сдвояване“</string>
-    <string name="gate_step3">Въведете кода в известието на DroidDeck</string>
+    <string name="gate_step3">Въведете кода в известието на Future Magic Deck</string>
     <string name="pairguide_build_number">В „Всичко за телефона“ докоснете „Номер на версията“ 7 пъти</string>
     <string name="pairguide_wireless">Включете „Безжично отстраняване на грешки“</string>
     <string name="pairguide_pair">Отворете „Безжично отстраняване на грешки“, след което докоснете „Сдвояване на устройството с код за сдвояване“</string>
@@ -1353,7 +1353,7 @@
     <string name="desktop_removing">Премахване на работния плот</string>
     <string name="desktop_removed">Работният плот е премахнат</string>
     <string name="desktop_cleaning_legacy">Премахване на старите файлове на LXQt</string>
-    <string name="desktop_removal_unknown">Актуализирайте DroidDeck, преди да премахнете тази версия на работния плот.</string>
+    <string name="desktop_removal_unknown">Актуализирайте Future Magic Deck, преди да премахнете тази версия на работния плот.</string>
     <string name="content_linux_desktop">Работен плот на Linux</string>
     <string name="content_linux_desktop_hint">KDE Plasma, Firefox и вашите емулатори</string>
     <string name="games_empty">Игрите, които инсталирате в Steam, се показват тук след сесията.</string>
@@ -1398,8 +1398,8 @@
     <string name="gpu_hide_other">Скриване на драйверите за други GPU</string>
     <string name="gpu_show_other">Показване на драйверите за други GPU</string>
     <string name="gpu_ubwc_title">Съвместимост с UBWC</string>
-    <string name="gpu_ubwc_hint">Опитайте Вкл. или Изкл., ако Steam или Android показва ивици или трептене. Прилага се и за двата драйвера след рестартиране на DroidDeck.</string>
-    <string name="gpu_ubwc_restart">Рестартирайте DroidDeck, за да се приложи.</string>
+    <string name="gpu_ubwc_hint">Опитайте Вкл. или Изкл., ако Steam или Android показва ивици или трептене. Прилага се и за двата драйвера след рестартиране на Future Magic Deck.</string>
+    <string name="gpu_ubwc_restart">Рестартирайте Future Magic Deck, за да се приложи.</string>
     <string name="gpu_set_with_display">Задава се заедно с драйвера за дисплея: %1$s включва и двете.</string>
     <string name="gpu_set_with_runtime">Задава се заедно с драйвера за изпълнение: %1$s включва и двете.</string>
     <string name="gpu_runtime_hint">Използва се от игрите и работния плот.</string>
@@ -1407,7 +1407,7 @@
     <string name="gpu_auto_by_gpu">Автоматично – избрано според GPU</string>
     <string name="gpu_manage">Изтегляне, импортиране или изтриване…</string>
     <string name="gpu_in_use_caps">В УПОТРЕБА</string>
-    <string name="gpu_builtin">Драйверите, вградени в DroidDeck</string>
+    <string name="gpu_builtin">Драйверите, вградени в Future Magic Deck</string>
     <string name="gpu_matched_pair">Драйверите за изпълнение и за дисплея са зададени заедно като съответстваща двойка.</string>
     <string name="gpu_recommended_for">Препоръчан за този GPU: %1$s.</string>
     <string name="gpu_refresh_hint">Обновете, за да потърсите драйвери за този GPU.</string>
@@ -1516,7 +1516,7 @@
     <string name="unfolded_controls_with_controller_hint">Показване на тези контроли с докосване и когато има свързан контролер.</string>
     <string name="pip_suspended">Прекъсната</string>
     <string name="pip_not_ready">Картина в картината е достъпна само когато сесията е готова.</string>
-    <string name="pip_permission">Разреши картина в картината за DroidDeck в настройките на Android.</string>
+    <string name="pip_permission">Разреши картина в картината за Future Magic Deck в настройките на Android.</string>
     <string name="pip_unavailable">Android не можа да отвори картина в картината.</string>
     <string name="game_more">Още</string>
     <string name="game_edit_art">Редактиране на изображенията</string>
@@ -1531,7 +1531,7 @@
     <string name="game_link_copied">Връзката за пускане е копирана</string>
     <string name="game_shortcut_unsupported">Текущият начален екран не поддържа преки пътища. Използвай „Копиране на връзката за пускане“ вместо това.</string>
     <string name="game_link_invalid">Невалидна връзка за пускане на игра.</string>
-    <string name="game_link_missing">Тази игра вече не е в библиотеката ти в DroidDeck.</string>
+    <string name="game_link_missing">Тази игра вече не е в библиотеката ти в Future Magic Deck.</string>
     <string name="game_link_session_busy">Спри текущата сесия, преди да пуснеш игра в Steam.</string>
     <string name="game_link_failed">Играта не можа да се изпрати в Steam. Опитай да я пуснеш отново.</string>
     <string name="setup_retry_removal">Нов опит за премахване</string>
@@ -1558,8 +1558,8 @@
         <item quantity="other">Импортирани %1$d файла от %2$s в %3$s</item>
     </plurals>
     <plurals name="main_saves_imported_backup">
-        <item quantity="one">Импортиран %1$d файл от %2$s в %3$s. Старите запазвания са архивирани в Download/DroidDeck/Saves/backups</item>
-        <item quantity="other">Импортирани %1$d файла от %2$s в %3$s. Старите запазвания са архивирани в Download/DroidDeck/Saves/backups</item>
+        <item quantity="one">Импортиран %1$d файл от %2$s в %3$s. Старите запазвания са архивирани в Download/Future Magic Deck/Saves/backups</item>
+        <item quantity="other">Импортирани %1$d файла от %2$s в %3$s. Старите запазвания са архивирани в Download/Future Magic Deck/Saves/backups</item>
     </plurals>
     <string name="main_addons_close_session">Затвори сесията първо, за да не използва играта добавките си по време на импортирането</string>
     <string name="main_addons_importing">Импортиране на добавки в %1$s</string>
@@ -1628,7 +1628,7 @@
     <string name="main_open_dev_options">Отваряне на „Опции за програмисти“ в настройките</string>
     <string name="upd_unknown_apps_failed">Настройката на Android „Инсталиране на неизвестни приложения“ не можа да се отвори</string>
     <string name="upd_couldnt_check">Проверката не можа да се извърши: %1$s</string>
-    <string name="upd_no_download">Тази версия няма изтегляне за това копие на DroidDeck</string>
+    <string name="upd_no_download">Тази версия няма изтегляне за това копие на Future Magic Deck</string>
     <string name="upd_stop_first">Спри текущата сесия първо, после актуализирай</string>
     <string name="upd_stage_downloading">Изтегляне</string>
     <string name="upd_stage_installing">Инсталиране</string>
@@ -1655,22 +1655,22 @@
     <string name="drivers_recommended_unpublished">Препоръчаните драйвери не са публикувани в момента</string>
     <string name="drivers_downloading_pair">Изтегляне на %1$s %2$s…</string>
     <string name="drivers_updated_to">Актуализирано до %1$s %2$s.</string>
-    <string name="drivers_updated_to_restart">Актуализирано до %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на DroidDeck.</string>
+    <string name="drivers_updated_to_restart">Актуализирано до %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на Future Magic Deck.</string>
     <string name="drivers_auto_waits_for_session">Актуализациите на драйверите изчакват спирането на сесията.</string>
     <string name="drivers_auto_waits_for_network">%1$s %2$s ще се изтегли, след като излезеш от мобилни данни и пестене на батерия.</string>
     <string name="drivers_skipping_bad">%1$s %2$s не стартира сесия тук, затова Автоматично остава на драйверите, които го направиха.</string>
     <string name="drivers_rolled_back">%1$s не стартира сесия два пъти, затова Автоматично се върна на драйверите, които работеха.</string>
     <string name="drivers_switched_to">Превключено към %1$s %2$s.</string>
-    <string name="drivers_switched_to_restart">Превключено към %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на DroidDeck.</string>
+    <string name="drivers_switched_to_restart">Превключено към %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на Future Magic Deck.</string>
     <string name="drivers_using">Използва се %1$s %2$s.</string>
-    <string name="drivers_using_restart">Използва се %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на DroidDeck.</string>
+    <string name="drivers_using_restart">Използва се %1$s %2$s. Драйверът за дисплея се прилага след рестартиране на Future Magic Deck.</string>
     <string name="drivers_using_quest">Използват се включеният драйвер за картина на Quest и средата по подразбиране.</string>
-    <string name="drivers_using_quest_restart">Използват се включеният драйвер за картина на Quest и средата по подразбиране. Драйверът за картина важи след рестарт на DroidDeck.</string>
+    <string name="drivers_using_quest_restart">Използват се включеният драйвер за картина на Quest и средата по подразбиране. Драйверът за картина важи след рестарт на Future Magic Deck.</string>
     <string name="drivers_not_a_driver">Не е ZIP с драйвер: нито драйвер на AdrenoTools, нито -Linux Turnip, нито пакет Android + Linux</string>
     <string name="drivers_import_failed">Импортирането се провали: %1$s</string>
     <string name="drivers_imported_unnamed">Импортиран драйвер</string>
     <string name="drivers_using_bundle">Използва се %1$s като драйвер и за средата, и за дисплея.</string>
-    <string name="drivers_using_bundle_restart">Използва се %1$s като драйвер и за средата, и за дисплея. Драйверът за дисплея се прилага след рестартиране на DroidDeck.</string>
+    <string name="drivers_using_bundle_restart">Използва се %1$s като драйвер и за средата, и за дисплея. Драйверът за дисплея се прилага след рестартиране на Future Magic Deck.</string>
     <string name="drivers_deleted_bundle">Изтрито: %1$s (двата драйвера)</string>
     <string name="drivers_deleted">Изтрито: %1$s</string>
     <string name="drivers_release_status">Най-нови: %1$s · проверено %2$s</string>
@@ -1687,7 +1687,7 @@
         <item quantity="one">преди %1$d ден</item>
         <item quantity="other">преди %1$d дни</item>
     </plurals>
-    <string name="drivers_checking_sources">Проверка на Banners-Turnip, WinNative и DroidDeck…</string>
+    <string name="drivers_checking_sources">Проверка на Banners-Turnip, WinNative и Future Magic Deck…</string>
     <string name="drivers_check_failed">проверката се провали</string>
     <string name="drivers_installed_pick_either">Инсталирано: %1$s - избери го в който и да е от списъците, за да зададеш и двата драйвера</string>
     <string name="drivers_installed_pick">Инсталирано: %1$s - избери го от менюто</string>
@@ -1910,7 +1910,7 @@
     <string name="fm_decline">Отказвам</string>
     <string name="fm_drive_not_readable">%1$s е монтирано, но в момента не може да се прочете</string>
     <string name="fm_drive_access_title">Разрешаване на достъп до %1$s</string>
-    <string name="fm_drive_access_text">Android позволява на DroidDeck да вижда това устройство, но не и да го чете. Включете Достъп до всички файлове за DroidDeck и се върнете.</string>
+    <string name="fm_drive_access_text">Android позволява на Future Magic Deck да вижда това устройство, но не и да го чете. Включете Достъп до всички файлове за Future Magic Deck и се върнете.</string>
     <string name="fm_list_view">Изглед като списък</string>
     <string name="fm_grid_view">Изглед като мрежа</string>
     <string name="fm_search">Търсене</string>
@@ -2055,7 +2055,7 @@
     <string name="bottom_telemetry_send_close">Затворете %1$s, за да промените това.</string>
     <string name="bottom_telemetry_send_failed">Настройките на %1$s не можаха да бъдат променени.</string>
     <string name="bottom_telemetry_send_menu">%1$s: включете %2$s в настройките на играта с IP 127.0.0.1 и порт %3$d.</string>
-    <string name="bottom_shots_where">Запазват се в Pictures/DroidDeck. Екранните снимки от Steam също се показват тук.</string>
+    <string name="bottom_shots_where">Запазват се в Pictures/Future Magic Deck. Екранните снимки от Steam също се показват тук.</string>
     <string name="bottom_shots_take">Направи екранна снимка</string>
     <string name="bottom_shots_saved">Екранната снимка е запазена.</string>
     <string name="bottom_shots_failed">Не можа да се направи екранна снимка.</string>
@@ -2063,12 +2063,12 @@
     <string name="bottom_page_chat">Чат и глас</string>
     <string name="bottom_chat_why">Четете и отговаряйте на чата в Steam тук, докато играта продължава на основния екран. Използва се акаунтът, с който сте влезли в Steam.</string>
     <string name="bottom_chat_not_signed_in">Steam все още няма уеб вход за споделяне, затова влезте тук веднъж.</string>
-    <string name="bottom_chat_stopped">Android затвори страницата на чата, докато DroidDeck беше на заден фон. Тя ще се отвори отново, когато се върнете в DroidDeck.</string>
+    <string name="bottom_chat_stopped">Android затвори страницата на чата, докато Future Magic Deck беше на заден фон. Тя ще се отвори отново, когато се върнете в Future Magic Deck.</string>
     <string name="bottom_chat_open">Отвори Steam Chat</string>
     <string name="bottom_chat_close">Затвори чата</string>
     <string name="bottom_chat_mic_on">Микрофонът е включен</string>
     <string name="bottom_chat_mic_off">Микрофонът е изключен</string>
-    <string name="bottom_chat_mic_unavailable">Микрофонът е изключен за тази игра. За да говорите, включете „Микрофон“ в настройките на Steam в DroidDeck (Звук) и стартирайте играта отново.</string>
+    <string name="bottom_chat_mic_unavailable">Микрофонът е изключен за тази игра. За да говорите, включете „Микрофон“ в настройките на Steam в Future Magic Deck (Звук) и стартирайте играта отново.</string>
     <string name="bottom_chat_volume">Сила на звука %1$d%%</string>
     <string name="bottom_page_telemetry">Статистика в играта</string>
     <string name="bottom_hud_group">HUD на долния екран</string>
@@ -2119,7 +2119,7 @@
     <string name="flatpakmgr_not_ready">Настрой Flatpak първо</string>
     <string name="flatpakmgr_starting">Стартиране</string>
     <string name="flatpakmgr_exit_status">Flatpak приключи със код %1$d</string>
-    <string name="flatpakmgr_wrong_arch">%1$s е създадено за %2$s, което DroidDeck не може да изпълнява. Приложенията Flatpak тук трябва да са за ARM64 или x86_64.</string>
+    <string name="flatpakmgr_wrong_arch">%1$s е създадено за %2$s, което Future Magic Deck не може да изпълнява. Приложенията Flatpak тук трябва да са за ARM64 или x86_64.</string>
     <string name="flatpakmgr_installing">Инсталиране на %1$s</string>
     <string name="flatpakmgr_updating">Актуализиране на %1$s</string>
     <string name="flatpakmgr_removing">Премахване на %1$s</string>
@@ -2198,7 +2198,7 @@
     <string name="adbfix_not_confirmed">Android не потвърди промяната на ограничението за дъщерни процеси: %1$s</string>
     <string name="adbfix_no_pairing">Няма запазено чифтосване за безжично отстраняване на грешки</string>
     <string name="adbfix_enter_address">Въведи текущия IP адрес и порт за безжично отстраняване на грешки</string>
-    <string name="adbpair_timed_out">Изтече времето за изчакване на изскачащия прозорец за чифтосване. Опитай отново от DroidDeck.</string>
+    <string name="adbpair_timed_out">Изтече времето за изчакване на изскачащия прозорец за чифтосване. Опитай отново от Future Magic Deck.</string>
     <string name="adbpair_discovery_failed_code">Не можа да се търси изскачащият прозорец за чифтосване (%1$d). Проверете дали Wi-Fi е включен.</string>
     <string name="adbpair_discovery_failed">Не можа да се търси изскачащият прозорец за чифтосване: %1$s</string>
     <string name="adbpair_six_digits">Въведи всичките 6 цифри на кода</string>
@@ -2221,19 +2221,19 @@
     <string name="adbpair_enter_code">Въвеждане на код</string>
     <string name="adbpair_title_working">Настройка на Steam</string>
     <string name="adbpair_title_done">Steam е готов</string>
-    <string name="adbpair_done_text">Докосни, за да се върнеш в DroidDeck. Вече можеш да изключиш безжичното отстраняване на грешки.</string>
+    <string name="adbpair_done_text">Докосни, за да се върнеш в Future Magic Deck. Вече можеш да изключиш безжичното отстраняване на грешки.</string>
     <string name="adbpair_title_failed">Настройката на безжичното отстраняване на грешки спря</string>
     <string name="selfinst_download_failed">Изтеглянето не успя</string>
     <string name="selfinst_size_mismatch">Размерът на изтеглянето не съответстваше на публикуваното APK и беше отхвърлен - опитай отново</string>
     <string name="selfinst_checksum_mismatch">Изтеглянето не съответстваше на контролната си сума и беше отхвърлено - опитай отново</string>
     <string name="selfinst_wrong_package">Актуализацията е за Android пакета %1$s, а не за %2$s</string>
-    <string name="selfinst_metadata_signer">Метаданните на актуализацията не посочват ключа за подписване на версиите на DroidDeck</string>
+    <string name="selfinst_metadata_signer">Метаданните на актуализацията не посочват ключа за подписване на версиите на Future Magic Deck</string>
     <string name="selfinst_unreadable">Android не можа да прочете изтегленото APK</string>
     <string name="selfinst_apk_wrong_package">Изтегленото APK е за %1$s, а не за %2$s</string>
     <string name="selfinst_version_mismatch">Изтегленото APK сочи versionCode %1$d, а не публикуваното %2$d</string>
     <string name="selfinst_downgrade">Android няма да инсталира versionCode %1$d върху инсталираното %2$d</string>
     <string name="selfinst_no_signing">Изтегленото APK няма информация за подпис</string>
-    <string name="selfinst_wrong_signer">Изтегленото APK не е подписано с ключа за версии на DroidDeck</string>
+    <string name="selfinst_wrong_signer">Изтегленото APK не е подписано с ключа за версии на Future Magic Deck</string>
     <string name="appupd_http">Каталогът с актуализации отговори с HTTP %1$d</string>
     <string name="loadstate_starting">Стартиране на сесията…</string>
     <string name="loadstate_elapsed">%1$d:%2$02d изминали · все още работи</string>
@@ -2288,7 +2288,7 @@
     <string name="cmgr_original_kept">Оригиналът на инсталираната версия е запазен: той е пътят назад.</string>
     <string name="cmgr_not_stored">Не е запазен</string>
     <string name="cmgr_deleted_original">Изтрит е оригиналът %1$s на %2$s.</string>
-    <string name="cmgr_nightlies_only">Изтеглянията идват само от версиите на Nightlies и DroidDeck</string>
+    <string name="cmgr_nightlies_only">Изтеглянията идват само от версиите на Nightlies и Future Magic Deck</string>
     <string name="cmgr_nightly_replaced">Изтеглянето не бе успешно: тази нощна версия може да е заменена с по-нова. Обновете списъка и опитайте отново.</string>
     <string name="cmgr_list_predates_checksums">Този списък с пакети е отпреди въвеждането на контролни суми - обнови го и опитай отново</string>
     <string name="cmgr_checksum_mismatch">Несъответствие в контролната сума</string>
@@ -2328,7 +2328,7 @@
     <string name="drivers_powervr_builtin">Системният драйвер PowerVR е избран за средата за изпълнение и дисплея.</string>
     <string name="drivers_mali_bridge_auto">Нито един драйвер с отворен код засега не поддържа този Mali: мостът Mali е включен.</string>
     <string name="upd_block_non_adreno_test">Това е тестовата версия за устройства без Snapdragon: официалните версии тук работят само на Adreno, затова не се инсталират върху нея. Новите тестови версии са на github.com/The412Banner/droiddeck-nonadreno-drivers.</string>
-    <string name="session_killed_for_memory">Последната сесия приключи, защото Android затвори DroidDeck, за да освободи памет, а не заради срив. Затворете други приложения или намалете настройките за текстури на играта, после опитайте отново.</string>
+    <string name="session_killed_for_memory">Последната сесия приключи, защото Android затвори Future Magic Deck, за да освободи памет, а не заради срив. Затворете други приложения или намалете настройките за текстури на играта, после опитайте отново.</string>
     <string name="drivers_route_venus">Mali (Venus)</string>
     <string name="drivers_route_bridge">мостът Mali</string>
     <string name="drivers_mali_no_pair_auto">Нито един драйвер с отворен код засега не поддържа този Mali: използва се %1$s със собствения драйвер на телефона.</string>
@@ -2381,10 +2381,10 @@
     <string name="phantom_instructions_not_applicable">Тази версия на Android не използва това ограничение.</string>
     <string name="phantom_fix_toggle">Включи „Деактивиране на ограниченията за дъщерните процеси“ в Опции за програмисти и остави Опции за програмисти включени след това.</string>
     <string name="phantom_fix_no_toggle">Тази версия на Android няма превключвател за това. Използвай безжично отстраняване на грешки, за да го промениш от това устройство.</string>
-    <string name="upd_block_no_apk">Тази версия няма изтегляне за това копие на DroidDeck.</string>
+    <string name="upd_block_no_apk">Тази версия няма изтегляне за това копие на Future Magic Deck.</string>
     <string name="upd_block_version_code">Android няма да я инсталира върху тази версия, защото нейният versionCode %1$d е по-нисък от инсталираното %2$d.</string>
     <string name="upd_fail_downgrade">Android няма да инсталира по-стара версия върху по-нова. Остани на тази версия, докато каналът я настигне.</string>
-    <string name="upd_fail_signature">Това копие на DroidDeck е подписано по различен начин (локална версия?), затова Android не ще го актуализира на място.</string>
+    <string name="upd_fail_signature">Това копие на Future Magic Deck е подписано по различен начин (локална версия?), затова Android не ще го актуализира на място.</string>
     <string name="upd_fail_storage">Няма достатъчно свободно място за актуализацията.</string>
     <string name="upd_fail_aborted">Актуализацията беше прекратена.</string>
     <string name="upd_fail_with_message">Актуализацията не се инсталира: %1$s</string>
@@ -2409,7 +2409,7 @@
     <string name="gstore_volume_free">%1$s · %2$s свободни</string>
     <string name="mode_storage_auto_short">Автоматично</string>
     <string name="appupd_catalog_rejected">Каталогът с актуализации не премина проверките (%1$s)</string>
-    <string name="main_adb_clip_label">Настройка на DroidDeck за дъщерни процеси</string>
+    <string name="main_adb_clip_label">Настройка на Future Magic Deck за дъщерни процеси</string>
     <string name="setup_signed_in_offline_unnamed">Вписан · офлайн режим</string>
     <string name="setup_signed_in_unnamed">Вписан</string>
     <string name="driver_tag_bundled">ВГРАДЕН</string>
@@ -2816,7 +2816,7 @@
     <string name="gpu_display_next">Ризува екрана. Важи от следващата сесия.</string>
     <string name="gpu_previous_driver">предишният драйвер</string>
     <string name="gpu_restart_banner">Рестартирай, за да смениш драйвера за картина.</string>
-    <string name="gpu_restart_blocked">Спри текущата сесия и рестартирай DroidDeck, за да смениш драйвера за картина.</string>
+    <string name="gpu_restart_blocked">Спри текущата сесия и рестартирай Future Magic Deck, за да смениш драйвера за картина.</string>
     <string name="gpu_restart_now">Рестарт сега</string>
     <string name="gpu_restart_later">По-късно</string>
     <string name="gpu_auto_title">Автоматично избра тази двойка за твоя %1$s</string>
@@ -2902,7 +2902,7 @@
     <string name="touch_speed_normal">Нормална</string>
     <string name="touch_speed_fast">Бърза</string>
     <string name="touch_edit_layout">Редактиране на разположението</string>
-    <string name="touch_droiddeck_menu">Меню на DroidDeck</string>
+    <string name="touch_droiddeck_menu">Меню на Future Magic Deck</string>
     <string name="touch_drag_hint">Плъзнете елементите за управление върху екрана</string>
     <string name="touch_arrange">Разположи</string>
     <string name="touch_discard">Отхвърли</string>
@@ -2967,7 +2967,7 @@
     <string name="glasses_driver_missing">Тази версия не включва драйвера за тези очила.</string>
     <string name="glasses_connection_failed">Неуспешно свързване с очилата. Свържете кабела отново или докоснете „Разрешаване“, за да опитате пак.</string>
     <string name="glasses_allow">Разрешаване</string>
-    <string name="glasses_allow_hint">Позволява на DroidDeck да задава честотата на опресняване, режима 3D, яркостта, силата на звука и затъмняването на очилата и да чете данните от проследяването на главата.</string>
+    <string name="glasses_allow_hint">Позволява на Future Magic Deck да задава честотата на опресняване, режима 3D, яркостта, силата на звука и затъмняването на очилата и да чете данните от проследяването на главата.</string>
     <string name="glasses_asking">Изчаква се разрешението ви в прозореца на Android…</string>
     <string name="glasses_denied">Управлението беше отказано. Разрешете го, за да променяте настройките на очилата.</string>
     <string name="glasses_no_control">Тези очила показват играта, но настройките им не могат да се променят оттук.</string>
@@ -3147,7 +3147,7 @@
     <string name="storage_internal">Вътрешно съхранение</string>
     <string name="storage_used_of">използвани %1$s от %2$s</string>
     <string name="storage_free">свободни %1$s</string>
-    <string name="storage_droiddeck_uses">DroidDeck използва %1$s. Измерено на %2$s.</string>
+    <string name="storage_droiddeck_uses">Future Magic Deck използва %1$s. Измерено на %2$s.</string>
     <string name="storage_rescanning">измерване отново…</string>
     <string name="storage_other_apps">Други приложения за Android</string>
     <string name="storage_safe_now">Може да се освободи сега</string>
@@ -3181,7 +3181,7 @@
     <string name="storage_desktop_hint">Приложения Flatpak и среди</string>
     <string name="storage_system">Система Linux и Steam клиент</string>
     <string name="storage_system_hint">Нужни, за да работи каквото и да е</string>
-    <string name="storage_app_data">Данни на DroidDeck</string>
+    <string name="storage_app_data">Данни на Future Magic Deck</string>
     <string name="storage_app_data_hint">Логове от стари сесии %1$s · кеш · драйвери</string>
     <string name="storage_legend_games">Игри</string>
     <string name="storage_legend_data">Данни на игрите</string>
@@ -3189,7 +3189,7 @@
     <string name="storage_legend_stores">Други магазини</string>
     <string name="storage_legend_desktop">Приложения за работен плот</string>
     <string name="storage_legend_system">Система Linux</string>
-    <string name="storage_legend_app">DroidDeck</string>
+    <string name="storage_legend_app">Future Magic Deck</string>
     <string name="storage_clean_up_title">Почистване</string>
     <string name="storage_clean_up_lede">Нищо тук не засяга инсталирани игри или текущи изтегляния.</string>
     <string name="storage_nothing_to_clean">В момента няма какво да се почисти.</string>
@@ -3239,8 +3239,8 @@
     <string name="storage_tool_fex">Стартира игри за Linux x86</string>
     <string name="storage_tool_steam">Инструмент на Steam</string>
     <string name="storage_tool_anticheat">Steam изтегля това за игри, които включват анти-чийт, дори когато е изключен. Премахването му спира инсталацията им на 0%</string>
-    <string name="storage_tool_old_runtime">DroidDeck стартира игри без тази среда</string>
-    <string name="storage_tool_x86_proton">Proton x86, който DroidDeck не може да стартира</string>
+    <string name="storage_tool_old_runtime">Future Magic Deck стартира игри без тази среда</string>
+    <string name="storage_tool_x86_proton">Proton x86, който Future Magic Deck не може да стартира</string>
     <string name="storage_tool_custom_default">По подразбиране за всички игри</string>
     <string name="storage_tool_custom_unused">Никоя игра не го използва</string>
     <string name="storage_tool_custom_unknown">Настройките на Steam не могат да се прочетат, затова се запазва</string>
@@ -3275,8 +3275,8 @@
         <item quantity="one">%d игра</item>
         <item quantity="other">%d игри</item>
     </plurals>
-    <string name="storage_tool_default_proton">Proton по подразбиране на DroidDeck</string>
-    <string name="storage_tool_proton">Опция Proton 11 на DroidDeck</string>
+    <string name="storage_tool_default_proton">Proton по подразбиране на Future Magic Deck</string>
+    <string name="storage_tool_proton">Опция Proton 11 на Future Magic Deck</string>
     <plurals name="storage_tool_custom_games">
         <item quantity="one">Използва се от %d игра</item>
         <item quantity="other">Използва се от %d игри</item>
@@ -3355,7 +3355,7 @@
     </plurals>
     <string name="boot_movie">Начално видео</string>
     <string name="boot_movie_video">Видео</string>
-    <string name="boot_movie_droiddeck">DroidDeck · %1$d кадъра/с</string>
+    <string name="boot_movie_droiddeck">Future Magic Deck · %1$d кадъра/с</string>
     <string name="boot_movie_note">60 кадъра/с изглежда по-гладко, но натоварва повече процесора, докато Steam се стартира. Видео, избрано в настройките на Steam, също се показва тук.</string>
     <string name="boot_movie_sound">Звук</string>
     <string name="boot_movie_skip">Пропусни стартовото видео</string>
@@ -3370,24 +3370,24 @@
     <string name="boot_movie_imported_silent">%1$s вече е началното видео, без звук</string>
     <string name="boot_movie_too_long">Видеата за конвертиране трябва да са до %1$d секунди</string>
     <string name="boot_movie_converting">Конвертиране %1$d%%</string>
-    <string name="boot_movie_converting_started">%1$s се конвертира за Steam. Не затваряйте DroidDeck.</string>
+    <string name="boot_movie_converting_started">%1$s се конвертира за Steam. Не затваряйте Future Magic Deck.</string>
     <string name="boot_movie_unsupported">Устройството не може да декодира това видео.</string>
     <string name="boot_movie_import_failed">Видеото не можа да бъде импортирано</string>
     <string name="boot_movie_remove_confirm">Да се премахне ли %1$s?</string>
-    <string name="boot_movie_remove_confirm_body">Това изтрива видеото от DroidDeck и от папката с видеа на Steam.</string>
+    <string name="boot_movie_remove_confirm_body">Това изтрива видеото от Future Magic Deck и от папката с видеа на Steam.</string>
     <string name="boot_movie_tab_installed">Инсталирани</string>
     <string name="boot_movie_tab_import">Импортиране</string>
     <string name="boot_movie_tab_repo">SteamDeckRepo</string>
     <string name="boot_movie_tab_sound">Звук</string>
     <string name="boot_movie_installed">Инсталирани видеа</string>
     <string name="boot_movie_browse">Преглед</string>
-    <string name="boot_movie_source_droiddeck">DroidDeck</string>
+    <string name="boot_movie_source_droiddeck">Future Magic Deck</string>
     <string name="boot_movie_source_import">Импортирано</string>
     <string name="boot_movie_source_repo">SteamDeckRepo</string>
     <string name="boot_movie_source_steam">Steam</string>
     <string name="boot_movie_source_pointshop">Магазин за точки</string>
     <string name="boot_movie_report">Отчет за стартовите филми</string>
-    <string name="boot_movie_report_hint">Записва в текстов файл какво знаят DroidDeck и Steam за стартовите филми, за да го прикачите към доклад за грешка.</string>
+    <string name="boot_movie_report_hint">Записва в текстов файл какво знаят Future Magic Deck и Steam за стартовите филми, за да го прикачите към доклад за грешка.</string>
     <string name="boot_movie_report_save">Запази</string>
     <string name="boot_movie_report_saved">Записано в %1$s</string>
     <string name="boot_movie_report_failed">Отчетът не можа да бъде записан.</string>
@@ -3423,7 +3423,7 @@
     <string name="glasses_joycons_hint">Използвайте камерите на интелигентните очила, за да позиционирате сдвоените си контролери Joy-Con. Въртенето и натискането на бутоните идват от контролерите Joy-Con. Позицията се оценява, когато китките ви са скрити. Заменя контролерите, управлявани с голи ръце, и поставя на пауза проследяването с камерата на телефона. Насочете контролерите Joy-Con напред, когато свързвате или нулирате центъра за проследяване.</string>
     <string name="glasses_joycons_requires_position">Първо активирайте проследяването на позицията. Изисква Joy-Con контролери с възможност за движение на Android 12 или по-нова версия. Изключено по подразбиране.</string>
     <string name="setup_tab_glasses">Интелигентни очила</string>
-    <string name="setup_glasses_scope">Настройките за дисплей и проследяване на главата се споделят в менютата, игрите и настолните сесии на DroidDeck.</string>
+    <string name="setup_glasses_scope">Настройките за дисплей и проследяване на главата се споделят в менютата, игрите и настолните сесии на Future Magic Deck.</string>
     <string name="setup_glasses_connect">Свържете интелигентните очила, за да промените настройките им за дисплей и проследяване. Запазените ви настройки се запазват, когато изключите връзката.</string>
     <string name="glasses_vr">VR</string>
     <string name="glasses_display_mode">Режим на показване</string>
@@ -3442,7 +3442,7 @@
     <string name="glasses_refresh_30_hint">Активирайте „Игра на смарт очила“, за да изберете оригиналния 30 Hz режим на дисплея.</string>
     <string name="glasses_3dof">Виртуален екран с 3DoF</string>
     <string name="glasses_3dof_hint">Закрепете плоските игри пред себе си, за да можете да се оглеждате. Активира „Игра на смарт очила“, без да превключвате на 3D.</string>
-    <string name="glasses_screen_app_wide">Ширината и разстоянието актуализират незабавно проследения виртуален екран за менюта, игри и десктоп сесии на DroidDeck.</string>
+    <string name="glasses_screen_app_wide">Ширината и разстоянието актуализират незабавно проследения виртуален екран за менюта, игри и десктоп сесии на Future Magic Deck.</string>
     <string name="glasses_head_tracking_spatial_vr_hint">Позиционното проследяване включва въртене на главата в SteamVR. За проследяване само с въртене, изключете позиционното проследяване.</string>
     <string name="glasses_head_tracking_spatial_hint">Контролира движението на главата на виртуалния екран. Позиционното проследяване включва въртене на главата в SteamVR.</string>
     <string name="glasses_quick_actions">Бързи действия</string>
@@ -3538,8 +3538,8 @@
     <string name="spatial_timing_values">%1$.1f Hz • възраст на изображението %2$.1f ms • обработка %3$.1f ms</string>
     <string name="spatial_input_values">Входящо ограничение %1$.1f Hz • %2$.0f%% на изображения от камерата. Проследяването на главата продължава на максималната си честота.</string>
     <string name="spatial_frame_counts">%1$d обработено • %2$d изпуснато • %3$d пропуснато от въведено ограничение</string>
-    <string name="spatial_print_job">DroidDeck ChArUco 30 mm</string>
-    <string name="spatial_print_title">DroidDeck – калибриране на Luma Ultra</string>
+    <string name="spatial_print_job">Future Magic Deck ChArUco 30 mm</string>
+    <string name="spatial_print_title">Future Magic Deck – калибриране на Luma Ultra</string>
     <string name="spatial_print_scale" formatted="false">Печат при 100%/действителен размер. Всеки квадрат: 30 мм (1,181 инча).</string>
     <string name="spatial_print_stationary">Дръжте мишената за калибриране плоска и неподвижна; преместете интелигентните очила между заснеманията.</string>
     <string name="spatial_print_check">Проверка на мащаба: 100 mm (3,937 инча) между отметките</string>
@@ -3624,7 +3624,7 @@
     <string name="setup_tab_sync">Syncthing</string>
     <string name="sync_group">Syncthing</string>
     <string name="sync_enable">Синхронизиране със Syncthing</string>
-    <string name="sync_enable_hint">Базирана на Syncthing-Fork, това е реализация на Syncthing, която ви позволява да синхронизирате файлове във вътрешната файлова система на DroidDeck с други екземпляри на Syncthing. Това важи само за файлове, които съхранявате във вътрешната файлова система на DroidDeck.</string>
+    <string name="sync_enable_hint">Базирана на Syncthing-Fork, това е реализация на Syncthing, която ви позволява да синхронизирате файлове във вътрешната файлова система на Future Magic Deck с други екземпляри на Syncthing. Това важи само за файлове, които съхранявате във вътрешната файлова система на Future Magic Deck.</string>
     <string name="sync_missing">Тази компилация не включва Syncthing.</string>
     <string name="sync_starting">Стартиране на Syncthing</string>
     <string name="sync_status_starting">Стартиране</string>
@@ -3654,7 +3654,7 @@
     <string name="sync_waiting">Очаква ви</string>
     <string name="sync_pending_device">%1$s иска да се свърже</string>
     <string name="sync_pending_folder">%1$s иска да сподели „%2$s“</string>
-    <string name="sync_pending_folder_hint">Приемете, за да изберете къде да се запази в DroidDeck.</string>
+    <string name="sync_pending_folder_hint">Приемете, за да изберете къде да се запази в Future Magic Deck.</string>
     <string name="sync_review">Преглед в уеб интерфейса</string>
     <string name="sync_folders">Папки</string>
     <string name="sync_no_folders">Все още няма папки.</string>
@@ -3666,7 +3666,7 @@
     <string name="sync_folder_out_of_sync">Несинхронизирано</string>
     <string name="sync_folder_errors">Файлове, които не можаха да се синхронизират: %1$d</string>
     <string name="sync_folder_blocked">Блокирано</string>
-    <string name="sync_folder_blocked_hint">Тази папка е извън хранилището на DroidDeck, затова DroidDeck я постави на пауза. За да синхронизирате папки извън DroidDeck, използвайте приложението Syncthing-Fork.</string>
+    <string name="sync_folder_blocked_hint">Тази папка е извън хранилището на Future Magic Deck, затова Future Magic Deck я постави на пауза. За да синхронизирате папки извън Future Magic Deck, използвайте приложението Syncthing-Fork.</string>
     <string name="sync_remove_folder">Премахни от Syncthing</string>
     <string name="sync_remove_folder_hint">Премахването не изтрива файлове.</string>
     <string name="sync_devices">Устройства</string>
@@ -3694,12 +3694,12 @@
     <string name="sync_api_key">API ключ</string>
     <string name="sync_regenerate">Генерирай нов</string>
     <string name="sync_reset">Нулиране на Syncthing</string>
-    <string name="sync_reset_hint">Нов идентификатор на устройството, папките и устройствата се премахват. Файловете в хранилището на DroidDeck се запазват.</string>
+    <string name="sync_reset_hint">Нов идентификатор на устройството, папките и устройствата се премахват. Файловете в хранилището на Future Magic Deck се запазват.</string>
     <string name="sync_reset_button">Нулирай</string>
     <string name="sync_reset_confirm_title">Нулиране на Syncthing?</string>
     <string name="sync_running_group">Работа</string>
     <string name="sync_run">Изпълнение</string>
-    <string name="sync_run_open">Докато DroidDeck е отворен</string>
+    <string name="sync_run_open">Докато Future Magic Deck е отворен</string>
     <string name="sync_run_background">На заден план</string>
     <string name="sync_wifi_only">Само през Wi-Fi</string>
     <string name="sync_pause_games">Пауза по време на игри</string>
@@ -3711,7 +3711,7 @@
     <string name="sync_accept">Приеми</string>
     <string name="sync_accept_title">Запазване на „%1$s“ в</string>
     <string name="sync_add_folder">Добави папка</string>
-    <string name="sync_add_folder_hint">Синхронизиране на папка в хранилището на DroidDeck</string>
+    <string name="sync_add_folder_hint">Синхронизиране на папка в хранилището на Future Magic Deck</string>
     <string name="sync_choose">Избери</string>
     <string name="sync_add">Добави</string>
     <string name="sync_add_failed">Папката не можа да бъде добавена.</string>
@@ -3721,10 +3721,10 @@
     <string name="sync_new_folder">Нова папка</string>
     <string name="sync_location_home">Домашна папка на контейнера</string>
     <string name="sync_location_sync">Папка Sync</string>
-    <string name="sync_location_shared">Споделено хранилище на DroidDeck</string>
-    <string name="sync_location_card">DroidDeck на %1$s</string>
-    <string name="sync_location_app">Данни на приложението DroidDeck</string>
-    <string name="sync_web_path_locked">Новите папки се запазват в папката Sync на DroidDeck. За да синхронизирате друга папка на DroidDeck, използвайте „Добави папка“ в раздела Syncthing.</string>
+    <string name="sync_location_shared">Споделено хранилище на Future Magic Deck</string>
+    <string name="sync_location_card">Future Magic Deck на %1$s</string>
+    <string name="sync_location_app">Данни на приложението Future Magic Deck</string>
+    <string name="sync_web_path_locked">Новите папки се запазват в папката Sync на Future Magic Deck. За да синхронизирате друга папка на Future Magic Deck, използвайте „Добави папка“ в раздела Syncthing.</string>
     <string name="sync_web_title">Syncthing</string>
     <string name="sync_web_reload">Презареди</string>
     <string name="sync_not_running">Syncthing не работи.</string>
@@ -3734,22 +3734,22 @@
     <string name="session_end_gpu_unsupported">Тази сесия не може да започне, защото този GPU няма съвместим Vulkan драйвер за Linux в текущата настройка. Драйверите Adreno Turnip не могат да добавят поддръжка за GPU на MediaTek/Mali.</string>
     <string name="setup_group_memory">Памет</string>
     <string name="setup_clear_cached">Затваряне на кешираните приложения преди сесия</string>
-    <string name="setup_clear_cached_hint">При стартиране на сесия DroidDeck затваря приложенията, които Android държи във фонов режим, за да има играта повече памет. Безжичното отстраняване на грешки трябва да е включено.</string>
-    <string name="setup_clear_cached_unpaired">Изисква DroidDeck да е сдвоен чрез безжично отстраняване на грешки (Сдвояване, по-долу).</string>
+    <string name="setup_clear_cached_hint">При стартиране на сесия Future Magic Deck затваря приложенията, които Android държи във фонов режим, за да има играта повече памет. Безжичното отстраняване на грешки трябва да е включено.</string>
+    <string name="setup_clear_cached_unpaired">Изисква Future Magic Deck да е сдвоен чрез безжично отстраняване на грешки (Сдвояване, по-долу).</string>
     <string name="setup_memory_hud">Показател за паметта</string>
-    <string name="setup_memory_hud_hint">Използвана памет и swap на екрана на сесията. Разширеният режим я разделя между играта, DroidDeck, Android и GPU.</string>
+    <string name="setup_memory_hud_hint">Използвана памет и swap на екрана на сесията. Разширеният режим я разделя между играта, Future Magic Deck, Android и GPU.</string>
     <string name="setup_memory_hud_simple">Опростен</string>
     <string name="setup_memory_hud_advanced">Разширен</string>
     <string name="memory_hud_simple">RAM %1$s/%2$s GB · swap %3$s/%4$s GB</string>
-    <string name="memory_hud_split">игра %1$s · DroidDeck %2$s · Android %3$s GB</string>
+    <string name="memory_hud_split">игра %1$s · Future Magic Deck %2$s · Android %3$s GB</string>
     <string name="memory_hud_gpu">GPU %1$s GB</string>
     <string name="setup_bg_limit">Фонови приложения по време на сесия</string>
-    <string name="setup_bg_limit_hint">Докато сесията работи, Android държи в кеша най-много толкова приложения и затваря останалите, за да получи играта тяхната памет. DroidDeck връща предишното ограничение, когато сесията приключи. Безжичното отстраняване на грешки трябва да е включено.</string>
+    <string name="setup_bg_limit_hint">Докато сесията работи, Android държи в кеша най-много толкова приложения и затваря останалите, за да получи играта тяхната памет. Future Magic Deck връща предишното ограничение, когато сесията приключи. Безжичното отстраняване на грешки трябва да е включено.</string>
     <string name="setup_bg_limit_4">Най-много 4</string>
     <string name="setup_bg_limit_1">Най-много 1</string>
     <string name="setup_bg_limit_0">Нито едно</string>
     <string name="setup_adb_pair">Безжично отстраняване на грешки</string>
-    <string name="setup_adb_pair_hint">Сдвоява DroidDeck с безжичното отстраняване на грешки на Android за опциите по-горе. Ограничението на дъщерните процеси остава изключено.</string>
+    <string name="setup_adb_pair_hint">Сдвоява Future Magic Deck с безжичното отстраняване на грешки на Android за опциите по-горе. Ограничението на дъщерните процеси остава изключено.</string>
     <string name="setup_adb_pair_button">Сдвояване</string>
     <string name="epic_client_missing">Не е инсталирано</string>
     <string name="epic_client_open">Отвори</string>
@@ -3807,7 +3807,7 @@
     <string name="integration_app_info">Информация за приложението</string>
     <string name="integration_wifi">Имена на Wi-Fi</string>
     <string name="integration_brightness">Яркост</string>
-    <string name="integration_home">DroidDeck като начален екран</string>
+    <string name="integration_home">Future Magic Deck като начален екран</string>
     <string name="integration_shortcuts">Системни клавиши</string>
     <string name="integration_wifi_hint">Показване на мрежите в Steam · изисква достъп до местоположението, никога не се проследява</string>
     <string name="integration_wifi_on">Мрежите се показват в Steam</string>
@@ -3895,7 +3895,7 @@
         <item quantity="other">%d приложения</item>
     </plurals>
     <string name="desktop_restore_title">Възстановяване на софтуера ви</string>
-    <string name="desktop_restore_body">Преинсталиране на приложенията, които добавихте, след обновяване на DroidDeck.</string>
+    <string name="desktop_restore_body">Преинсталиране на приложенията, които добавихте, след обновяване на Future Magic Deck.</string>
     <string name="desktop_restore_done_title">Софтуерът е възстановен</string>
     <string name="desktop_restore_done_body">Добавените от вас приложения са инсталирани отново.</string>
     <string name="desktop_restore_failed_title">Част от софтуера не можа да бъде възстановена</string>

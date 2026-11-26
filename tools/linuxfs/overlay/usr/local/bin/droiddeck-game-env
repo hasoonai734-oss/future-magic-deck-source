@@ -620,7 +620,7 @@ def apply_config(env, config, app_id, fixes=None):
         own = game["WINEDLLOVERRIDES"]
         combined = fix + ";" + own if own else fix
         if len(combined) > 8192:
-            print("droiddeck-game-env: game WINEDLLOVERRIDES too long to add DroidDeck's overrides; using the game value only", file=sys.stderr)
+            print("droiddeck-game-env: game WINEDLLOVERRIDES too long to add Future Magic Deck's overrides; using the game value only", file=sys.stderr)
             combined = own
         game = dict(game, WINEDLLOVERRIDES=combined)
     entries.update(game)

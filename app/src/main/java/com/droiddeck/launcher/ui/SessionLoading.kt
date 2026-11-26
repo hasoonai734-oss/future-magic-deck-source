@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import com.droiddeck.launcher.frontend.Library
@@ -242,6 +243,7 @@ fun LoadingOverlay(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun EndedActions(onRetry: (() -> Unit)?, onRepair: (() -> Unit)?, onShareLogs: (() -> Unit)?, onClose: (() -> Unit)?) {
     val first = remember { FocusRequester() }
@@ -249,7 +251,12 @@ private fun EndedActions(onRetry: (() -> Unit)?, onRepair: (() -> Unit)?, onShar
         androidx.compose.runtime.withFrameNanos { }
         runCatching { first.requestFocus() }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 22.dp)) {
+    // Wraps onto a second line: four buttons in one Row ran off a phone screen in portrait and cut "Try again" to "Try".
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(top = 22.dp, start = 16.dp, end = 16.dp),
+    ) {
         var firstUsed = false
         fun claim(): Modifier = if (firstUsed) Modifier else { firstUsed = true; Modifier.focusRequester(first) }
         if (onRepair != null) PrimaryButton(stringResource(R.string.runtime_repair), modifier = claim(), onClick = onRepair)
@@ -300,15 +307,17 @@ private fun CancelHint(onCancel: () -> Unit, modifier: Modifier = Modifier) {
     val hot = src.collectIsHoveredAsState().value || src.collectIsFocusedAsState().value
     Row(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp))
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
             .background(if (hot) colors.onBackground.copy(alpha = 0.08f) else Color.Transparent)
-            .glideBorder(hot, RoundedCornerShape(22.dp), LocalPalette.current.signal)
+            .glideBorder(hot, RoundedCornerShape(24.dp), LocalPalette.current.signal)
             .hoverable(src).clickable(interactionSource = src, indication = LocalIndication.current, role = Role.Button, onClick = onCancel)
             .padding(horizontal = 12.dp),
     ) {
+        // The glyph is a fixed-size badge, so its letter must not grow with the font scale.
+        val glyphSp = with(LocalDensity.current) { 12.dp.toSp() }
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(20.dp).clip(CircleShape).background(colors.onBackground)) {
             Text("B", color = colors.background, style = TextStyle(
-                fontSize = 12.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold,
+                fontSize = glyphSp, lineHeight = glyphSp, fontWeight = FontWeight.Bold,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
             ))

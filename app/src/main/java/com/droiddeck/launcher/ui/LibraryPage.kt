@@ -1,6 +1,7 @@
 package com.droiddeck.launcher.ui
 
 import android.view.KeyEvent
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -59,7 +60,6 @@ import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Visibility
@@ -1405,11 +1405,11 @@ private fun SortButton(s: FrontEndState, a: FrontEndActions) {
     val title = stringResource(R.string.stores_sort)
     var at by remember { mutableStateOf<Rect?>(null) }
     Box(Modifier.onGloballyPositioned { at = it.boundsInRoot() }) {
-        HeaderIconButton(title, Icons.Filled.Sort, "sort") {
+        HeaderIconButton(title, Icons.AutoMirrored.Filled.Sort, "sort") {
             val from = at ?: return@HeaderIconButton
             Steps.ask(StepAsk(
                 anchor = from, side = StepSide.Left, accent = pal.signal, pillCorner = 8.dp, items = SessionPrefs.STORES_SORTS.size,
-                handle = { Icon(Icons.Filled.Sort, null, tint = pal.signal, modifier = Modifier.size(18.dp)) },
+                handle = { Icon(Icons.AutoMirrored.Filled.Sort, null, tint = pal.signal, modifier = Modifier.size(18.dp)) },
             ) {
                 StepTitle(title)
                 StepList {

@@ -22,6 +22,17 @@ public class DirectAudioRelayComponent extends SessionPart {
     private boolean micHot;
     private final File micControl;
     public java.util.function.Consumer<Boolean> onMicEnabled;
+    // LIFE-3: supervise the relay helper so a mid-session crash is restarted (with backoff) and
+    // the microphone wait is released, instead of silently losing audio/mic for the rest of the session.
+    private volatile long generation;
+    private volatile int fastFailures;
+    private volatile long lastLaunchMs;
+    private final java.util.concurrent.ScheduledExecutorService restarter =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "da-relay-restart");
+                t.setDaemon(true);
+                return t;
+            });
 
     public DirectAudioRelayComponent(File socketPath, File micFifoPath) {
         this.socketPath = socketPath;
@@ -89,13 +100,37 @@ public class DirectAudioRelayComponent extends SessionPart {
             }
         }
         final java.io.PrintWriter log = out;
+        final long gen = generation;
+        lastLaunchMs = android.os.SystemClock.elapsedRealtime();
         pid = HostProcess.start(command.toString(), env.toArray(new String[0]),
-                app().getFilesDir(), null,
+                app().getFilesDir(),
+                status -> {
+                    if (gen != generation) return;   // a newer start (or stop) owns the helper now
+                    Log.w(TAG, "relay helper exited: " + status);
+                    if (log != null) synchronized (log) { log.println("== relay helper exited: " + status); log.flush(); }
+                    synchronized (micLock) { micHot = false; micLock.notifyAll(); }   // release awaitMicReleased()
+                    try {
+                        com.droiddeck.launcher.session.SessionEvents.INSTANCE.record("audio.relay_exited",
+                                java.util.Collections.singletonMap("status", (Object) status), null);
+                    } catch (Throwable ignored) { }
+                    long ranMs = android.os.SystemClock.elapsedRealtime() - lastLaunchMs;
+                    fastFailures = ranMs < 5000L ? fastFailures + 1 : 0;
+                    if (fastFailures > 5) {
+                        Log.e(TAG, "relay helper failed repeatedly; giving up");
+                        return;
+                    }
+                    long delay = Math.min(250L << fastFailures, 8000L);
+                    try { restarter.schedule(this::start, delay, java.util.concurrent.TimeUnit.MILLISECONDS); }
+                    catch (java.util.concurrent.RejectedExecutionException ignored) { }
+                },
                 line -> {
                     Log.i(TAG, line);
                     if (withMic) trackMic(line);
                     if (log != null) synchronized (log) { log.println(line); log.flush(); }
-                });
+                },
+                null,
+                // RES-1: close this launch's log writer when its output stream ends.
+                () -> { if (log != null) synchronized (log) { log.close(); } });
         Log.i(TAG, "started pid=" + pid + " socket=" + socketPath
                 + (withMic ? " mic=" + micFifoPath : " (no microphone)"));
     }
@@ -137,9 +172,14 @@ public class DirectAudioRelayComponent extends SessionPart {
 
     @Override
     public void stop() {
+        generation++;   // cancel supervision before killing, so the exit callback won't respawn
         if (pid != -1) {
             Process.killProcess(pid);
             pid = -1;
+        }
+        synchronized (micLock) {   // don't leave awaitMicReleased() blocked after a stop
+            micHot = false;
+            micLock.notifyAll();
         }
     }
 

@@ -125,14 +125,13 @@ internal fun AdbTextField(
                         setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, if (compact) 13f else 14f)
                         setTextColor(colors.onBackground.toArgb())
                         setHintTextColor(colors.onSurfaceVariant.toArgb())
-                        contentDescription = label
                         inputType = if (keyboardType == KeyboardType.Number) {
                             InputType.TYPE_CLASS_NUMBER
                         } else {
                             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                         }
                         imeOptions = imeActionFlag(imeAction) or EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                        hint = placeholder
+                        hint = placeholder ?: label
                         setOnEditorActionListener { _, actionId, event ->
                             val isEnter = event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER
                             when {
@@ -211,8 +210,7 @@ internal fun AdbTextField(
                     }
                     editText.setTextColor(colors.onBackground.toArgb())
                     editText.setHintTextColor(colors.onSurfaceVariant.toArgb())
-                    editText.hint = placeholder
-                    editText.contentDescription = label
+                    editText.hint = placeholder ?: label
                     if (editText.text.toString() != value) {
                         val cursor = if (editText.hasFocus()) editText.selectionStart.coerceAtLeast(0) else value.length
                         editText.setText(value)

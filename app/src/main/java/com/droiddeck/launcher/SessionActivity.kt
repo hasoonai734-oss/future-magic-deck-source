@@ -562,6 +562,24 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private var drawerGameProfileSelectionMade = false
     private var fpsLimit by mutableStateOf(SessionState.fpsLimit)
     private var cornerTap by mutableStateOf(false)
+    // Accessibility safety (0.1-test3): only ever change the GAME SURFACE's accessibility importance,
+    // never the window, decorView, Compose root or any view above it. While a real game is focused the
+    // bare surface is ignored (it exposes no readable content anyway and touches pass through); at all
+    // other times (Steam Big Picture, loading, the app's own menus/dialogs) it stays AUTO so the screen
+    // reader explores the UI normally. This reverses the 0.1-test2 regression where the always-ignored
+    // full-screen surface made Jieshuo read nothing.
+    @Volatile private var gameSurfaceIgnored = false
+    private fun setGameSurfaceIgnored(ignored: Boolean) {
+        if (!::surfaceView.isInitialized) return
+        runOnUiThread {
+            if (gameSurfaceIgnored == ignored) return@runOnUiThread
+            gameSurfaceIgnored = ignored
+            surfaceView.importantForAccessibility =
+                if (ignored) android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                else android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+    }
+
     private fun fpsLimitKey(): String? = if (SessionState.running) SessionPrefs.fpsLimitKey(SessionState.mode, SessionState.gameId)
         else SessionPrefs.fpsLimitKey(intent.getStringExtra(SessionService.EXTRA_MODE), intent.getStringExtra(SessionService.EXTRA_GAME_ID))
     private var blackFrameInsertion by mutableStateOf(false)
@@ -786,6 +804,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private var isHomeApp by mutableStateOf(false)
     private var androidApps by mutableStateOf<List<HomeApp.LaunchableApp>>(emptyList())
 
+    private val gamepadAnnouncer = com.droiddeck.launcher.input.GamepadAnnouncer(this)
     private val deviceListener = object : InputManager.InputDeviceListener {
         override fun onInputDeviceAdded(deviceId: Int) {
             logInputDevice("connected", deviceId)
@@ -911,10 +930,14 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         }
         surfaceView = SurfaceView(this)
         surfaceView.holder.addCallback(this)
-        // A11Y-4: label the game surface and ask screen readers to pass touches through it, so
-        // explore-by-touch does not swallow input to the game or Steam UI. The hint is only
-        // honoured where the screen reader supports it (API 34+).
-        surfaceView.contentDescription = getString(R.string.a11y_game_screen)
+        // A11Y-4 (0.1-test3): the game surface carries no readable label (it is only game pixels), and
+        // touches pass straight through to the game. CRITICAL: the surface is only marked "ignore" for
+        // accessibility *while a real game is focused* (see setGameSurfaceIgnored, driven by the
+        // gamescope focus snapshot). It must stay AUTO for Steam Big Picture, the loading screen and the
+        // app's own overlays, otherwise this full-screen surface would make TalkBack/Jieshuo skip the
+        // whole session window. In-game speech is handled by the Linux reader (Orca), not here.
+        surfaceView.contentDescription = null
+        surfaceView.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (Build.VERSION.SDK_INT >= 34) {
             surfaceView.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: android.view.View, info: android.view.accessibility.AccessibilityNodeInfo) {
@@ -1316,6 +1339,8 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
                         gestureGame = nextGame
                         refreshGestureConfig()
                     }
+                    // Ignore the game surface for the screen reader only while a real game is focused.
+                    setGameSurfaceIgnored(nextGame != null)
                     if (
                         SessionState.mode == SessionService.MODE_STEAM &&
                         CompositorHost.isStarted
@@ -6083,6 +6108,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         }
         (getSystemService(INPUT_SERVICE) as? InputManager)
             ?.registerInputDeviceListener(deviceListener, Handler(Looper.getMainLooper()))
+        gamepadAnnouncer.install()
         padBridge?.setStickDeadZone(ControllerPrefs.deadZone(this))
         refreshSecondScreenDisplays()
         if (SessionState.guestPid > 1) padBridge?.syncConnectedControllers()
@@ -6167,6 +6193,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             achievementsOpen = false
         }
         (getSystemService(INPUT_SERVICE) as? InputManager)?.unregisterInputDeviceListener(deviceListener)
+        gamepadAnnouncer.remove()
         releaseDrawerDirection()
         onScreenControls?.releaseAll()
         bottomInputControls?.releaseAll()

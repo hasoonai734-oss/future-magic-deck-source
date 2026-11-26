@@ -34,6 +34,15 @@ public class PulseAudioComponent extends SessionPart {
     private File logFile;
     private final String micFifoPath;
     private final HostLifecycle host = new HostLifecycle(Process::killProcess);
+    // LIFE-2: bound the daemon restart loop with exponential backoff and a fast-failure cap.
+    private volatile int fastFailures;
+    private volatile long lastLaunchMs;
+    private final java.util.concurrent.ScheduledExecutorService restarter =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "pulse-restart");
+                t.setDaemon(true);
+                return t;
+            });
 
     static final class HostLifecycle {
         volatile int pid = -1;
@@ -192,16 +201,39 @@ public class PulseAudioComponent extends SessionPart {
                 + " -n --file=default.pa --daemonize=false --use-pid-file=false --exit-idle-time=-1"
                 + " --log-level=info";
         final java.io.PrintWriter out = openLog();
+        lastLaunchMs = android.os.SystemClock.elapsedRealtime();
         if (!host.launch(generation, () -> HostProcess.start(command, env.toArray(new String[0]), workingDir, status -> {
                     if (host.exited(generation)) {
-                        Log.w(TAG, "audio host exited with status " + status + "; restarting");
-                        start(generation);
+                        // LIFE-2: if the daemon keeps dying within 5 s, back off and eventually give up
+                        // (and tell the session) instead of spinning a tight restart loop.
+                        long ranMs = android.os.SystemClock.elapsedRealtime() - lastLaunchMs;
+                        fastFailures = ranMs < 5000L ? fastFailures + 1 : 0;
+                        if (fastFailures > 5) {
+                            Log.e(TAG, "audio host exited with status " + status + "; gave up after " + fastFailures + " fast failures");
+                            if (out != null) synchronized (out) { out.println("== audio host failed repeatedly; giving up"); out.flush(); }
+                            try {
+                                com.droiddeck.launcher.session.SessionEvents.INSTANCE.record("audio.host_failed",
+                                        java.util.Collections.singletonMap("status", (Object) status), null);
+                            } catch (Throwable ignored) { }
+                            return;
+                        }
+                        long delay = Math.min(250L << fastFailures, 8000L);
+                        Log.w(TAG, "audio host exited with status " + status + "; restarting in " + delay + " ms");
+                        try { restarter.schedule(() -> start(generation), delay, TimeUnit.MILLISECONDS); }
+                        catch (java.util.concurrent.RejectedExecutionException ignored) { }
                     }
                 },
                 line -> {
                     Log.i(TAG, line);
                     if (out != null) synchronized (out) { out.println(line); out.flush(); }
-                }))) return;
+                },
+                null,
+                // RES-1: close the per-launch log writer when the daemon's output stream ends.
+                () -> { if (out != null) synchronized (out) { out.close(); } }))) {
+            // RES-1: host.launch() refused this generation; don't leak the writer we just opened.
+            if (out != null) synchronized (out) { out.close(); }
+            return;
+        }
         long token = host.token();
         Thread guard = new Thread(() -> ensureClientSink(out, token), "pulse-sink-guard");
         guard.setDaemon(true);

@@ -563,6 +563,8 @@ internal fun SessionDrawer(open: Boolean, requestedPage: SessionDrawerPage, cont
             ) {
                 val showPicker = a.secondScreenDisplays.isNotEmpty()
                 val roomyHeader = sheetWidth >= if (showPicker) 560.dp else 408.dp
+                // Fixed-size header buttons (STEAM, ⋯, stop) overlapped each other at large font sizes.
+                CappedFontScale {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -621,6 +623,7 @@ internal fun SessionDrawer(open: Boolean, requestedPage: SessionDrawerPage, cont
                     )
                 }
                     StopSessionButton(modifier = focus.track(page, "stop").onGloballyPositioned { stopCoords = it }) { host.open = null; confirmStop = true }
+                }
                 }
                 a.onAchievements?.let { show ->
                     DrawerAchievementsRow(a.achievementsProgress, Modifier.padding(top = if (short) 6.dp else 10.dp).then(focus.track(page, "achievements"))) {
@@ -1100,7 +1103,12 @@ private fun SteamActionPill(
 ) = BarButton(description, modifier, vector = icon, shortcut = shortcut, interactionSource = interactionSource, onConfirm = onConfirm, onClick = onClick)
 
 @Composable
-private fun DrawerBumper(label: String, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun DrawerBumper(label: String, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) = CappedFontScale {
+    DrawerBumperContent(label, description, modifier, onClick)
+}
+
+@Composable
+private fun DrawerBumperContent(label: String, description: String, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val pal = LocalPalette.current
     val src = remember { MutableInteractionSource() }
@@ -1132,16 +1140,17 @@ private fun DrawerPageTabs(page: SessionDrawerPage, pages: List<SessionDrawerPag
     val motion = Motion.tw<Float>(340, easing = FastOutSlowInEasing)
     androidx.compose.foundation.layout.BoxWithConstraints(
         contentAlignment = Alignment.Center,
-        modifier = modifier.height(if (compact) 44.dp else 64.dp).clipToBounds().selectableGroup(),
+        modifier = modifier.height(if (compact) 48.dp else 64.dp).clipToBounds().selectableGroup(),
     ) {
-        val tab = if (compact) 36f else 44f
-        val scrolling = maxWidth < (tab + (count - 1) * 24f).dp
+        // 48dp targets at least 48dp apart, so neighbouring tabs never overlap.
+        val tab = 48f
+        val scrolling = maxWidth < (tab + (count - 1) * DRAWER_TAB_MIN_SPACING_DP * (1f + DRAWER_TAB_LEAN_DP / DRAWER_TAB_SPACING_DP)).dp
         val scroll = rememberScrollState()
         val density = LocalDensity.current.density
         LaunchedEffect(scrolling, selectedIndex, maxWidth) {
             if (scrolling) scroll.animateScrollTo(((selectedIndex * (tab + 4f) + tab / 2f - maxWidth.value / 2f) * density).roundToInt().coerceAtLeast(0))
         }
-        val spacing = ((maxWidth.value - tab) / ((count - 1) * (1f + DRAWER_TAB_LEAN_DP / DRAWER_TAB_SPACING_DP))).coerceIn(24f, DRAWER_TAB_SPACING_DP)
+        val spacing = ((maxWidth.value - tab) / ((count - 1) * (1f + DRAWER_TAB_LEAN_DP / DRAWER_TAB_SPACING_DP))).coerceIn(DRAWER_TAB_MIN_SPACING_DP, DRAWER_TAB_SPACING_DP)
         val leanStep = DRAWER_TAB_LEAN_DP * spacing / DRAWER_TAB_SPACING_DP
         val lean by animateFloatAsState(-(selectedIndex - middle) * leanStep, motion, label = "tabLean")
         @Composable fun tabs() { pages.forEachIndexed { index, item ->
@@ -1160,7 +1169,8 @@ private fun DrawerPageTabs(page: SessionDrawerPage, pages: List<SessionDrawerPag
                     modifier = Modifier
                         .then(if (scrolling) Modifier else Modifier.offset(x = ((index - middle) * spacing + lean).dp))
                         .size(tab.dp)
-                        .graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = alpha }
+                        // Only the icon shrinks on side tabs: scaling the whole box also shrank its touch target.
+                        .graphicsLayer { this.alpha = alpha }
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             Brush.radialGradient(
@@ -1174,7 +1184,7 @@ private fun DrawerPageTabs(page: SessionDrawerPage, pages: List<SessionDrawerPag
                         .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, interactionSource = source, indication = LocalIndication.current, onClick = select)
                         .controllerConfirm(onClick = select),
                 ) {
-                    Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (compact) 22.dp else 30.dp))
+                    Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (compact) 22.dp else 30.dp).graphicsLayer { scaleX = scale; scaleY = scale })
                 }
             }
         }
@@ -2028,7 +2038,8 @@ private fun <T> DrawerStackedChoice(
     Box(Modifier.fillMaxWidth().height(1.dp).background(pal.line))
 }
 
-private const val DRAWER_TAB_SPACING_DP = 48f
+private const val DRAWER_TAB_SPACING_DP = 52f
+private const val DRAWER_TAB_MIN_SPACING_DP = 48f
 
 private const val DRAWER_TAB_LEAN_DP = 8f
 
@@ -2208,4 +2219,15 @@ private fun ConfirmChoice(label: String, danger: Boolean, enabled: Boolean, modi
     ) {
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (danger) colors.error else colors.onBackground)
     }
+}
+
+/**
+ * Caps the font scale for glyph-like labels inside fixed-size controls ("LB", "STEAM"), which clipped or overlapped at
+ * 200% font size. Body text elsewhere keeps the user's full scale.
+ */
+@Composable
+internal fun CappedFontScale(max: Float = 1.3f, content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    if (d.fontScale <= max) content()
+    else CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, max)) { content() }
 }

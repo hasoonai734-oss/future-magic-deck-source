@@ -123,7 +123,7 @@ start)
     installed || { echo "SteamVR is not installed (droiddeck-steamvr install)"; exit 1; }
     [ -f "$driver/bin/linuxarm64/driver_droiddeck.so" ] || { echo "the Cardboard driver is missing from $driver"; exit 1; }
     if [ -f "$state/active" ] && { running || pgrep -x vrstartup >/dev/null 2>&1; }; then
-        echo "DroidDeck SteamVR is already running"
+        echo "Future Magic Deck SteamVR is already running"
         exit 0
     fi
     stop || exit 1
@@ -151,7 +151,7 @@ try:
     if isinstance(driver, dict) and driver.get("blocked_by_safe_mode") is True:
         driver["blocked_by_safe_mode"] = False
         changed = True
-        print("SteamVR had blocked the DroidDeck driver after a crash; unblocked it")
+        print("SteamVR had blocked the Future Magic Deck driver after a crash; unblocked it")
     if changed:
         with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
             temporary = Path(output.name)

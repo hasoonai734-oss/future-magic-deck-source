@@ -171,11 +171,11 @@ private fun KeyPanel(harness: AgentHarness, onSaved: () -> Unit) {
                 if (option == provider) PrimaryButton(name, compact = true) {} else SecondaryButton(name, compact = true) { AgentSetup.provider = option.id }
             }
         }
-        if (provider.custom) ToolsField(AgentSetup.server, { AgentSetup.server = it.trim() }, stringResource(R.string.agent_key_server_hint), "agent-key-server")
+        if (provider.custom) ToolsField(AgentSetup.server, { AgentSetup.server = it }, stringResource(R.string.agent_key_server_hint), "agent-key-server")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f)) {
                 ToolsField(
-                    key, { key = it.trim() },
+                    key, { key = it },
                     if (provider.custom) stringResource(R.string.agent_key_optional_hint) else stringResource(R.string.agent_key_hint, provider.name),
                     "agent-key",
                 )
@@ -186,7 +186,7 @@ private fun KeyPanel(harness: AgentHarness, onSaved: () -> Unit) {
                 stringResource(R.string.agent_key_save), compact = true,
                 enabled = if (provider.custom) AgentSetup.server.isNotBlank() else key.isNotBlank(),
             ) {
-                AgentSetup.saveKey(context, provider, key, AgentSetup.server.takeIf { provider.custom })
+                AgentSetup.saveKey(context, provider, key.trim(), AgentSetup.server.trim().takeIf { provider.custom })
                 key = ""
                 onSaved()
             }

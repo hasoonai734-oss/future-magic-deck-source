@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="steamvr_recovery_title">SteamVR-Grafik ausgefallen</string>
-    <string name="steamvr_recovery_countdown">DroidDeck startet in %1$d Sekunden neu, um die Grafik zurückzusetzen und SteamVR wieder zu öffnen. Dein laufendes Spiel wird geschlossen; nicht gespeicherter Fortschritt lässt sich nicht wiederherstellen.</string>
+    <string name="steamvr_recovery_countdown">Future Magic Deck startet in %1$d Sekunden neu, um die Grafik zurückzusetzen und SteamVR wieder zu öffnen. Dein laufendes Spiel wird geschlossen; nicht gespeicherter Fortschritt lässt sich nicht wiederherstellen.</string>
     <string name="steamvr_recovery_repeated">Der Grafikfehler ist nach einem kürzlichen Neustart erneut aufgetreten. Die automatische Wiederherstellung ist pausiert, um eine Endlosschleife zu vermeiden. Ein Neustart schließt dein Spiel; nicht gespeicherter Fortschritt lässt sich nicht wiederherstellen.</string>
     <string name="steamvr_recovery_restart">Jetzt neu starten</string>
     <string name="steamvr_recovery_cancel">Geöffnet lassen</string>
     <string name="steamvr_recovery_restarting">Grafik wird zurückgesetzt und SteamVR neu geöffnet …</string>
-    <string name="steamvr_recovery_failed">DroidDeck konnte nicht automatisch neu starten. Schließe die App vollständig und öffne sie dann erneut.</string>
+    <string name="steamvr_recovery_failed">Future Magic Deck konnte nicht automatisch neu starten. Schließe die App vollständig und öffne sie dann erneut.</string>
     <string name="app_name">Future Magic Deck</string>
     <string-array name="loading_hints">
         <item>Beim ersten Start wird Steam heruntergeladen. Das kann einige Minuten dauern.</item>
@@ -17,10 +17,10 @@
         <item>Modus mit geringer Latenz im Sitzungsmenü sendet Controller-Eingaben mit 1000 Hz statt 250 Hz, auf Kosten von etwas mehr CPU-Last und Akkuverbrauch.</item>
         <item>Jedes Spiel hat ein eigenes Profil mit Proton, FEX, Komponenten und Umgebungseinstellungen.</item>
         <item>Das Sitzungsmenü hat einen Mikrofonschalter für den Sprachchat und eine Schaltfläche Jetzt anhalten, mit der du die Sitzung nach Bedarf einfrierst.</item>
-        <item>Ziehe das DroidDeck-HUD, um es zu verschieben, zoome mit zwei Fingern, um die Größe zu ändern, und schiebe es an einen Rand, um es als kleinen FPS-Tab anzudocken.</item>
+        <item>Ziehe das Future Magic Deck-HUD, um es zu verschieben, zoome mit zwei Fingern, um die Größe zu ändern, und schiebe es an einen Rand, um es als kleinen FPS-Tab anzudocken.</item>
         <item>Bei Handhelds mit zwei Bildschirmen kann der untere Bildschirm Downloads, Benachrichtigungen, Screenshots und den Steam-Chat anzeigen. Bildschirme tauschen legt stattdessen das Spiel dorthin.</item>
-        <item>Füge Steam-Bibliotheken von einer SD-Karte, einem USB-Laufwerk oder einer SSD hinzu, und DroidDeck hält die Spiele in deiner Bibliothek zusammen.</item>
-        <item>Mit Stores meldest du dich bei Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io und Game Jolt an und installierst und aktualisierst deren Spiele direkt in DroidDeck.</item>
+        <item>Füge Steam-Bibliotheken von einer SD-Karte, einem USB-Laufwerk oder einer SSD hinzu, und Future Magic Deck hält die Spiele in deiner Bibliothek zusammen.</item>
+        <item>Mit Stores meldest du dich bei Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io und Game Jolt an und installierst und aktualisierst deren Spiele direkt in Future Magic Deck.</item>
         <item>Komponenten wie FEX, DXVK und VKD3D-Proton aktualisieren sich selbst, und Proton Experimental ARM64 ist der Standard, oder Proton 11.0 ARM64, sobald diese Version installiert ist.</item>
         <item>Wische vom rechten Rand nach innen, um das Sitzungsmenü zu öffnen: Touchpad-Modus, PC-Tastatur, Modus mit geringer Latenz, Spielprofil und mehr.</item>
         <item>Das Spiel läuft langsam? Begrenze die Bildrate im Schnellzugriff und probiere dann eine andere Proton-Version oder ein anderes FEX-Preset in den Komponenten des Spiels.</item>
@@ -164,7 +164,7 @@
     <string name="user_apps_remove_confirm">Zum Entfernen erneut drücken</string>
     <string name="user_apps_stop_session">Zum Entfernen Sitzung beenden</string>
     <string name="user_apps_script_linked">Führt %1$s aus seinem Ordner aus, der an Ort und Stelle in die Sitzung eingebunden wird. Beim Entfernen der App bleibt dieser Ordner unangetastet.</string>
-    <string name="user_apps_script_copied">Führt %1$s aus einer Kopie seines Ordners in DroidDeck aus. Beim Entfernen der App wird die Kopie gelöscht, nicht das Original.</string>
+    <string name="user_apps_script_copied">Führt %1$s aus einer Kopie seines Ordners in Future Magic Deck aus. Beim Entfernen der App wird die Kopie gelöscht, nicht das Original.</string>
     <string name="user_apps_runtime_required">Installiere zuerst die Linux-Laufzeit</string>
     <string name="user_apps_file_gone">Die Datei ist nicht mehr vorhanden</string>
     <string name="user_apps_no_space">Nicht genug freier Speicherplatz: Zum Kopieren des Ordners werden %1$s benötigt</string>
@@ -199,8 +199,8 @@
     <string name="app_fex_off">Aus</string>
     <string name="app_fex_hint">FEX führt x86-Linux-Programme auf diesem ARM64-Gerät aus. Auto nutzt es, wenn das Programm für x86 gebaut ist.</string>
     <string name="app_fex_x86">%1$s über FEX</string>
-    <string name="app_fex_not_ready">Dieses Programm ist für %1$s-PCs gebaut und läuft über FEX, das noch nicht eingerichtet ist. Öffne Steam einmal, während du angemeldet bist: DroidDeck lässt es FEX und die nötige Steam Linux Runtime herunterladen, danach lässt sich das Programm öffnen.</string>
-    <string name="session_proot_missing">DroidDecks proot konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuch es erneut. Die Sitzung wurde nicht gestartet, da das Ersatz-proot zum Spielen zu langsam ist.</string>
+    <string name="app_fex_not_ready">Dieses Programm ist für %1$s-PCs gebaut und läuft über FEX, das noch nicht eingerichtet ist. Öffne Steam einmal, während du angemeldet bist: Future Magic Deck lässt es FEX und die nötige Steam Linux Runtime herunterladen, danach lässt sich das Programm öffnen.</string>
+    <string name="session_proot_missing">Future Magic Decks proot konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuch es erneut. Die Sitzung wurde nicht gestartet, da das Ersatz-proot zum Spielen zu langsam ist.</string>
     <string name="session_powervr_missing">Die PowerVR-Grafikumgebung konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuch es erneut.</string>
     <string name="session_graphics_runtime_failed">Die Grafikumgebung konnte nicht vorbereitet werden, daher wurde die Sitzung nicht gestartet.</string>
     <string name="session_game_environment_failed">Die Spielumgebung konnte nicht eingerichtet werden, daher wurde die Sitzung nicht gestartet.</string>
@@ -242,13 +242,13 @@
     <string name="edit_app_save">Speichern</string>
     <string name="add_app_checking_folder">Ordner wird geprüft…</string>
     <string name="add_app_folder_linked">Sein Ordner wird in die Sitzung eingebunden: %1$s</string>
-    <string name="add_app_folder_copied">Sein Ordner enthält Linux-Programme, die im gemeinsamen Speicher nicht laufen können, daher wird er in DroidDeck kopiert (%1$s).</string>
+    <string name="add_app_folder_copied">Sein Ordner enthält Linux-Programme, die im gemeinsamen Speicher nicht laufen können, daher wird er in Future Magic Deck kopiert (%1$s).</string>
     <string name="add_app_confirm">Hinzufügen</string>
     <string name="add_app_cancel">Abbrechen</string>
     <string name="add_app_runtime_required">Installiere zuerst die Linux-Laufzeit unter „Einrichtung“.</string>
     <string name="add_app_busy">Warte, bis %1$s fertig ist.</string>
     <string name="steam_compat_label">Kompatibel</string>
-    <string name="proton_compatible_note">Builds, die in Steams Menü „Kompatibilität“ mit „%1$s“ markiert sind, enthalten die Präfix-Korrekturen von DroidDeck und starten hier Spiele. Standard ist Proton Experimental ARM64 (%1$s) bzw. Proton 11.0 ARM64 (%1$s), sobald dieser neuere Build installiert ist. Valves eigene Proton-Einträge ohne Markierung können auf diesem Gerät kein Spiel starten.</string>
+    <string name="proton_compatible_note">Builds, die in Steams Menü „Kompatibilität“ mit „%1$s“ markiert sind, enthalten die Präfix-Korrekturen von Future Magic Deck und starten hier Spiele. Standard ist Proton Experimental ARM64 (%1$s) bzw. Proton 11.0 ARM64 (%1$s), sobald dieser neuere Build installiert ist. Valves eigene Proton-Einträge ohne Markierung können auf diesem Gerät kein Spiel starten.</string>
     <string name="proton_installed_compatible">Installiert: %1$s · %2$s</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_auto">Auto</string>
@@ -317,7 +317,7 @@
     <string name="back_double_tap_window">Zeitfenster für Doppeltippen</string>
     <string name="back_tap_ms">%1$d ms</string>
     <string name="brightness_permission_title">Helligkeitssteuerung erlauben</string>
-    <string name="brightness_permission_text">Richte die Helligkeitssteuerung in DroidDeck ein.</string>
+    <string name="brightness_permission_text">Richte die Helligkeitssteuerung in Future Magic Deck ein.</string>
     <string name="back_menu_then_qam">Menü → QAM</string>
     <string name="back_qam_then_menu">QAM → Menü</string>
     <string name="mode_session">Sitzung</string>
@@ -331,7 +331,7 @@
     <string name="mode_suspend_note">Auto pausiert im Hintergrund und setzt fort, sobald die App wieder sichtbar ist. Manuell wartet auf „Fortsetzen“. Nie lässt alles weiterlaufen.</string>
     <string name="mode_startup">Start</string>
     <string name="mode_startup_session">Beim Start öffnen</string>
-    <string name="mode_startup_session_hint">Startet diese Sitzung, wenn DroidDeck startet.</string>
+    <string name="mode_startup_session_hint">Startet diese Sitzung, wenn Future Magic Deck startet.</string>
     <string name="mode_decky_checking">Suche nach Releases…</string>
     <string name="mode_decky_ready">Bereit zur Installation von %1$s.</string>
     <string name="mode_decky_none">Kein kompatibler Build gefunden. Versuch es später noch einmal.</string>
@@ -349,8 +349,8 @@
     <string name="mode_client">Client</string>
     <string name="mode_mangoapp">Leistungs-Overlay</string>
     <string name="mode_mangoapp_hint">Deaktivieren, wenn Spiele im Deck-Modus abstürzen oder schwarz werden. Gilt ab der nächsten Sitzung.</string>
-    <string name="mode_return_after_game">Nach einem Spiel zu DroidDeck zurückkehren</string>
-    <string name="mode_return_after_game_hint">Wenn ein Spiel, das du über DroidDeck oder einen anderen Launcher gestartet hast, beendet wird, schließt Steam sauber (Cloud-Speicherstände werden zuerst fertig) und du kehrst dorthin zurück. Aus: in Steam bleiben.</string>
+    <string name="mode_return_after_game">Nach einem Spiel zu Future Magic Deck zurückkehren</string>
+    <string name="mode_return_after_game_hint">Wenn ein Spiel, das du über Future Magic Deck oder einen anderen Launcher gestartet hast, beendet wird, schließt Steam sauber (Cloud-Speicherstände werden zuerst fertig) und du kehrst dorthin zurück. Aus: in Steam bleiben.</string>
     <string name="mode_shader_precache">Shader-Vorab-Caching</string>
     <string name="mode_shader_precache_hint">Steam lädt für deine Spiele vorkompilierte Shader herunter und verarbeitet sie im Hintergrund, damit Spiele weniger ruckeln. Aus spart Daten, Speicher und Akku; Spiele erstellen Shader dann während des Spielens. Dieselbe Einstellung wie Steams Downloads &gt; Shader-Vorab-Caching. Gilt ab der nächsten Sitzung.</string>
     <string name="mode_steam_repair">Steam-Client reparieren</string>
@@ -433,7 +433,7 @@
     <string name="mode_wifi_open_settings">Einstellungen öffnen</string>
     <string name="mode_wifi_continue">Weiter</string>
     <string name="mode_wifi_explain_title">Wi-Fi-Erkennung aktivieren?</string>
-    <string name="mode_wifi_explain_text">Android verlangt die Standortberechtigung, um Wi-Fi-Namen zu lesen und Netzwerke in der Nähe zu finden. DroidDeck nutzt diesen Zugriff, um diese Netzwerke in Steam anzuzeigen. Wir verfolgen deinen Standort nicht. Der Internetzugang funktioniert auch ohne diese Berechtigung.</string>
+    <string name="mode_wifi_explain_text">Android verlangt die Standortberechtigung, um Wi-Fi-Namen zu lesen und Netzwerke in der Nähe zu finden. Future Magic Deck nutzt diesen Zugriff, um diese Netzwerke in Steam anzuzeigen. Wir verfolgen deinen Standort nicht. Der Internetzugang funktioniert auch ohne diese Berechtigung.</string>
     <string name="mode_storage">Spielspeicher</string>
     <string name="mode_storage_auto">Automatisch - die SD-Karte, falls vorhanden, plus deine Games-Ordner</string>
     <string name="mode_storage_auto_none">Automatisch - deine Games-Ordner plus die SD-Karte, falls vorhanden (derzeit keine)</string>
@@ -453,7 +453,7 @@
     <string name="libraries_found_hint">Auf diesem Gerät gefunden · %1$s · %2$s</string>
     <string name="libraries_add_found">Hinzufügen</string>
     <string name="libraries_access_title">Bibliotheken im internen Speicher finden</string>
-    <string name="libraries_access_hint">Zugriff auf alle Dateien erlauben, damit DroidDeck Steam-Bibliotheken sehen kann, die andere Apps im internen Speicher ablegen</string>
+    <string name="libraries_access_hint">Zugriff auf alle Dateien erlauben, damit Future Magic Deck Steam-Bibliotheken sehen kann, die andere Apps im internen Speicher ablegen</string>
     <string name="libraries_access_allow">Zulassen</string>
     <string name="libraries_used_inner">%1$s hinzugefügt, die Steam-Bibliothek im ausgewählten Ordner</string>
     <string name="mode_storage_note">Spiele, die Daten von der SD-Karte oder aus dem gemeinsamen Speicher streamen, können ruckeln.</string>
@@ -553,7 +553,7 @@
     <string name="comp_applies_next_game">Gilt ab dem nächsten Spielstart</string>
     <string name="comp_import_zip">.zip importieren</string>
     <string name="comp_reading">Protons werden gelesen…</string>
-    <string name="comp_no_proton">Noch kein Proton installiert. Starte Steam einmal, um sein ARM64-Proton herunterzuladen, oder füge GE-Proton, CachyOS oder DroidDeck-Proton unter „Einrichtung“ hinzu.</string>
+    <string name="comp_no_proton">Noch kein Proton installiert. Starte Steam einmal, um sein ARM64-Proton herunterzuladen, oder füge GE-Proton, CachyOS oder Future Magic Deck-Proton unter „Einrichtung“ hinzu.</string>
     <string name="comp_original">Original · %1$s</string>
     <string name="comp_this_build">%1$s · dieser Build</string>
     <string name="comp_earlier_build">%1$s · früherer Build</string>
@@ -571,7 +571,7 @@
     <string name="comp_nightlies_count">In den Nightlies · %1$d</string>
     <string name="comp_channel_stable">Stabil</string>
     <string name="comp_channel_nightly">Nightly</string>
-    <string name="comp_refresh_to_list">Aktualisiere, um die Pakete in den Nightlies und bei DroidDeck aufzulisten.</string>
+    <string name="comp_refresh_to_list">Aktualisiere, um die Pakete in den Nightlies und bei Future Magic Deck aufzulisten.</string>
     <string name="comp_nothing_new">Nichts Neues seit der letzten Prüfung.</string>
     <string name="comp_import_wcp">.wcp importieren</string>
     <string name="comp_restore_original">Original dieses Protons wiederherstellen</string>
@@ -583,13 +583,13 @@
     <string name="comp_tag_new">Neu</string>
     <string name="comp_tag_stored">Gespeichert</string>
     <string name="comp_mode_title">Wie Builds gewählt werden</string>
-    <string name="comp_mode_auto_detail">Neuester DroidDeck-Build, stets aktuell</string>
+    <string name="comp_mode_auto_detail">Neuester Future Magic Deck-Build, stets aktuell</string>
     <string name="comp_mode_manual_detail">Builds selbst auswählen und installieren</string>
     <string name="comp_auto_title">Auto hält %1$s aktuell</string>
     <string name="comp_auto_hint">Neue Builds werden im Hintergrund installiert. Schließt sich ein Spiel, das vorher lief, zweimal nach wenigen Sekunden, kehrt Auto zum funktionierenden Build zurück.</string>
     <string name="comp_auto_fallback">Ausweich-Build: %1$s</string>
     <string name="comp_auto_checking">Suche nach Builds…</string>
-    <string name="comp_auto_none">Kein DroidDeck-Proton nutzt dies</string>
+    <string name="comp_auto_none">Kein Future Magic Deck-Proton nutzt dies</string>
     <string name="comp_auto_waits_network">Auto-Updates warten auf eine Verbindung.</string>
     <string name="comp_auto_check_failed">Neue Builds konnten nicht geprüft werden.</string>
     <string name="comp_auto_install_failed">%1$s konnte nicht installiert werden.</string>
@@ -744,7 +744,7 @@
     <string name="hud_temp_red_battery">Akku rot ab</string>
     <string name="hud_group_more">Mehr</string>
     <string name="hud_export">HUD-Diagnose</string>
-    <string name="hud_export_hint">Speichert einen Bericht zu allen Sensoren, die das HUD ausliest, unter Downloads/DroidDeck.</string>
+    <string name="hud_export_hint">Speichert einen Bericht zu allen Sensoren, die das HUD ausliest, unter Downloads/Future Magic Deck.</string>
     <string name="hud_export_button">Speichern</string>
     <string name="hud_export_done">Gespeichert unter %1$s</string>
     <string name="hud_export_failed">Der HUD-Bericht konnte nicht gespeichert werden.</string>
@@ -921,7 +921,7 @@
     <string name="setup_language_system">Systemstandard (%1$s)</string>
     <string name="setup_language_system_short">Systemstandard</string>
     <string name="setup_app_scale">App-Skalierung</string>
-    <string name="setup_app_scale_hint">Text und Bedienelemente von DroidDeck</string>
+    <string name="setup_app_scale_hint">Text und Bedienelemente von Future Magic Deck</string>
     <string name="setup_app_scale_default">%1$d %% (Standard)</string>
     <string name="setup_theme">Design</string>
     <string name="setup_theme_hint">Aussehen des Launchers</string>
@@ -929,11 +929,11 @@
     <string name="setup_launcher_icon_dark">Dunkel</string>
     <string name="setup_launcher_icon_light">Hell</string>
     <string name="setup_home">Als Startbildschirm verwenden</string>
-    <string name="setup_home_on">DroidDeck kann die Startbildschirm-App sein</string>
-    <string name="setup_home_off">DroidDeck wird nie als Startbildschirm-App angeboten</string>
+    <string name="setup_home_on">Future Magic Deck kann die Startbildschirm-App sein</string>
+    <string name="setup_home_off">Future Magic Deck wird nie als Startbildschirm-App angeboten</string>
     <string name="setup_home_page">Home-Taste öffnet</string>
-    <string name="setup_home_page_hint">Die Seite, die beim Drücken von Home angezeigt wird, wenn DroidDeck die Start-App ist</string>
-    <string name="setup_home_game_space_first">Stelle DroidDeck unter „Spiele hinzufügen“ auf „Einschließen“</string>
+    <string name="setup_home_page_hint">Die Seite, die beim Drücken von Home angezeigt wird, wenn Future Magic Deck die Start-App ist</string>
+    <string name="setup_home_game_space_first">Stelle Future Magic Deck unter „Spiele hinzufügen“ auf „Einschließen“</string>
     <string name="setup_orientation">Ausrichtung</string>
     <string name="setup_launcher_orientation">Launcher-Ausrichtung</string>
     <string name="setup_launcher_orientation_auto">Gerätedrehung folgen</string>
@@ -963,7 +963,7 @@
     <string name="setup_default_home">Standard-Startbildschirm-App</string>
     <string name="setup_choose_home">Startbildschirm-App auswählen</string>
     <string name="setup_hide_home_from_recents">Launcher im Leerlauf aus „Zuletzt verwendet“ ausblenden</string>
-    <string name="setup_hide_home_from_recents_hint">Gilt nur, wenn DroidDeck die Standard-Start-App ist und keine Sitzung läuft.</string>
+    <string name="setup_hide_home_from_recents_hint">Gilt nur, wenn Future Magic Deck die Standard-Start-App ist und keine Sitzung läuft.</string>
     <string name="setup_choose">Auswählen</string>
     <string name="setup_linux_apps">Linux-Apps (Beta)</string>
     <string name="setup_tool_files">Dateien</string>
@@ -1033,16 +1033,16 @@
     <string name="store_website">Website</string>
     <string name="store_verified">Verifiziert</string>
     <string name="upd_title">Updates</string>
-    <string name="upd_build">DroidDeck %1$s · %2$s</string>
+    <string name="upd_build">Future Magic Deck %1$s · %2$s</string>
     <string name="upd_checked">Geprüft: %1$s</string>
     <string name="upd_not_checked">Noch nicht geprüft</string>
-    <string name="upd_perm_title">Erlaube DroidDeck, sich selbst zu aktualisieren</string>
+    <string name="upd_perm_title">Erlaube Future Magic Deck, sich selbst zu aktualisieren</string>
     <string name="upd_perm_text">Aktiviere auf dem nächsten Bildschirm „Dieser Quelle vertrauen“ und kehre dann zurück. Das Update läuft von selbst weiter.</string>
     <string name="upd_open_settings">Einstellungen öffnen</string>
     <string name="upd_not_now">Nicht jetzt</string>
     <string name="upd_signed_status">Anders signiert</string>
     <string name="upd_signed_headline">Direktes Update nicht möglich</string>
-    <string name="upd_signed_detail">Diese Kopie ist nicht mit dem Release-Schlüssel von DroidDeck signiert, daher lassen sich Updates nicht darüber installieren. Deinstalliere sie, um zu wechseln.</string>
+    <string name="upd_signed_detail">Diese Kopie ist nicht mit dem Release-Schlüssel von Future Magic Deck signiert, daher lassen sich Updates nicht darüber installieren. Deinstalliere sie, um zu wechseln.</string>
     <string name="upd_available">Update verfügbar</string>
     <string name="upd_blocked_status">Installation nicht möglich</string>
     <string name="upd_switch">Bereit zum Wechseln</string>
@@ -1064,7 +1064,7 @@
     <string name="upd_stop_session">Beende die laufende Sitzung, um zu aktualisieren.</string>
     <string name="upd_less">Weniger</string>
     <string name="upd_more">Mehr</string>
-    <string name="upd_new_stable">DroidDeck %1$s</string>
+    <string name="upd_new_stable">Future Magic Deck %1$s</string>
     <string name="upd_new_preview">Neuer Vorschau-Build</string>
     <string name="upd_new_test">Test-Build für PR #%1$d</string>
     <string name="upd_mb">%1$d MB</string>
@@ -1104,7 +1104,7 @@
     <string name="upd_lab">Lab-Build</string>
     <string name="lab_builds">Lab-Builds</string>
     <string name="lab_in_use">In Verwendung</string>
-    <string name="lab_paused_row">Pausiert, nachdem Android DroidDeck neu optimiert hat</string>
+    <string name="lab_paused_row">Pausiert, nachdem Android Future Magic Deck neu optimiert hat</string>
     <string name="lab_not_loaded">Nicht geladen: %1$s</string>
     <string name="lab_waiting">Warten auf einen Neustart</string>
     <string name="lab_kept">Behalten</string>
@@ -1118,17 +1118,17 @@
     <string name="lab_delete_confirm">Jetzt löschen</string>
     <string name="lab_restart_failed">Neustart konnte nicht vorbereitet werden: %1$s. Kopple das drahtlose Debugging in der Einrichtung und versuche es erneut.</string>
     <string name="lab_installed_title">Lab-Build installiert</string>
-    <string name="lab_installed_text">DroidDeck wurde mit %1$s neu gestartet</string>
+    <string name="lab_installed_text">Future Magic Deck wurde mit %1$s neu gestartet</string>
     <string name="lab_paused_title">Lab-Build pausiert</string>
-    <string name="lab_paused_text">Android hat DroidDeck neu optimiert, daher ist %1$s nicht geladen. Öffne Updates, um damit neu zu starten.</string>
+    <string name="lab_paused_text">Android hat Future Magic Deck neu optimiert, daher ist %1$s nicht geladen. Öffne Updates, um damit neu zu starten.</string>
     <string name="lab_off_title">Lab-Build deaktiviert</string>
-    <string name="lab_off_other_install">Er wurde für eine andere Version von DroidDeck erstellt. Er bleibt in Updates erhalten.</string>
-    <string name="lab_off_did_not_start">DroidDeck ist damit zweimal nicht gestartet</string>
+    <string name="lab_off_other_install">Er wurde für eine andere Version von Future Magic Deck erstellt. Er bleibt in Updates erhalten.</string>
+    <string name="lab_off_did_not_start">Future Magic Deck ist damit zweimal nicht gestartet</string>
     <string name="rail_agent">Dev Harness</string>
     <string name="agent_channel_name">Agent</string>
     <string name="agent_working">Agent arbeitet</string>
     <string name="agent_missing">Installiere Claude Code in der Linux-Umgebung, um den Agenten zu verwenden.</string>
-    <string name="agent_hint">Frag nach einem Spiel, einem Absturz oder einer Änderung an DroidDeck</string>
+    <string name="agent_hint">Frag nach einem Spiel, einem Absturz oder einer Änderung an Future Magic Deck</string>
     <string name="agent_send">Senden</string>
     <string name="agent_new">Neues Gespräch</string>
     <string name="agent_stop">Anhalten</string>
@@ -1137,20 +1137,20 @@
     <string name="agent_storage_confirm">Jetzt entfernen</string>
     <string name="agent_storage_claude">Claude Code</string>
     <string name="agent_storage_codex">Codex</string>
-    <string name="agent_storage_source">DroidDeck-Quellcode</string>
+    <string name="agent_storage_source">Future Magic Deck-Quellcode</string>
     <string name="agent_storage_caches">Download-Caches</string>
     <string name="agent_storage_source_warning">Nicht gepushte Änderungen gehen verloren</string>
     <string name="agent_storage_caches_warning">Builds laden diese erneut herunter</string>
     <string name="agent_storage_reinstall_warning">Das Setup kann es erneut installieren; Anmeldungen bleiben erhalten</string>
-    <string name="agent_resumed">DroidDeck wurde auf deinem Lab-Build neu gestartet. Mach dort weiter, wo du aufgehört hast.</string>
-    <string name="agent_empty">Frag, warum ein Spiel nicht startet, lass dir ein Log erklären oder ändere DroidDeck und teste die Änderung auf diesem Gerät.</string>
+    <string name="agent_resumed">Future Magic Deck wurde auf deinem Lab-Build neu gestartet. Mach dort weiter, wo du aufgehört hast.</string>
+    <string name="agent_empty">Frag, warum ein Spiel nicht startet, lass dir ein Log erklären oder ändere Future Magic Deck und teste die Änderung auf diesem Gerät.</string>
     <string name="agent_failed">Fehlgeschlagen: %1$s</string>
     <string name="agent_exited">%1$s beendet (Exit-Code %2$d)</string>
     <string name="agent_stopped">Angehalten</string>
     <string name="agent_no_reply">Ohne Antwort beendet</string>
     <string name="agent_retry">Erneut versuchen</string>
     <string name="agent_setting_up">Agent wird eingerichtet</string>
-    <string name="agent_rebuild_lab">Erstelle meinen Lab-Build %1$s für die installierte Version von DroidDeck neu und starte darauf neu.</string>
+    <string name="agent_rebuild_lab">Erstelle meinen Lab-Build %1$s für die installierte Version von Future Magic Deck neu und starte darauf neu.</string>
     <string name="agent_tokens">%1$s rein · %2$s raus</string>
     <string name="agent_thinking">Denkt nach</string>
     <string name="agent_thought">Gedanke</string>
@@ -1212,7 +1212,7 @@
     <string name="agent_lab_stage_starting">Wird gestartet</string>
     <string name="agent_lab_stage_building">%1$d%%</string>
     <string name="agent_lab_stage_packaging">Wird gepackt</string>
-    <string name="agent_lab_stage_restarting">DroidDeck wird darauf neu gestartet</string>
+    <string name="agent_lab_stage_restarting">Future Magic Deck wird darauf neu gestartet</string>
     <string name="agent_lab_stage_ready">Fertig</string>
     <string name="agent_lab_stage_failed">Fehlgeschlagen: %1$s</string>
     <string name="agent_setup_title">Agent einrichten</string>
@@ -1220,7 +1220,7 @@
     <string name="agent_setup_retry">Erneut versuchen</string>
     <string name="agent_setup_done">Chat starten</string>
     <string name="agent_step_connection">Geräteverbindung</string>
-    <string name="agent_step_connection_hint">Drahtloses Debugging, damit der Agent DroidDeck sehen und steuern kann</string>
+    <string name="agent_step_connection_hint">Drahtloses Debugging, damit der Agent Future Magic Deck sehen und steuern kann</string>
     <string name="agent_step_install">%1$s installieren</string>
     <string name="agent_step_install_hint">In das Linux-Userland, mit git, gh und adb</string>
     <string name="agent_step_sign_in">Bei %1$s anmelden</string>
@@ -1243,7 +1243,7 @@
     <string name="agent_action_install">Installieren</string>
     <string name="agent_action_sign_in">Anmelden</string>
     <string name="upd_pr">PR #%1$d</string>
-    <string name="upd_not_built">Nicht für diese Kopie von DroidDeck gebaut</string>
+    <string name="upd_not_built">Nicht für diese Kopie von Future Magic Deck gebaut</string>
     <string name="upd_updated">Aktualisiert: %1$s</string>
     <string name="upd_test_name">Test zu PR #%1$d</string>
     <string name="upd_while_ago">vor einer Weile</string>
@@ -1266,11 +1266,11 @@
     <string name="gate_fix_for_me">Für mich beheben</string>
     <string name="gate_toggle_steps">Aktiviere „Beschränkungen für Unterprozesse deaktivieren“ und kehre dann zurück. Lass die Entwickleroptionen aktiviert, sonst geht der Schalter wieder aus.</string>
     <string name="gate_open_dev">Entwickleroptionen öffnen</string>
-    <string name="gate_no_toggle">Diese Android-Version hat dafür keinen Schalter, deshalb ändert DroidDeck es über „Debugging über WLAN“. Dauert etwa eine Minute, kein Computer nötig.</string>
+    <string name="gate_no_toggle">Diese Android-Version hat dafür keinen Schalter, deshalb ändert Future Magic Deck es über „Debugging über WLAN“. Dauert etwa eine Minute, kein Computer nötig.</string>
     <string name="gate_needs_wifi">„Debugging über WLAN“ braucht eine Wi-Fi-Verbindung. Jedes Netzwerk geht; Internet ist nicht nötig.</string>
     <string name="gate_step1">Öffne Einstellungen → Entwickleroptionen → Debugging über WLAN und aktiviere es</string>
     <string name="gate_step2">Tippe auf „Gerät über einen Kopplungscode koppeln“</string>
-    <string name="gate_step3">Gib den Code in die DroidDeck-Benachrichtigung ein</string>
+    <string name="gate_step3">Gib den Code in die Future Magic Deck-Benachrichtigung ein</string>
     <string name="pairguide_build_number">Tippe unter „Über das Telefon“ 7-mal auf „Build-Nummer“</string>
     <string name="pairguide_wireless">Aktiviere „Debugging über WLAN“</string>
     <string name="pairguide_pair">Öffne „Debugging über WLAN“ und tippe dann auf „Gerät mit Kopplungscode koppeln“</string>
@@ -1345,7 +1345,7 @@
     <string name="desktop_removing">Desktop wird entfernt</string>
     <string name="desktop_removed">Desktop entfernt</string>
     <string name="desktop_cleaning_legacy">Alte LXQt-Dateien werden entfernt</string>
-    <string name="desktop_removal_unknown">Aktualisiere DroidDeck, bevor du diese Desktop-Version entfernst.</string>
+    <string name="desktop_removal_unknown">Aktualisiere Future Magic Deck, bevor du diese Desktop-Version entfernst.</string>
     <string name="content_linux_desktop">Linux-Desktop</string>
     <string name="content_linux_desktop_hint">KDE Plasma, Firefox und deine Emulatoren</string>
     <string name="games_empty">Spiele, die du in Steam installierst, erscheinen hier nach der Sitzung.</string>
@@ -1390,8 +1390,8 @@
     <string name="gpu_hide_other">Treiber für andere GPUs ausblenden</string>
     <string name="gpu_show_other">Treiber für andere GPUs anzeigen</string>
     <string name="gpu_ubwc_title">UBWC-Kompatibilität</string>
-    <string name="gpu_ubwc_hint">Probiere An oder Aus, wenn Steam oder Android Streifen oder Flackern zeigt. Gilt für beide Treiber nach einem Neustart von DroidDeck.</string>
-    <string name="gpu_ubwc_restart">Starte DroidDeck neu, um dies anzuwenden.</string>
+    <string name="gpu_ubwc_hint">Probiere An oder Aus, wenn Steam oder Android Streifen oder Flackern zeigt. Gilt für beide Treiber nach einem Neustart von Future Magic Deck.</string>
+    <string name="gpu_ubwc_restart">Starte Future Magic Deck neu, um dies anzuwenden.</string>
     <string name="gpu_set_with_display">Zusammen mit dem Anzeigetreiber festgelegt: %1$s enthält beide.</string>
     <string name="gpu_set_with_runtime">Zusammen mit dem Laufzeittreiber festgelegt: %1$s enthält beide.</string>
     <string name="gpu_runtime_hint">Wird von Spielen und dem Desktop genutzt.</string>
@@ -1399,7 +1399,7 @@
     <string name="gpu_auto_by_gpu">Auto - nach GPU gewählt</string>
     <string name="gpu_manage">Herunterladen, importieren oder löschen…</string>
     <string name="gpu_in_use_caps">IN VERWENDUNG</string>
-    <string name="gpu_builtin">Die in DroidDeck integrierten Treiber</string>
+    <string name="gpu_builtin">Die in Future Magic Deck integrierten Treiber</string>
     <string name="gpu_matched_pair">Laufzeit- und Anzeigetreiber zusammen als passendes Paar festgelegt.</string>
     <string name="gpu_recommended_for">Empfohlen für diese GPU: %1$s.</string>
     <string name="gpu_refresh_hint">Aktualisiere, um nach Treibern für diese GPU zu suchen.</string>
@@ -1508,7 +1508,7 @@
     <string name="unfolded_controls_with_controller_hint">Diese Touch-Steuerung auch anzeigen, während ein Controller verbunden ist.</string>
     <string name="pip_suspended">Angehalten</string>
     <string name="pip_not_ready">Bild im Bild ist verfügbar, sobald die Sitzung bereit ist.</string>
-    <string name="pip_permission">Erlaube Bild im Bild für DroidDeck in den Android-Einstellungen.</string>
+    <string name="pip_permission">Erlaube Bild im Bild für Future Magic Deck in den Android-Einstellungen.</string>
     <string name="pip_unavailable">Android konnte Bild im Bild nicht öffnen.</string>
     <string name="game_more">Mehr</string>
     <string name="game_edit_art">Grafiken bearbeiten</string>
@@ -1523,7 +1523,7 @@
     <string name="game_link_copied">Startlink kopiert</string>
     <string name="game_shortcut_unsupported">Dieser Launcher kann keine Verknüpfungen hinzufügen. Nutze stattdessen „Startlink kopieren“.</string>
     <string name="game_link_invalid">Ungültiger Spiel-Startlink.</string>
-    <string name="game_link_missing">Dieses Spiel ist nicht mehr in deiner DroidDeck-Bibliothek.</string>
+    <string name="game_link_missing">Dieses Spiel ist nicht mehr in deiner Future Magic Deck-Bibliothek.</string>
     <string name="game_link_session_busy">Beende die aktuelle Sitzung, bevor du ein Steam-Spiel startest.</string>
     <string name="game_link_failed">Das Spiel konnte nicht an Steam gesendet werden. Versuche erneut, es zu starten.</string>
     <string name="setup_retry_removal">Entfernen wiederholen</string>
@@ -1550,8 +1550,8 @@
         <item quantity="other">%1$d Dateien aus %2$s in %3$s importiert</item>
     </plurals>
     <plurals name="main_saves_imported_backup">
-        <item quantity="one">%1$d Datei aus %2$s in %3$s importiert. Alte Spielstände gesichert unter Download/DroidDeck/Saves/backups</item>
-        <item quantity="other">%1$d Dateien aus %2$s in %3$s importiert. Alte Spielstände gesichert unter Download/DroidDeck/Saves/backups</item>
+        <item quantity="one">%1$d Datei aus %2$s in %3$s importiert. Alte Spielstände gesichert unter Download/Future Magic Deck/Saves/backups</item>
+        <item quantity="other">%1$d Dateien aus %2$s in %3$s importiert. Alte Spielstände gesichert unter Download/Future Magic Deck/Saves/backups</item>
     </plurals>
     <string name="main_addons_close_session">Schließe zuerst die Sitzung, damit das Spiel seine Addons während des Imports nicht verwendet</string>
     <string name="main_addons_importing">Addons werden in %1$s importiert</string>
@@ -1620,7 +1620,7 @@
     <string name="main_open_dev_options">Entwickleroptionen in den Einstellungen öffnen</string>
     <string name="upd_unknown_apps_failed">Die Android-Einstellung „Unbekannte Apps installieren“ konnte nicht geöffnet werden</string>
     <string name="upd_couldnt_check">Prüfung nicht möglich: %1$s</string>
-    <string name="upd_no_download">Dieser Build hat keinen Download für diese DroidDeck-Installation</string>
+    <string name="upd_no_download">Dieser Build hat keinen Download für diese Future Magic Deck-Installation</string>
     <string name="upd_stop_first">Beende zuerst die laufende Sitzung und aktualisiere dann</string>
     <string name="upd_stage_downloading">Herunterladen</string>
     <string name="upd_stage_installing">Installieren</string>
@@ -1647,22 +1647,22 @@
     <string name="drivers_recommended_unpublished">Die empfohlenen Treiber sind derzeit nicht veröffentlicht</string>
     <string name="drivers_downloading_pair">%1$s %2$s wird heruntergeladen…</string>
     <string name="drivers_updated_to">Auf %1$s %2$s aktualisiert.</string>
-    <string name="drivers_updated_to_restart">Auf %1$s %2$s aktualisiert. Der Anzeigetreiber gilt nach einem Neustart von DroidDeck.</string>
+    <string name="drivers_updated_to_restart">Auf %1$s %2$s aktualisiert. Der Anzeigetreiber gilt nach einem Neustart von Future Magic Deck.</string>
     <string name="drivers_auto_waits_for_session">Treiber-Updates werden nach dem Ende der Sitzung ausgeführt.</string>
     <string name="drivers_auto_waits_for_network">Sobald mobile Daten und Energiesparmodus aus sind, wird %1$s %2$s geladen.</string>
     <string name="drivers_skipping_bad">%1$s %2$s konnte auf diesem Gerät keine Sitzung starten, deshalb bleibt der Automatikmodus beim funktionierenden Treiber.</string>
     <string name="drivers_rolled_back">%1$s konnte zweimal keine Sitzung starten, deshalb ist der Automatikmodus zum funktionierenden Treiber zurückgekehrt.</string>
     <string name="drivers_switched_to">Zu %1$s %2$s gewechselt.</string>
-    <string name="drivers_switched_to_restart">Zu %1$s %2$s gewechselt. Der Anzeigetreiber gilt nach einem Neustart von DroidDeck.</string>
+    <string name="drivers_switched_to_restart">Zu %1$s %2$s gewechselt. Der Anzeigetreiber gilt nach einem Neustart von Future Magic Deck.</string>
     <string name="drivers_using">%1$s %2$s wird verwendet.</string>
-    <string name="drivers_using_restart">%1$s %2$s wird verwendet. Der Anzeigetreiber gilt nach einem Neustart von DroidDeck.</string>
+    <string name="drivers_using_restart">%1$s %2$s wird verwendet. Der Anzeigetreiber gilt nach einem Neustart von Future Magic Deck.</string>
     <string name="drivers_using_quest">Nutzt den eingebauten Quest-Anzeigetreiber und die Laufzeit-Standardwerte.</string>
-    <string name="drivers_using_quest_restart">Nutzt den eingebauten Quest-Anzeigetreiber und die Laufzeit-Standardwerte. Der Anzeigetreiber greift nach einem Neustart von DroidDeck.</string>
+    <string name="drivers_using_quest_restart">Nutzt den eingebauten Quest-Anzeigetreiber und die Laufzeit-Standardwerte. Der Anzeigetreiber greift nach einem Neustart von Future Magic Deck.</string>
     <string name="drivers_not_a_driver">Keine Treiber-ZIP: weder ein AdrenoTools-Treiber noch ein -Linux-Turnip noch ein Android + Linux-Bundle</string>
     <string name="drivers_import_failed">Import fehlgeschlagen: %1$s</string>
     <string name="drivers_imported_unnamed">Importierter Treiber</string>
     <string name="drivers_using_bundle">%1$s wird als Laufzeit- und Anzeigetreiber verwendet.</string>
-    <string name="drivers_using_bundle_restart">%1$s wird als Laufzeit- und Anzeigetreiber verwendet. Der Anzeigetreiber gilt nach einem Neustart von DroidDeck.</string>
+    <string name="drivers_using_bundle_restart">%1$s wird als Laufzeit- und Anzeigetreiber verwendet. Der Anzeigetreiber gilt nach einem Neustart von Future Magic Deck.</string>
     <string name="drivers_deleted_bundle">%1$s gelöscht (beide Treiber)</string>
     <string name="drivers_deleted">%1$s gelöscht</string>
     <string name="drivers_release_status">Neueste: %1$s · geprüft %2$s</string>
@@ -1679,7 +1679,7 @@
         <item quantity="one">vor %1$d Tag</item>
         <item quantity="other">vor %1$d Tagen</item>
     </plurals>
-    <string name="drivers_checking_sources">Banners-Turnip, WinNative und DroidDeck werden geprüft…</string>
+    <string name="drivers_checking_sources">Banners-Turnip, WinNative und Future Magic Deck werden geprüft…</string>
     <string name="drivers_check_failed">Prüfung fehlgeschlagen</string>
     <string name="drivers_installed_pick_either">%1$s installiert - wähle ihn in einer der beiden Listen, um beide Treiber festzulegen</string>
     <string name="drivers_installed_pick">%1$s installiert - wähle ihn im Menü aus</string>
@@ -1902,7 +1902,7 @@
     <string name="fm_decline">Ablehnen</string>
     <string name="fm_drive_not_readable">%1$s ist eingebunden, aber derzeit nicht lesbar</string>
     <string name="fm_drive_access_title">Zugriff auf %1$s erlauben</string>
-    <string name="fm_drive_access_text">Android lässt DroidDeck dieses Laufwerk sehen, aber nicht lesen. Aktiviere für DroidDeck den Zugriff auf alle Dateien und komm dann zurück.</string>
+    <string name="fm_drive_access_text">Android lässt Future Magic Deck dieses Laufwerk sehen, aber nicht lesen. Aktiviere für Future Magic Deck den Zugriff auf alle Dateien und komm dann zurück.</string>
     <string name="fm_list_view">Listenansicht</string>
     <string name="fm_grid_view">Rasteransicht</string>
     <string name="fm_search">Suchen</string>
@@ -2047,7 +2047,7 @@
     <string name="bottom_telemetry_send_close">Schließe %1$s, um dies zu ändern.</string>
     <string name="bottom_telemetry_send_failed">Die Einstellungen von %1$s konnten nicht geändert werden.</string>
     <string name="bottom_telemetry_send_menu">%1$s: Aktiviere %2$s in den Spieleinstellungen mit IP 127.0.0.1 und Port %3$d.</string>
-    <string name="bottom_shots_where">Gespeichert in Pictures/DroidDeck. Steam-Screenshots werden hier ebenfalls angezeigt.</string>
+    <string name="bottom_shots_where">Gespeichert in Pictures/Future Magic Deck. Steam-Screenshots werden hier ebenfalls angezeigt.</string>
     <string name="bottom_shots_take">Screenshot aufnehmen</string>
     <string name="bottom_shots_saved">Screenshot gespeichert.</string>
     <string name="bottom_shots_failed">Screenshot konnte nicht aufgenommen werden.</string>
@@ -2055,12 +2055,12 @@
     <string name="bottom_page_chat">Chat &amp; Sprache</string>
     <string name="bottom_chat_why">Lies und beantworte hier den Steam-Chat, während das Spiel auf dem Hauptbildschirm weiterläuft. Es wird das Konto verwendet, mit dem Steam angemeldet ist.</string>
     <string name="bottom_chat_not_signed_in">Steam hat noch keine Web-Anmeldung zum Teilen, melde dich also einmal hier an.</string>
-    <string name="bottom_chat_stopped">Android hat die Chat-Seite geschlossen, während DroidDeck im Hintergrund war. Sie öffnet sich wieder, wenn du zu DroidDeck zurückkehrst.</string>
+    <string name="bottom_chat_stopped">Android hat die Chat-Seite geschlossen, während Future Magic Deck im Hintergrund war. Sie öffnet sich wieder, wenn du zu Future Magic Deck zurückkehrst.</string>
     <string name="bottom_chat_open">Steam Chat öffnen</string>
     <string name="bottom_chat_close">Chat schließen</string>
     <string name="bottom_chat_mic_on">Mikro an</string>
     <string name="bottom_chat_mic_off">Mikro aus</string>
-    <string name="bottom_chat_mic_unavailable">Das Mikro ist für dieses Spiel aus. Um zu sprechen, aktiviere „Mikrofon“ in den Steam-Einstellungen von DroidDeck (Audio) und starte das Spiel neu.</string>
+    <string name="bottom_chat_mic_unavailable">Das Mikro ist für dieses Spiel aus. Um zu sprechen, aktiviere „Mikrofon“ in den Steam-Einstellungen von Future Magic Deck (Audio) und starte das Spiel neu.</string>
     <string name="bottom_chat_volume">Lautstärke %1$d%%</string>
     <string name="bottom_page_telemetry">Spielstatistiken</string>
     <string name="bottom_hud_group">HUD für den unteren Bildschirm</string>
@@ -2111,7 +2111,7 @@
     <string name="flatpakmgr_not_ready">Richte zuerst Flatpak ein</string>
     <string name="flatpakmgr_starting">Wird gestartet</string>
     <string name="flatpakmgr_exit_status">Flatpak wurde mit Status %1$d beendet</string>
-    <string name="flatpakmgr_wrong_arch">%1$s wurde für %2$s gebaut, das DroidDeck nicht ausführen kann. Flatpak-Apps brauchen hier eine ARM64- oder x86_64-Version.</string>
+    <string name="flatpakmgr_wrong_arch">%1$s wurde für %2$s gebaut, das Future Magic Deck nicht ausführen kann. Flatpak-Apps brauchen hier eine ARM64- oder x86_64-Version.</string>
     <string name="flatpakmgr_installing">%1$s wird installiert</string>
     <string name="flatpakmgr_updating">%1$s wird aktualisiert</string>
     <string name="flatpakmgr_removing">%1$s wird entfernt</string>
@@ -2190,7 +2190,7 @@
     <string name="adbfix_not_confirmed">Android hat nicht bestätigt, dass das Limit für untergeordnete Prozesse geändert wurde: %1$s</string>
     <string name="adbfix_no_pairing">Keine Kopplung für Debugging über WLAN gespeichert</string>
     <string name="adbfix_enter_address">Aktuelle IP-Adresse &amp; Port von Debugging über WLAN eingeben</string>
-    <string name="adbpair_timed_out">Zeitüberschreitung beim Warten auf das Kopplungs-Pop-up. Versuche es erneut über DroidDeck.</string>
+    <string name="adbpair_timed_out">Zeitüberschreitung beim Warten auf das Kopplungs-Pop-up. Versuche es erneut über Future Magic Deck.</string>
     <string name="adbpair_discovery_failed_code">Suche nach dem Kopplungs-Pop-up nicht möglich (%1$d). Prüfe, ob WLAN aktiviert ist.</string>
     <string name="adbpair_discovery_failed">Suche nach dem Kopplungs-Pop-up nicht möglich: %1$s</string>
     <string name="adbpair_six_digits">Gib alle 6 Ziffern des Codes ein</string>
@@ -2213,19 +2213,19 @@
     <string name="adbpair_enter_code">Code eingeben</string>
     <string name="adbpair_title_working">Steam wird eingerichtet</string>
     <string name="adbpair_title_done">Steam ist bereit</string>
-    <string name="adbpair_done_text">Tippe, um zu DroidDeck zurückzukehren. Du kannst Debugging über WLAN jetzt deaktivieren.</string>
+    <string name="adbpair_done_text">Tippe, um zu Future Magic Deck zurückzukehren. Du kannst Debugging über WLAN jetzt deaktivieren.</string>
     <string name="adbpair_title_failed">Einrichtung von Debugging über WLAN abgebrochen</string>
     <string name="selfinst_download_failed">Download fehlgeschlagen</string>
     <string name="selfinst_size_mismatch">Der Download hatte nicht die Größe der veröffentlichten APK und wurde verworfen - versuche es erneut</string>
     <string name="selfinst_checksum_mismatch">Der Download stimmte nicht mit seiner Prüfsumme überein und wurde verworfen - versuche es erneut</string>
     <string name="selfinst_wrong_package">Das Update ist für das Android-Paket %1$s, nicht für %2$s</string>
-    <string name="selfinst_metadata_signer">Die Update-Metadaten nennen nicht den Release-Signaturschlüssel von DroidDeck</string>
+    <string name="selfinst_metadata_signer">Die Update-Metadaten nennen nicht den Release-Signaturschlüssel von Future Magic Deck</string>
     <string name="selfinst_unreadable">Android konnte die heruntergeladene APK nicht lesen</string>
     <string name="selfinst_apk_wrong_package">Die heruntergeladene APK ist für %1$s, nicht für %2$s</string>
     <string name="selfinst_version_mismatch">Die heruntergeladene APK hat versionCode %1$d statt des veröffentlichten %2$d</string>
     <string name="selfinst_downgrade">Android installiert versionCode %1$d nicht über den installierten %2$d</string>
     <string name="selfinst_no_signing">Die heruntergeladene APK hat keine Signaturinformationen</string>
-    <string name="selfinst_wrong_signer">Die heruntergeladene APK ist nicht mit dem Release-Schlüssel von DroidDeck signiert</string>
+    <string name="selfinst_wrong_signer">Die heruntergeladene APK ist nicht mit dem Release-Schlüssel von Future Magic Deck signiert</string>
     <string name="appupd_http">Der Update-Katalog antwortete mit HTTP %1$d</string>
     <string name="loadstate_starting">Sitzung wird gestartet…</string>
     <string name="loadstate_elapsed">%1$d:%2$02d vergangen · läuft noch</string>
@@ -2280,7 +2280,7 @@
     <string name="cmgr_original_kept">Das Original des installierten Builds bleibt erhalten: Es ist der Weg zurück.</string>
     <string name="cmgr_not_stored">Nicht gespeichert</string>
     <string name="cmgr_deleted_original">Das %1$s-Original von %2$s wurde gelöscht.</string>
-    <string name="cmgr_nightlies_only">Downloads kommen nur aus den Nightlies- und DroidDeck-Releases</string>
+    <string name="cmgr_nightlies_only">Downloads kommen nur aus den Nightlies- und Future Magic Deck-Releases</string>
     <string name="cmgr_nightly_replaced">Download fehlgeschlagen: Dieser Nightly-Build wurde vielleicht durch einen neueren ersetzt. Aktualisiere die Liste und versuche es erneut.</string>
     <string name="cmgr_list_predates_checksums">Diese Paketliste stammt aus der Zeit vor Prüfsummen - aktualisiere sie und versuche es erneut</string>
     <string name="cmgr_checksum_mismatch">Prüfsumme stimmt nicht überein</string>
@@ -2320,7 +2320,7 @@
     <string name="drivers_powervr_builtin">Der System-PowerVR-Treiber ist für Runtime und Anzeige ausgewählt.</string>
     <string name="drivers_mali_bridge_auto">Für dieses Mali gibt es noch keinen Open-Source-Treiber: Die Mali-Brücke ist aktiv.</string>
     <string name="upd_block_non_adreno_test">Dies ist der Non-Snapdragon-Test-Build: Die offiziellen Builds hier laufen nur auf Adreno und werden deshalb nicht über diesen Build installiert. Neue Test-Builds gibt es auf github.com/The412Banner/droiddeck-nonadreno-drivers.</string>
-    <string name="session_killed_for_memory">Die letzte Sitzung endete, weil Android DroidDeck beendet hat, um Speicher freizugeben, nicht wegen eines Absturzes. Schließe andere Apps oder senke die Textureinstellungen des Spiels und versuche es erneut.</string>
+    <string name="session_killed_for_memory">Die letzte Sitzung endete, weil Android Future Magic Deck beendet hat, um Speicher freizugeben, nicht wegen eines Absturzes. Schließe andere Apps oder senke die Textureinstellungen des Spiels und versuche es erneut.</string>
     <string name="drivers_route_venus">Mali (Venus)</string>
     <string name="drivers_route_bridge">die Mali-Brücke</string>
     <string name="drivers_mali_no_pair_auto">Für dieses Mali gibt es noch keinen Open-Source-Treiber: %1$s wird mit dem geräteeigenen Treiber verwendet.</string>
@@ -2373,10 +2373,10 @@
     <string name="phantom_instructions_not_applicable">Diese Android-Version nutzt dieses Limit nicht.</string>
     <string name="phantom_fix_toggle">Aktiviere „Beschränkungen für Unterprozesse deaktivieren“ in den Entwickleroptionen und lass die Entwickleroptionen danach aktiviert.</string>
     <string name="phantom_fix_no_toggle">Diese Android-Version hat dafür keinen Schalter. Nutze Debugging über WLAN, um es auf diesem Gerät zu ändern.</string>
-    <string name="upd_block_no_apk">Dieser Build hat keinen Download für diese DroidDeck-Installation.</string>
+    <string name="upd_block_no_apk">Dieser Build hat keinen Download für diese Future Magic Deck-Installation.</string>
     <string name="upd_block_version_code">Android installiert ihn nicht über diesen Build, weil sein versionCode %1$d unter dem installierten %2$d liegt.</string>
     <string name="upd_fail_downgrade">Android installiert keine ältere Version über eine neuere. Bleib bei diesem Build, bis der Kanal aufholt.</string>
-    <string name="upd_fail_signature">Diese DroidDeck-Installation ist anders signiert (ein lokaler Build?), daher kann Android sie nicht direkt aktualisieren.</string>
+    <string name="upd_fail_signature">Diese Future Magic Deck-Installation ist anders signiert (ein lokaler Build?), daher kann Android sie nicht direkt aktualisieren.</string>
     <string name="upd_fail_storage">Für das Update ist nicht genug freier Speicherplatz vorhanden.</string>
     <string name="upd_fail_aborted">Das Update wurde abgebrochen.</string>
     <string name="upd_fail_with_message">Das Update wurde nicht installiert: %1$s</string>
@@ -2401,7 +2401,7 @@
     <string name="gstore_volume_free">%1$s · %2$s frei</string>
     <string name="mode_storage_auto_short">Automatisch</string>
     <string name="appupd_catalog_rejected">Der Update-Katalog hat seine Prüfungen nicht bestanden (%1$s)</string>
-    <string name="main_adb_clip_label">DroidDeck-Einstellung für untergeordnete Prozesse</string>
+    <string name="main_adb_clip_label">Future Magic Deck-Einstellung für untergeordnete Prozesse</string>
     <string name="setup_signed_in_offline_unnamed">Angemeldet · Offlinemodus</string>
     <string name="setup_signed_in_unnamed">Angemeldet</string>
     <string name="driver_tag_bundled">MITGELIEFERT</string>
@@ -2805,7 +2805,7 @@
     <string name="gpu_display_next">Zeichnet den Bildschirm. Gilt ab der nächsten Sitzung.</string>
     <string name="gpu_previous_driver">Vorheriger Treiber</string>
     <string name="gpu_restart_banner">Neu starten, um den Anzeigetreiber zu wechseln.</string>
-    <string name="gpu_restart_blocked">Beende zuerst die laufende Sitzung und starte dann DroidDeck neu, um den Anzeigetreiber zu wechseln.</string>
+    <string name="gpu_restart_blocked">Beende zuerst die laufende Sitzung und starte dann Future Magic Deck neu, um den Anzeigetreiber zu wechseln.</string>
     <string name="gpu_restart_now">Jetzt neu starten</string>
     <string name="gpu_restart_later">Später</string>
     <string name="gpu_auto_title">Diese Kombination wurde automatisch für deine %1$s gewählt</string>
@@ -2891,7 +2891,7 @@
     <string name="touch_speed_normal">Normal</string>
     <string name="touch_speed_fast">Schnell</string>
     <string name="touch_edit_layout">Layout bearbeiten</string>
-    <string name="touch_droiddeck_menu">DroidDeck-Menü</string>
+    <string name="touch_droiddeck_menu">Future Magic Deck-Menü</string>
     <string name="touch_drag_hint">Ziehe Steuerelemente auf den Bildschirm</string>
     <string name="touch_arrange">Anordnen</string>
     <string name="touch_discard">Verwerfen</string>
@@ -2956,7 +2956,7 @@
     <string name="glasses_driver_missing">Dieser Build enthält keinen Treiber für diese Brille.</string>
     <string name="glasses_connection_failed">Keine Verbindung zur Brille. Steck das Kabel neu ein oder tippe auf „Erlauben“, um es erneut zu versuchen.</string>
     <string name="glasses_allow">Erlauben</string>
-    <string name="glasses_allow_hint">Erlaube DroidDeck, Bildwiederholrate, 3D-Modus, Helligkeit, Lautstärke und Sonnenschutz der Brille einzustellen und ihr Kopf-Tracking auszulesen.</string>
+    <string name="glasses_allow_hint">Erlaube Future Magic Deck, Bildwiederholrate, 3D-Modus, Helligkeit, Lautstärke und Sonnenschutz der Brille einzustellen und ihr Kopf-Tracking auszulesen.</string>
     <string name="glasses_asking">Warte, bis du es in der Android-Abfrage erlaubst …</string>
     <string name="glasses_denied">Die Steuerung wurde abgelehnt. Erlaube sie, um die Einstellungen der Brille zu ändern.</string>
     <string name="glasses_no_control">Diese Brille zeigt das Spiel, aber ihre Einstellungen lassen sich hier nicht ändern.</string>
@@ -3147,7 +3147,7 @@
     <string name="storage_internal">Interner Speicher</string>
     <string name="storage_used_of">%1$s von %2$s belegt</string>
     <string name="storage_free">%1$s frei</string>
-    <string name="storage_droiddeck_uses">DroidDeck belegt %1$s. Erfassung vom %2$s.</string>
+    <string name="storage_droiddeck_uses">Future Magic Deck belegt %1$s. Erfassung vom %2$s.</string>
     <string name="storage_rescanning">Wird neu erfasst…</string>
     <string name="storage_other_apps">Andere Android-Apps</string>
     <string name="storage_safe_now">Jetzt sicher freigebbar</string>
@@ -3181,7 +3181,7 @@
     <string name="storage_desktop_hint">Flatpak-Apps und Laufzeiten</string>
     <string name="storage_system">Linux-System und Steam-Client</string>
     <string name="storage_system_hint">Nötig, um irgendetwas auszuführen</string>
-    <string name="storage_app_data">DroidDeck-Daten</string>
+    <string name="storage_app_data">Future Magic Deck-Daten</string>
     <string name="storage_app_data_hint">Alte Sitzungslogs %1$s · Cache · Treiber</string>
     <string name="storage_legend_games">Spiele</string>
     <string name="storage_legend_data">Spieldaten</string>
@@ -3189,7 +3189,7 @@
     <string name="storage_legend_stores">Andere Stores</string>
     <string name="storage_legend_desktop">Desktop-Apps</string>
     <string name="storage_legend_system">Linux-System</string>
-    <string name="storage_legend_app">DroidDeck</string>
+    <string name="storage_legend_app">Future Magic Deck</string>
     <string name="storage_clean_up_title">Aufräumen</string>
     <string name="storage_clean_up_lede">Installierte Spiele und laufende Downloads bleiben unberührt.</string>
     <string name="storage_nothing_to_clean">Es gibt gerade nichts aufzuräumen.</string>
@@ -3239,8 +3239,8 @@
     <string name="storage_tool_fex">Linux-x86-Spiele ausführen</string>
     <string name="storage_tool_steam">Steam-Werkzeuge</string>
     <string name="storage_tool_anticheat">Steam lädt dies für Spiele herunter, die Anti-Cheat mitliefern, selbst wenn Anti-Cheat deaktiviert ist. Wird es entfernt, bleibt die Installation dieser Spiele bei 0 % hängen</string>
-    <string name="storage_tool_old_runtime">DroidDeck führt Spiele ohne diese Laufzeit aus</string>
-    <string name="storage_tool_x86_proton">x86-Proton, das DroidDeck nicht ausführen kann</string>
+    <string name="storage_tool_old_runtime">Future Magic Deck führt Spiele ohne diese Laufzeit aus</string>
+    <string name="storage_tool_x86_proton">x86-Proton, das Future Magic Deck nicht ausführen kann</string>
     <string name="storage_tool_custom_default">Standard für alle Spiele</string>
     <string name="storage_tool_custom_unused">Kein Spiel nutzt es</string>
     <string name="storage_tool_custom_unknown">Steam-Einstellungen nicht lesbar, bleibt daher erhalten</string>
@@ -3275,8 +3275,8 @@
         <item quantity="one">%d Spiel</item>
         <item quantity="other">%d Spiele</item>
     </plurals>
-    <string name="storage_tool_default_proton">Standard-Proton von DroidDeck</string>
-    <string name="storage_tool_proton">Proton-11-Option von DroidDeck</string>
+    <string name="storage_tool_default_proton">Standard-Proton von Future Magic Deck</string>
+    <string name="storage_tool_proton">Proton-11-Option von Future Magic Deck</string>
     <plurals name="storage_tool_custom_games">
         <item quantity="one">Von %d Spiel genutzt</item>
         <item quantity="other">Von %d Spielen genutzt</item>
@@ -3355,7 +3355,7 @@
     </plurals>
     <string name="boot_movie">Bootvideo</string>
     <string name="boot_movie_video">Video</string>
-    <string name="boot_movie_droiddeck">DroidDeck · %1$d fps</string>
+    <string name="boot_movie_droiddeck">Future Magic Deck · %1$d fps</string>
     <string name="boot_movie_note">60 fps wirkt flüssiger, braucht aber mehr CPU, während Steam startet. Ein in Steam selbst gewähltes Video erscheint hier ebenfalls.</string>
     <string name="boot_movie_sound">Ton</string>
     <string name="boot_movie_skip">Startvideo überspringen</string>
@@ -3370,24 +3370,24 @@
     <string name="boot_movie_imported_silent">%1$s ist jetzt das Bootvideo, ohne Ton</string>
     <string name="boot_movie_too_long">Videos, die umgewandelt werden, dürfen höchstens %1$d Sekunden lang sein</string>
     <string name="boot_movie_converting">Umwandeln %1$d %%</string>
-    <string name="boot_movie_converting_started">%1$s wird für Steam umgewandelt. DroidDeck geöffnet lassen.</string>
+    <string name="boot_movie_converting_started">%1$s wird für Steam umgewandelt. Future Magic Deck geöffnet lassen.</string>
     <string name="boot_movie_unsupported">Dieses Gerät kann das Video nicht dekodieren.</string>
     <string name="boot_movie_import_failed">Das Video konnte nicht importiert werden</string>
     <string name="boot_movie_remove_confirm">%1$s entfernen?</string>
-    <string name="boot_movie_remove_confirm_body">Dadurch wird das Video aus DroidDeck und aus dem Videoordner von Steam gelöscht.</string>
+    <string name="boot_movie_remove_confirm_body">Dadurch wird das Video aus Future Magic Deck und aus dem Videoordner von Steam gelöscht.</string>
     <string name="boot_movie_tab_installed">Installiert</string>
     <string name="boot_movie_tab_import">Importieren</string>
     <string name="boot_movie_tab_repo">SteamDeckRepo</string>
     <string name="boot_movie_tab_sound">Ton</string>
     <string name="boot_movie_installed">Installierte Videos</string>
     <string name="boot_movie_browse">Durchsuchen</string>
-    <string name="boot_movie_source_droiddeck">DroidDeck</string>
+    <string name="boot_movie_source_droiddeck">Future Magic Deck</string>
     <string name="boot_movie_source_import">Importiert</string>
     <string name="boot_movie_source_repo">SteamDeckRepo</string>
     <string name="boot_movie_source_steam">Steam</string>
     <string name="boot_movie_source_pointshop">Punkteshop</string>
     <string name="boot_movie_report">Bericht zu Startfilmen</string>
-    <string name="boot_movie_report_hint">Speichert in einer Textdatei, was DroidDeck und Steam über Startfilme wissen, zum Anhängen an einen Fehlerbericht.</string>
+    <string name="boot_movie_report_hint">Speichert in einer Textdatei, was Future Magic Deck und Steam über Startfilme wissen, zum Anhängen an einen Fehlerbericht.</string>
     <string name="boot_movie_report_save">Speichern</string>
     <string name="boot_movie_report_saved">Gespeichert unter %1$s</string>
     <string name="boot_movie_report_failed">Der Bericht konnte nicht gespeichert werden.</string>
@@ -3423,7 +3423,7 @@
     <string name="glasses_joycons_hint">Positionieren Sie Ihre gekoppelten Joy-Con-Controller mithilfe der Kameras Ihrer Smartbrille. Drehung und Tasteneingaben erfolgen über die Joy-Con-Controller. Die Position wird geschätzt, wenn Ihre Handgelenke verdeckt sind. Ersetzt Controller, die mit bloßen Händen bedient werden, und pausiert die Verfolgung per Smartphone-Kamera. Richten Sie die Joy-Con-Controller nach vorn, wenn Sie die Verbindung herstellen oder das Tracking-Center zurücksetzen.</string>
     <string name="glasses_joycons_requires_position">Aktivieren Sie zuerst die Positionsverfolgung. Erfordert bewegungsfähige Joy-Con-Controller auf Android 12 oder höher. Standardmäßig deaktiviert.</string>
     <string name="setup_tab_glasses">Intelligente Brille</string>
-    <string name="setup_glasses_scope">Anzeige- und Head-Tracking-Einstellungen werden in allen DroidDeck-Menüs, Spielen und Desktop-Sitzungen gemeinsam genutzt.</string>
+    <string name="setup_glasses_scope">Anzeige- und Head-Tracking-Einstellungen werden in allen Future Magic Deck-Menüs, Spielen und Desktop-Sitzungen gemeinsam genutzt.</string>
     <string name="setup_glasses_connect">Schließen Sie Datenbrillen an, um deren Anzeige- und Tracking-Einstellungen zu ändern. Ihre gespeicherten Einstellungen bleiben erhalten, wenn Sie die Verbindung trennen.</string>
     <string name="glasses_vr">VR</string>
     <string name="glasses_display_mode">Anzeigemodus</string>
@@ -3442,7 +3442,7 @@
     <string name="glasses_refresh_30_hint">Aktivieren Sie „Spiel auf Smart Glasses“, um den nativen 30-Hz-Modus des Displays auszuwählen.</string>
     <string name="glasses_3dof">Virtueller 3DoF-Bildschirm</string>
     <string name="glasses_3dof_hint">Verankern Sie flache Spiele vor sich, damit Sie sich umschauen können. Ermöglicht das Spielen auf Smart Glasses, ohne auf 3D umzuschalten.</string>
-    <string name="glasses_screen_app_wide">Breite und Abstand aktualisieren den verfolgten virtuellen Bildschirm für DroidDeck-Menüs, Spiele und Desktop-Sitzungen sofort.</string>
+    <string name="glasses_screen_app_wide">Breite und Abstand aktualisieren den verfolgten virtuellen Bildschirm für Future Magic Deck-Menüs, Spiele und Desktop-Sitzungen sofort.</string>
     <string name="glasses_head_tracking_spatial_vr_hint">Die Positionsverfolgung umfasst die Kopfrotation in SteamVR. Für eine reine Rotationsverfolgung schalten Sie die Positionsverfolgung aus.</string>
     <string name="glasses_head_tracking_spatial_hint">Steuert die Kopfbewegung auf dem virtuellen Bildschirm. Die Positionsverfolgung umfasst die Kopfdrehung in SteamVR.</string>
     <string name="glasses_quick_actions">Schnelle Aktionen</string>
@@ -3538,8 +3538,8 @@
     <string name="spatial_timing_values">%1$.1f Hz • Bildalter %2$.1f ms • Verarbeitung %3$.1f ms</string>
     <string name="spatial_input_values">Eingabegrenze %1$.1f Hz • %2$.0f%% der Kamerabilder. Die Kopfverfolgung wird mit maximaler Frequenz fortgesetzt.</string>
     <string name="spatial_frame_counts">%1$d verarbeitet • %2$d gelöscht • %3$d durch Eingabelimit übersprungen</string>
-    <string name="spatial_print_job">DroidDeck ChArUco 30 mm</string>
-    <string name="spatial_print_title">DroidDeck – Luma Ultra-Kalibrierung</string>
+    <string name="spatial_print_job">Future Magic Deck ChArUco 30 mm</string>
+    <string name="spatial_print_title">Future Magic Deck – Luma Ultra-Kalibrierung</string>
     <string name="spatial_print_scale" formatted="false">Drucken mit 100 % / Tatsächliche Größe. Jedes Quadrat: 30 mm (1,181 Zoll).</string>
     <string name="spatial_print_stationary">Halten Sie das Kalibrierungsziel flach und stationär; Bewegen Sie die Datenbrille zwischen den Aufnahmen.</string>
     <string name="spatial_print_check">Maßstabsprüfung: 100 mm (3,937 Zoll) zwischen den Teilstrichen</string>
@@ -3624,7 +3624,7 @@
     <string name="setup_tab_sync">Syncthing</string>
     <string name="sync_group">Syncthing</string>
     <string name="sync_enable">Mit Syncthing synchronisieren</string>
-    <string name="sync_enable_hint">Basiert auf Syncthing-Fork: eine Syncthing-Implementierung, mit der du Dateien im internen Dateisystem von DroidDeck mit anderen Syncthing-Instanzen synchronisieren kannst. Gilt nur für Dateien, die du im internen Dateisystem von DroidDeck speicherst.</string>
+    <string name="sync_enable_hint">Basiert auf Syncthing-Fork: eine Syncthing-Implementierung, mit der du Dateien im internen Dateisystem von Future Magic Deck mit anderen Syncthing-Instanzen synchronisieren kannst. Gilt nur für Dateien, die du im internen Dateisystem von Future Magic Deck speicherst.</string>
     <string name="sync_missing">Dieser Build enthält kein Syncthing.</string>
     <string name="sync_starting">Syncthing wird gestartet</string>
     <string name="sync_status_starting">Wird gestartet</string>
@@ -3654,7 +3654,7 @@
     <string name="sync_waiting">Wartet auf dich</string>
     <string name="sync_pending_device">%1$s möchte sich verbinden</string>
     <string name="sync_pending_folder">%1$s möchte „%2$s“ teilen</string>
-    <string name="sync_pending_folder_hint">Annehmen, um zu wählen, wo es in DroidDeck gespeichert wird.</string>
+    <string name="sync_pending_folder_hint">Annehmen, um zu wählen, wo es in Future Magic Deck gespeichert wird.</string>
     <string name="sync_review">In der Web-GUI prüfen</string>
     <string name="sync_folders">Ordner</string>
     <string name="sync_no_folders">Noch keine Ordner.</string>
@@ -3666,7 +3666,7 @@
     <string name="sync_folder_out_of_sync">Nicht synchron</string>
     <string name="sync_folder_errors">%1$d Dateien konnten nicht synchronisiert werden</string>
     <string name="sync_folder_blocked">Blockiert</string>
-    <string name="sync_folder_blocked_hint">Dieser Ordner liegt außerhalb des DroidDeck-Speichers, daher hat DroidDeck ihn pausiert. Um Ordner außerhalb von DroidDeck zu synchronisieren, nutze die App Syncthing-Fork.</string>
+    <string name="sync_folder_blocked_hint">Dieser Ordner liegt außerhalb des Future Magic Deck-Speichers, daher hat Future Magic Deck ihn pausiert. Um Ordner außerhalb von Future Magic Deck zu synchronisieren, nutze die App Syncthing-Fork.</string>
     <string name="sync_remove_folder">Aus Syncthing entfernen</string>
     <string name="sync_remove_folder_hint">Beim Entfernen werden keine Dateien gelöscht.</string>
     <string name="sync_devices">Geräte</string>
@@ -3694,12 +3694,12 @@
     <string name="sync_api_key">API-Schlüssel</string>
     <string name="sync_regenerate">Neu generieren</string>
     <string name="sync_reset">Syncthing zurücksetzen</string>
-    <string name="sync_reset_hint">Neue Geräte-ID, Ordner und Geräte werden entfernt. Dateien im DroidDeck-Speicher bleiben erhalten.</string>
+    <string name="sync_reset_hint">Neue Geräte-ID, Ordner und Geräte werden entfernt. Dateien im Future Magic Deck-Speicher bleiben erhalten.</string>
     <string name="sync_reset_button">Zurücksetzen</string>
     <string name="sync_reset_confirm_title">Syncthing zurücksetzen?</string>
     <string name="sync_running_group">Ausführung</string>
     <string name="sync_run">Ausführen</string>
-    <string name="sync_run_open">Während DroidDeck geöffnet ist</string>
+    <string name="sync_run_open">Während Future Magic Deck geöffnet ist</string>
     <string name="sync_run_background">Im Hintergrund</string>
     <string name="sync_wifi_only">Nur über Wi-Fi</string>
     <string name="sync_pause_games">Während Spielen pausieren</string>
@@ -3711,7 +3711,7 @@
     <string name="sync_accept">Annehmen</string>
     <string name="sync_accept_title">„%1$s“ speichern in</string>
     <string name="sync_add_folder">Ordner hinzufügen</string>
-    <string name="sync_add_folder_hint">Einen Ordner im DroidDeck-Speicher synchronisieren</string>
+    <string name="sync_add_folder_hint">Einen Ordner im Future Magic Deck-Speicher synchronisieren</string>
     <string name="sync_choose">Auswählen</string>
     <string name="sync_add">Hinzufügen</string>
     <string name="sync_add_failed">Der Ordner konnte nicht hinzugefügt werden.</string>
@@ -3721,10 +3721,10 @@
     <string name="sync_new_folder">Neuer Ordner</string>
     <string name="sync_location_home">Home-Verzeichnis des Containers</string>
     <string name="sync_location_sync">Sync-Ordner</string>
-    <string name="sync_location_shared">Gemeinsamer DroidDeck-Speicher</string>
-    <string name="sync_location_card">DroidDeck auf %1$s</string>
-    <string name="sync_location_app">DroidDeck-App-Daten</string>
-    <string name="sync_web_path_locked">Neue Ordner werden im Sync-Ordner von DroidDeck gespeichert. Um einen anderen DroidDeck-Ordner zu synchronisieren, nutze „Ordner hinzufügen“ im Tab „Syncthing“.</string>
+    <string name="sync_location_shared">Gemeinsamer Future Magic Deck-Speicher</string>
+    <string name="sync_location_card">Future Magic Deck auf %1$s</string>
+    <string name="sync_location_app">Future Magic Deck-App-Daten</string>
+    <string name="sync_web_path_locked">Neue Ordner werden im Sync-Ordner von Future Magic Deck gespeichert. Um einen anderen Future Magic Deck-Ordner zu synchronisieren, nutze „Ordner hinzufügen“ im Tab „Syncthing“.</string>
     <string name="sync_web_title">Syncthing</string>
     <string name="sync_web_reload">Neu laden</string>
     <string name="sync_not_running">Syncthing läuft nicht.</string>
@@ -3734,22 +3734,22 @@
     <string name="session_end_gpu_unsupported">Diese Sitzung kann nicht starten, weil es für diese GPU in der aktuellen Konfiguration keinen kompatiblen Linux-Vulkan-Treiber gibt. Adreno-Turnip-Treiber können keine Unterstützung für MediaTek/Mali-GPUs aktivieren.</string>
     <string name="setup_group_memory">Arbeitsspeicher</string>
     <string name="setup_clear_cached">Apps im Cache vor einer Sitzung schließen</string>
-    <string name="setup_clear_cached_hint">Beim Start einer Sitzung schließt DroidDeck die Apps, die Android im Hintergrund vorhält, damit das Spiel mehr Arbeitsspeicher hat. „Debugging über WLAN“ muss aktiviert sein.</string>
-    <string name="setup_clear_cached_unpaired">DroidDeck muss über „Debugging über WLAN“ gekoppelt sein (Koppeln, unten).</string>
+    <string name="setup_clear_cached_hint">Beim Start einer Sitzung schließt Future Magic Deck die Apps, die Android im Hintergrund vorhält, damit das Spiel mehr Arbeitsspeicher hat. „Debugging über WLAN“ muss aktiviert sein.</string>
+    <string name="setup_clear_cached_unpaired">Future Magic Deck muss über „Debugging über WLAN“ gekoppelt sein (Koppeln, unten).</string>
     <string name="setup_memory_hud">Speicheranzeige</string>
-    <string name="setup_memory_hud_hint">Belegter Arbeitsspeicher und Swap auf dem Sitzungsbildschirm. „Erweitert“ schlüsselt ihn nach Spiel, DroidDeck, Android und GPU auf.</string>
+    <string name="setup_memory_hud_hint">Belegter Arbeitsspeicher und Swap auf dem Sitzungsbildschirm. „Erweitert“ schlüsselt ihn nach Spiel, Future Magic Deck, Android und GPU auf.</string>
     <string name="setup_memory_hud_simple">Einfach</string>
     <string name="setup_memory_hud_advanced">Erweitert</string>
     <string name="memory_hud_simple">RAM %1$s/%2$s GB · Swap %3$s/%4$s GB</string>
-    <string name="memory_hud_split">Spiel %1$s · DroidDeck %2$s · Android %3$s GB</string>
+    <string name="memory_hud_split">Spiel %1$s · Future Magic Deck %2$s · Android %3$s GB</string>
     <string name="memory_hud_gpu">GPU %1$s GB</string>
     <string name="setup_bg_limit">Hintergrund-Apps während einer Sitzung</string>
-    <string name="setup_bg_limit_hint">Während eine Sitzung läuft, hält Android höchstens so viele Apps im Cache und schließt die übrigen, damit das Spiel deren Speicher bekommt. DroidDeck stellt das vorherige Limit wieder her, wenn die Sitzung endet. „Debugging über WLAN“ muss aktiviert sein.</string>
+    <string name="setup_bg_limit_hint">Während eine Sitzung läuft, hält Android höchstens so viele Apps im Cache und schließt die übrigen, damit das Spiel deren Speicher bekommt. Future Magic Deck stellt das vorherige Limit wieder her, wenn die Sitzung endet. „Debugging über WLAN“ muss aktiviert sein.</string>
     <string name="setup_bg_limit_4">Höchstens 4</string>
     <string name="setup_bg_limit_1">Höchstens 1</string>
     <string name="setup_bg_limit_0">Keine</string>
     <string name="setup_adb_pair">Debugging über WLAN</string>
-    <string name="setup_adb_pair_hint">Koppelt DroidDeck mit „Debugging über WLAN“ von Android für die Optionen oben. Das Limit für untergeordnete Prozesse bleibt aus.</string>
+    <string name="setup_adb_pair_hint">Koppelt Future Magic Deck mit „Debugging über WLAN“ von Android für die Optionen oben. Das Limit für untergeordnete Prozesse bleibt aus.</string>
     <string name="setup_adb_pair_button">Koppeln</string>
     <string name="epic_client_missing">Nicht installiert</string>
     <string name="epic_client_open">Öffnen</string>
@@ -3807,7 +3807,7 @@
     <string name="integration_app_info">App-Info</string>
     <string name="integration_wifi">Wi-Fi-Namen</string>
     <string name="integration_brightness">Helligkeit</string>
-    <string name="integration_home">DroidDeck als Startbildschirm</string>
+    <string name="integration_home">Future Magic Deck als Startbildschirm</string>
     <string name="integration_shortcuts">Systemtasten</string>
     <string name="integration_wifi_hint">Netzwerke in Steam anzeigen · braucht Standortzugriff, kein Tracking</string>
     <string name="integration_wifi_on">Netzwerke werden in Steam angezeigt</string>
@@ -3895,7 +3895,7 @@
         <item quantity="other">%d Apps</item>
     </plurals>
     <string name="desktop_restore_title">Deine Software wird wiederhergestellt</string>
-    <string name="desktop_restore_body">Die Apps, die du hinzugefügt hast, werden nach einem DroidDeck-Update neu installiert.</string>
+    <string name="desktop_restore_body">Die Apps, die du hinzugefügt hast, werden nach einem Future Magic Deck-Update neu installiert.</string>
     <string name="desktop_restore_done_title">Software wiederhergestellt</string>
     <string name="desktop_restore_done_body">Die Apps, die du hinzugefügt hast, sind wieder installiert.</string>
     <string name="desktop_restore_failed_title">Manche Software konnte nicht wiederhergestellt werden</string>

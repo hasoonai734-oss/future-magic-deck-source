@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.droiddeck.launcher.R
 import com.droiddeck.launcher.frontend.Soundtrack
 import com.droiddeck.launcher.playback.SoundtrackController
@@ -108,7 +110,7 @@ private fun RateRow(label: String, value: Float, tag: String, onChange: (Float) 
             value = value, onValueChange = { v -> (v * 20f).roundToInt().div(20f).let { if (it != value) onChange(it) } },
             valueRange = SoundtrackSettings.MIN_RATE..SoundtrackSettings.MAX_RATE, steps = 29,
             colors = SliderDefaults.colors(thumbColor = pal.signal, activeTrackColor = pal.signal, inactiveTrackColor = colors.onSurface.copy(alpha = 0.18f)),
-            modifier = Modifier.fillMaxWidth().testTag(tag),
+            modifier = Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
         )
     }
 }
@@ -192,22 +194,24 @@ private fun EqualizerSection() {
         for (band in 0 until ready.bands) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val hz = ready.freqs[band]
-                Text(if (hz >= 1000) "%.1f kHz".format(hz / 1000f) else "$hz Hz", fontSize = 12.sp, color = colors.onSurfaceVariant, modifier = Modifier.padding(end = 2.dp))
+                val bandLabel = if (hz >= 1000) "%.1f kHz".format(hz / 1000f) else "$hz Hz"
+                Text(bandLabel, fontSize = 12.sp, color = colors.onSurfaceVariant, modifier = Modifier.padding(end = 2.dp))
                 Slider(
                     value = levels[band].toFloat(), valueRange = ready.min.toFloat()..ready.max.toFloat(),
                     onValueChange = { v -> SoundtrackController.setEqualizer(ctx, true, levels.toMutableList().also { it[band] = v.roundToInt() }, bass) },
                     colors = SliderDefaults.colors(thumbColor = pal.signal, activeTrackColor = pal.signal, inactiveTrackColor = colors.onSurface.copy(alpha = 0.18f)),
-                    modifier = Modifier.weight(1f).testTag("soundtrack-eq-$band"),
+                    modifier = Modifier.weight(1f).testTag("soundtrack-eq-$band").semantics { contentDescription = bandLabel },
                 )
             }
         }
         if (ready.bassSupported) Column {
-            Text(stringResource(R.string.soundtracks_bass), fontSize = 13.sp, color = colors.onSurfaceVariant)
+            val bassLabel = stringResource(R.string.soundtracks_bass)
+            Text(bassLabel, fontSize = 13.sp, color = colors.onSurfaceVariant)
             Slider(
                 value = bass.toFloat(), valueRange = 0f..1000f,
                 onValueChange = { v -> SoundtrackController.setEqualizer(ctx, true, levels, v.roundToInt()) },
                 colors = SliderDefaults.colors(thumbColor = pal.signal, activeTrackColor = pal.signal, inactiveTrackColor = colors.onSurface.copy(alpha = 0.18f)),
-                modifier = Modifier.fillMaxWidth().testTag("soundtrack-bass"),
+                modifier = Modifier.fillMaxWidth().testTag("soundtrack-bass").semantics { contentDescription = bassLabel },
             )
         }
         TextButton(onClick = { SoundtrackController.setEqualizer(ctx, on, List(ready.bands) { 0 }, 0) }, modifier = Modifier.focusGlide(CircleShape)) {

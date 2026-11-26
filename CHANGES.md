@@ -16,6 +16,365 @@ Imported from DroidDeck upstream commit
 
 ---
 
+---
+
+---
+
+---
+
+## Future Magic Deck 0.1 Test 7 (versionName `0.1-test7`, versionCode 25)
+
+Output APK: `future-magic-deck-0.1-test7.apk`. Full, signed (v1+v2+v3), non-debuggable
+debug-variant APK, built like Test 6 with the same signing key.
+
+### Visual and UI audit
+
+Every screen and dialog in the preview set (home, library and empty library, stores,
+downloads, settings, runtime-missing, loading / loading-failed / slow-USB, the in-game
+menu on each page, the docked menu, the bottom-screen bar, and the fork's own Screen
+reader, Power & startup, About, battery-saver banner and Steam sign-in screens) was
+rendered under Robolectric (native graphics) for: phone portrait and landscape, the
+Honor Magic V5 inner and outer screens, a 960x540 handheld, dark and light themes,
+English and Arabic (RTL), and font scales 1.3 and 2.0. Each render was checked for
+touch targets under 48dp, overlap, clipped or cut-off text, off-screen content, WCAG AA
+contrast, untranslated Arabic text and leftover DroidDeck branding. The same audit was
+run on upstream DroidDeck for comparison (see `VISUAL_AUDIT_NOTES.md`).
+
+- **Colors follow the theme everywhere.** Dialogs, menus, text fields, the file manager
+  and the text editor used stock Material purple (dark even in the light theme) because
+  only some Material color roles were set. Every role is now mapped to the palette.
+- **Icon Blue accent is readable.** The accent was 3.5-3.8:1 against the dark surfaces;
+  it is now above 4.5:1 (WCAG AA).
+- **Arabic is complete.** 234 strings upstream never translated (Performance, Options,
+  Report a problem, Custom games, Bluetooth controllers, ...) and a plural were added.
+- **RTL arrows mirror.** Back arrows, sort, volume and chevron icons now flip in Arabic.
+- **Branding.** The home-screen wordmark and the Xbox Cloud panel still said DroidDeck;
+  they now say Future Magic Deck. The GPL attribution line in About is kept on purpose.
+- **In-game menu tabs.** The page tabs were 36-38dp and overlapped each other on a phone
+  in portrait. They are now 48dp and spaced apart.
+- **Settings tabs.** On the foldable's inner screen and on landscape/handheld screens the
+  tabs were split evenly and cut off ("Perform...", "Smart gl..."). They now only split
+  evenly when every label fits, and scroll otherwise.
+- **Large fonts (200%).** Fixed-height chrome (the in-game menu header and bumpers, the
+  bottom-screen bar, the "Options" lip of the sheet) stops growing at 130% so nothing is
+  pushed off screen: STEAM had been pushed off the bottom bar, LB/RB and the menu
+  title were cut. The loading screen's "Try again / Report / Back" buttons now wrap
+  instead of being hidden, and the Cancel hint is 48dp tall with a glyph that no longer
+  clips.
+- **Bottom-screen bar.** On a narrow bottom screen the bar reserved 180dp for the
+  screen picker and scrolled STEAM and Quick Access off the edge; the picker now
+  shrinks (its label ellipsizes) so every button stays on screen.
+- **Fork screens.** The battery-saver banner used purple instead of the palette; the
+  Screen reader status row was styled like a heading (it now reads "Status" with the
+  state below); the Steam sign-in switch rows took only 80% of the width.
+- **Lint.** `app/lint.xml` disables the Compose runtime lint detectors that crash on this
+  Kotlin metadata version, so the remaining lint checks can run. A visual/i18n lint
+  profile is in `tools/lint-visual.xml`; it reports no Arabic or RTL problems.
+- Regression tests: `VisualRegressionTest` (palette roles, WCAG AA for every palette,
+  Arabic coverage, no DroidDeck in visible strings, RTL icon mirroring, accent contrast)
+  and `VisualLayoutRegressionTest` (settings tabs on the foldable and in landscape,
+  in-game menu tab size and spacing, bottom bar at 200% font). The full audit harness is
+  `VisualAuditTest` (runs only when `app/build/visual-audit.enabled` exists).
+
+Not changed (needs a decision): the launcher icon and loading "D" mark are still the
+DroidDeck logo; the boot-movie entries and some exported file names still say DroidDeck;
+the Xbox Cloud panel has some English-only text.
+
+---
+
+## Future Magic Deck 0.1 Test 6 (versionName `0.1-test6`, versionCode 24)
+
+### Security
+
+A full security audit was run over the fork (manifest and exported components,
+intent/deep-link handling and intent redirection, PendingIntent mutability,
+FileProvider paths, the WebView / CEF-CDP path that carries the Steam refresh
+token, the local agent IPC channel, archive extraction, download integrity,
+command execution, logging of secrets, hardcoded keys, and dependency versions).
+
+- **Hardened the shipped build to be non-debuggable (CWE-489).** The release
+  artifact is produced from the `debug` build variant, which defaulted to
+  `android:debuggable="true"`. A publicly sideloaded debuggable APK allows
+  `run-as` / JDWP inspection of the app sandbox. The `debug` build type now sets
+  `debuggable false`. The only in-app use of the debuggable flag is a
+  developer-only native-library override (`vkbridge/dev/...`) that is never
+  present in a shipped APK, so this does not change runtime behaviour; proot
+  still ptraces its own child processes regardless of the flag.
+
+No other exploitable High/Medium issues were found. The audit confirmed existing
+defenses are sound: archive extraction rejects path-traversal and symlink escapes
+via canonicalized prefix checks (`ArchivePaths.inside`, `GameSaves` restore); the
+Steam refresh token is stored only AES-GCM-encrypted under a hardware-backed
+Keystore key and the password is wiped from memory on every path and never
+logged; the installer-confirmation intent is sanitized to a system component with
+URI grants stripped (`SelfInstaller.safeConfirmIntent`); PendingIntents are
+immutable except where the platform requires mutability (PackageInstaller status,
+USB permission, notification RemoteInput), all with explicit intents; WebView JS
+bridges are bound to local app assets with navigation gated; runtime/pack
+downloads are verified by SHA-256/512 before use; and a `LogRedactor`/`SecretScrub`
+layer scrubs tokens and keys from logs.
+
+Known residual (not changed, needs on-device validation): Steam's CEF remote-
+debugging endpoint is bound to a random loopback port inside the guest; on Android
+loopback is shared between apps, so this is defense-in-depth (random port + the
+in-tree `DD_CDP_GUARD` marker) rather than a hard boundary. Properly constraining
+it (peer-UID socket filtering or a network namespace) requires the Linux runtime
+and a device to test and was left for a runtime-side change.
+
+## Future Magic Deck 0.1 Test 5 (versionName `0.1-test5`, versionCode 23)
+
+Output APK: `future-magic-deck-0.1-test5.apk`. Full, signed (v1+v2+v3) debug APK, built
+locally; not published.
+
+### Screen-reader UX audit (Jieshuo/TalkBack)
+
+Swept the app's screens/dialogs/composables for accessibility defects of the kind static
+review had missed. Confirmed the test3/test4 fixes are intact (game surface readable except
+in-game; text fields use preserved-selection `TextFieldValue`/non-destructive guards; no
+`contentDescription` override on editable fields). Fixes this pass:
+
+- **File properties attribute switches** (Read-only / Hidden / etc.): the `Switch` was an
+  operable control with **no accessible name** (the label/description were separate, unmerged
+  `Text`s). The row is now `toggleable(role = Role.Switch)` so the screen reader reads the
+  label + description + on/off state as one control; the inner `Switch` is decorative.
+- **Touch-gesture toggle** (second style): the inner `Switch` had its own `focusGlide()`,
+  creating a second, non-operable focus stop beside the real (row-level) switch — a
+  double-focus/duplicate announcement. Removed, leaving a single labelled switch.
+- **Unlabelled sliders** named via `contentDescription` (they had range/value info by default
+  but announced no name): soundtrack playback-speed, each equaliser band, bass, and volume
+  (its icon, which had been the only carrier of the name, is now decorative to avoid a double
+  announcement); touch-gesture recognition-threshold and the gesture delay sliders.
+
+### Reviewed and intentionally left (with reason)
+
+- **`Glasses.kt` broadcast receiver**: not a leak — it is a process-lifetime singleton
+  registered exactly once (guarded by `::handler.isInitialized`) on the application context and
+  is meant to live for the whole process (USB attach/detach for AR glasses). No Activity-scoped
+  leak; unregistering would break hot-plug detection.
+- **Xbox Cloud Gaming settings overlay** (`XboxCloudSettingsPanel`): uses a controller-only
+  D-pad focus model (`LocalPanelFocus`), not TalkBack explore-by-touch; its rows aren't merged
+  for a screen reader. Left unchanged this pass — reworking its focus model is high-risk and
+  this is a niche, controller-first path, not part of the core accessible launcher flow.
+- **AlertDialog titles** mostly lack `heading()` semantics: a navigate-by-heading enhancement,
+  not a correctness bug; deferred to avoid broad churn.
+- **Toast-only feedback** (~170 sites): TalkBack/Jieshuo speak toast text automatically, so it
+  is not inaccessible; left as-is.
+- **Custom pointer gestures** (page swipe, etc.): run at `PointerEventPass.Final` and only
+  consume gestures they own; they do not intercept the accessibility (explore-by-touch) layer,
+  so they cannot swallow screen-reader navigation. No change.
+
+### Stability/thermal
+
+No new always-on background work found beyond the test3 background auto-stop (which stops the
+whole session when the app is backgrounded). Material3 `Slider`s, custom `ValueSlider`, and the
+toggle rows already expose correct range/state/role semantics.
+
+## Future Magic Deck 0.1 Test 4 (versionName `0.1-test4`, versionCode 22)
+
+Output APK: `future-magic-deck-0.1-test4.apk`. Full, signed (v1+v2+v3) debug APK, built
+locally; not published.
+
+### Text-field cursor fix (screen-reader character navigation)
+
+With Jieshuo, moving the reading cursor between characters in the Steam sign-in **username**
+field (and other text fields) to delete letters made the cursor jump back to the **start** of
+the field, so edits were impossible. Root cause: the editable `OutlinedTextField`s carried a
+`Modifier.semantics { contentDescription = ... }` override. On an editable node that override
+replaces the `EditableText` semantics the screen reader needs, so `ACTION_SET_SELECTION` /
+`NEXT`/`PREVIOUS_AT_MOVEMENT_GRANULARITY` had nothing to act on and the accessibility cursor
+reset to position 0; the fields also used plain `String` state with an `onValueChange` that
+rewrote the text on every keystroke (`it.trim()`), which resets the Compose selection.
+
+Fixes:
+- **Steam sign-in dialog** (username, password, Steam Guard code): converted to
+  `TextFieldValue` state so the caret/selection is preserved across recompositions; removed the
+  `contentDescription` semantics override (the field `label` already provides the accessible
+  name without clobbering the editable text); removed the typing-time `.trim()` — the value is
+  trimmed only when submitted.
+- **Legacy `AdbTextField` (EditText)** — used by the agent key/server, GitHub/Flatpak app
+  fields, app-id and folder-rename fields: removed `editText.contentDescription = label`, which
+  was overriding the EditText's editable-text node the same way; the field is now labelled via
+  its `hint` (`placeholder ?: label`), which screen readers announce without breaking caret
+  navigation. (This view already preserved the caret on text updates.)
+- **Other Compose fields** (input-profile name, input-name dialog, input element name): moved to
+  `TextFieldValue` or to non-destructive input guards (`if (it.length <= N) …` /
+  `if (it.all(Char::isDigit)) …`) so validation never rewrites accepted text mid-edit and the
+  caret is preserved; trimming of the agent key/server moved from typing time to save time.
+- No `clearAndSetSemantics`/`invisibleToUser` is applied to any text field; no `setText` in a
+  `TextWatcher` rewrites accepted input (the one remaining `setText` only re-syncs external
+  value changes and restores the caret position).
+
+## Future Magic Deck 0.1 Test 3 (versionName `0.1-test3`, versionCode 21)
+
+Output APK: `future-magic-deck-0.1-test3.apk`. Full, signed (v1+v2+v3) debug APK, built
+locally; not published.
+
+### Screen-reader regression fix (top priority)
+
+0.1-test2 marked the in-game `SurfaceView` `importantForAccessibility=NO` **unconditionally**
+at creation. Because that surface is full-screen and underlies the whole session window
+(Steam Big Picture, the loading screen and the app's own overlays), a permanently "ignored"
+surface — together with the touch-passthrough delegate — made TalkBack/Jieshuo skip the
+window and read nothing when touching the UI. Fix (`SessionActivity`):
+- The surface now defaults to `IMPORTANT_FOR_ACCESSIBILITY_AUTO` (readable/explorable) and
+  carries no label.
+- It is marked `NO` **only while a real game is focused**, driven by the existing gamescope
+  focus snapshot (`focusedApp > 0 && != 769`, i.e. not Steam itself), via `setGameSurfaceIgnored()`.
+  Steam Big Picture, loading and the app's own menus/dialogs stay fully readable.
+- Safety: `setGameSurfaceIgnored()` only ever changes the game `SurfaceView`'s importance —
+  never the window, decorView, Compose root, or any view above the surface.
+
+### Stop the session when the app is backgrounded (phone-overheating fix)
+
+Hussain's phone got hot because Big Picture kept running after he left the app. New
+background saver (`SessionService`, reusing the screen-off saver infrastructure):
+- When the app leaves the foreground (Home, Recents, switching apps) during a running
+  session, it is stopped gracefully after a grace delay (stops Steam/gamescope/FEX and the
+  Linux runtime, releases the foreground service and wake/Wi-Fi locks). Returning within the
+  grace cancels the stop. Driven by the existing `ACTION_ACTIVITY_HIDDEN`/`VISIBLE` signals;
+  transient hidden states (PiP, XR panel, a sign-in browser handoff) are excluded.
+- Swiping the app from Recents already stopped everything via `onTaskRemoved` (kept;
+  still stops unless an intentional PiP/XR panel is retaining the surface).
+- Accessible setting (Overview tab, default **ON**): switch *Stop the session when you leave
+  the app* with a grace choice — *Immediately / 30 seconds / 1 minute / 5 minutes*
+  (`SessionPrefs.backgroundStop` / `backgroundStopGraceSeconds`, default 30 s), shown next to
+  the screen-off auto-stop.
+- On return the launcher announces (assertive live region) that the last session was stopped
+  to save battery (shared with the screen-off saver; the notice text is now generic).
+
+### Controller connect/disconnect announcement
+
+New `input/GamepadAnnouncer`: installed by the launcher and the session, it watches Android's
+`InputManager` for game controllers (BT/USB: Xbox, DualSense/DS4, generic) and **speaks the
+controller's name through the screen reader when it connects or disconnects** ("<name>
+connected" / "<name> disconnected"), so a blind user knows a pad is ready. Controllers already
+connected when a screen opens are remembered silently. This is the accessibility layer on top
+of DroidDeck's existing controller passthrough, which already provides: the Steam/Guide button
+and the Guide+A -> Quick Access Menu chord (`PadState.GUIDE`/`QAM` + `PadBridge` chord logic),
+rumble/haptics forwarding (`RumbleComponent`), and controller routing to the guest for Steam
+Input (`PadBridge`/`PhysicalInputBindings`, `droiddeck-xbox`). Deeper per-type evdev/uinput
+cloning and DualSense gyro were left to DroidDeck's existing input stack (not rebuilt here).
+
+## Future Magic Deck 0.1 Test 2 (versionName `0.1-test2`, versionCode 20)
+
+Display name for this build: **Future Magic Deck 0.1 Test 2**. Previous build is
+"Future Magic Deck 0.1 Test" (versionName 0.7.1, versionCode 19). Output APK:
+`future-magic-deck-0.1-test2.apk`. Full, signed (v1+v2+v3) debug APK built locally;
+not uploaded or published (Hussain does the release).
+
+### Remaining audit findings applied (completes all 13)
+
+Earlier builds applied AUD-1, AUD-3, LIFE-1 and A11Y-1..5. This build applies the
+five that were still open, so **all 13 audit findings are now fixed**:
+
+- **AUD-2** — `tools/aaudio-sink/module-aaudio-sink.c`: on resume
+  (`sink_set_state_in_io_thread_cb`) a stale/disconnected AAudio stream is now
+  reopened (`start_stream` then `reopen_stream`) instead of writing to a dead stream.
+- **LIFE-2** — `app/.../audio/PulseAudioComponent.java`: the PulseAudio host is now
+  supervised with fast-failure backoff (restart with 250 ms→8 s delay, capped after
+  5 rapid failures, then `audio.host_failed` is recorded) instead of staying down
+  after a crash.
+- **LIFE-3** — `app/.../session/VenusComponent.kt` and
+  `app/.../audio/DirectAudioRelayComponent.java`: both long-running helpers are now
+  generation-guarded and auto-restart with backoff; the relay also releases its mic
+  wait (`micHot=false` + `notifyAll`) on exit so `awaitMicReleased` cannot hang.
+- **LIFE-4** — `app/.../session/SessionService.kt`: wake/Wi-Fi locks track an owner
+  (`lockOwner`) so a superseded service instance cannot release the live instance's
+  locks.
+- **RES-1** — child `stdin` is closed in `HostProcess`, and log/output streams are
+  closed on exit in `PulseAudioComponent`, `VenusComponent` and
+  `DirectAudioRelayComponent` (file-descriptor leak fix).
+
+### Battery saving (main feature)
+
+- **Auto-stop on screen-off** — `SessionService`: when the phone screen turns off
+  while a Steam Gaming Mode session is running, the session is shut down gracefully
+  after a configurable grace delay (stops Steam/gamescope/FEX and the Linux runtime,
+  releasing the foreground service and wake/Wi-Fi locks) so the device isn't kept
+  awake. If the screen comes back before the delay elapses, nothing is stopped.
+- **Accessible setting** (Overview tab, default **ON**): switch *Save battery when the
+  screen turns off* with a grace-delay choice — *Immediately / After 1 / 5 / 10
+  minutes*. Controls are a `Role.Switch` and a labelled choice, each announcing its
+  state. Stored in `SessionPrefs` (`batterySaver`, `batterySaverGraceMinutes`).
+- **Next-open announcement** — if a session was stopped this way, the launcher shows
+  an assertive live-region banner ("The last session was stopped to save battery…")
+  on next open, then clears the flag.
+
+### Steam startup sound / boot movie
+
+- `droiddeck-session`: in Deck/gamepadui mode the Steam Deck startup movie and its
+  sound are enabled via `STEAM_GAMEPADUI_STARTUP_MOVIE` (and
+  `STEAM_GAMEPADUI_DISABLE_STARTUP_MOVIE` when off). **No Valve media is bundled** in
+  the APK or repo — this only lets Steam play the boot movie it downloads itself,
+  routed through the session's existing PulseAudio/AAudio sink.
+- Accessible setting *Steam startup sound* (default **ON**); the app passes
+  `DD_STEAM_STARTUP_SOUND` to the session (`SessionPrefs.steamStartupSound`).
+
+### Screen reader stays silent in games
+
+Hussain does not want the reader speaking in-game content. For 0.1-test2:
+
+- **Android game surface is ignored by TalkBack/Jieshuo.** `SessionActivity` now marks the
+  game `SurfaceView` `importantForAccessibility = NO` (no accessibility node, nothing read)
+  and clears its content description. The earlier A11Y-4 label is replaced by pure touch
+  passthrough (the API-34+ `setRequestTouchPassthrough` hint is kept), so explore-by-touch
+  never swallows input and touches go straight to the game.
+- **In-game speech is gated in the Linux session reader.** `droiddeck-screenreader` now polls
+  gamescope's focus state (X11 root properties on Xwayland: `GAMESCOPE_FOCUSED_APP`, and the
+  overlay/input signals `STEAM_INPUT_FOCUS` / `STEAM_OVERLAY_FOCUSED` / `STEAM_OVERLAY`) every
+  ~500 ms and decides whether reading is allowed:
+    - Steam Big Picture focused (no game) -> **reads normally**.
+    - A game is the focused app and no Steam overlay owns input -> **silenced**: Orca is paused
+      (`SIGSTOP`) and speech-dispatcher is flushed, so no game content or focus chatter is spoken.
+    - The Steam button opens the main menu / Quick Access overlay over the game -> **resumes**
+      (`SIGCONT`), so Orca / Steam ScreenReader0 reads the overlay; closing it silences again.
+  Because Big Picture, the overlay and the QAM are one Steam CEF accessibility tree, the gate
+  pauses/resumes the Orca *process* rather than tearing down the a11y bus (which would also
+  silence the overlay). The app's own Android UI is unaffected and reads normally.
+  If gamescope/`xprop` can't be read the gate defaults to "may read", so nothing regresses;
+  `FMD_SR_NO_GAME_GATE=1` disables it and `FMD_SR_GATE_POLL_MS` tunes the interval. `xprop`
+  (`x11-utils`) was added to the screen-reader setup package list.
+
+### Rebrand to "Future Magic Deck"
+
+- Every user-visible `DroidDeck` string was rebranded to **Future Magic Deck** across
+  **all 33 locales** (incl. Arabic): app strings, `input_library`/`input_strings`,
+  `shortcuts`, notifications/foreground-service text, Quick Settings, dialogs, toasts,
+  content descriptions, and the companion *Future Magic Deck system keys* APK.
+- Linux session layer: user-facing `notify-send`/`notify`/`say`/step/echo prompts,
+  error messages, the VR overlay name, and the Steam compatibility tool display name
+  were rebranded. Internal identifiers were left unchanged on purpose: package/class
+  names, GitHub URLs, the `DroidDeck-Proton` build name, `installdir`/prefix paths,
+  bookmark markers, `User-Agent` strings and log tags.
+- App-owned data folders renamed to match the rebranded path text shown to users:
+  screenshots `Pictures/Future Magic Deck`, downloads/reports and debug logs
+  `Downloads/Future Magic Deck`, game saves `Downloads/Future Magic Deck/Saves`.
+- **One attribution line kept** (GPL-3.0): an **About** group in Settings shows
+  "Future Magic Deck 0.1 Test 2" and "Based on DroidDeck, GPL-3.0". `LICENSE` and
+  `NOTICE` are unchanged.
+
+### Deeper re-scan for new issues
+
+Scanned the Kotlin app, session scripts, native sinks, D-Bus service, Steam sign-in,
+and security surface (exported components, intents, file permissions, credential
+handling, crashes, leaks, races, accessibility).
+
+- **Found + fixed:** the power/battery gap (auto-stop above); the Steam boot-movie gap;
+  and a latent branding/data-path inconsistency (display strings vs. on-disk folder
+  names), fixed by aligning the folder constants.
+- **Security review came back clean:** `ShortcutsRelay` is `exported` but enforces the
+  caller UID/package and the shortcuts-enabled flag on every binder transaction;
+  other sensitive activities/providers/receivers are guarded by `DUMP` /
+  `MANAGE_DOCUMENTS` / `BIND_*` permissions or are `exported=false`; Steam sign-in
+  wipes the password `CharArray` immediately and persists only Steam's refresh token
+  (no plaintext password is logged or stored).
+- **Observed, left unfixed (low confidence / unfamiliar path):** `glasses/Glasses.kt`
+  registers a `BroadcastReceiver` with no matching `unregisterReceiver`. It appears to
+  register once at init on the AR-glasses path and the impact is minor; changing it
+  blind risks breaking that hardware flow, so it is flagged for the maintainer rather
+  than altered here.
+
+
 ## 1. Android UI accessibility
 
 Goal: every screen and control is labelled and navigable by a screen reader, with

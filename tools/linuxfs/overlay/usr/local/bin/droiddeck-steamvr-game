@@ -17,5 +17,5 @@ fi
 export gamescope_vr_nudge_to_visible=${gamescope_vr_nudge_to_visible:-true}
 exec gamescope --backend openvr \
     --vr-overlay-key "gamescope.droiddeck.game.$$" \
-    --vr-overlay-default-name 'DroidDeck game' \
+    --vr-overlay-default-name 'Future Magic Deck game' \
     --vr-overlay-show-immediately --vr-overlay-physical-width 2.4 -- "$@"

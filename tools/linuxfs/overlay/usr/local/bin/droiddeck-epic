@@ -545,7 +545,7 @@ def forget_sign_in():
     remove(AUTH_FILE)
     remove(WEB_COOKIES)
     remove(SIGNED_OUT)
-    say("DroidDeck's Epic store was signed out; the launcher starts signed out")
+    say("Future Magic Deck's Epic store was signed out; the launcher starts signed out")
     return True
 
 
@@ -667,7 +667,7 @@ def sync_installations():
         for value in [head] + entries:
             f.write(json.dumps(value, separators=(",", ":")) + "\n")
     os.replace(tmp, INSTALLATIONS)
-    say("updated %d DroidDeck Epic installs in the launcher" % changed)
+    say("updated %d Future Magic Deck Epic installs in the launcher" % changed)
     return True
 
 
@@ -1341,7 +1341,7 @@ class Session:
         self.client = self.spawn(self.command, self.env, os.path.join(LOGS, "client-%s.log" % self.mode), group=True)
 
     def restart_signed_out(self):
-        say("DroidDeck's Epic store was signed out; restarting the launcher signed out")
+        say("Future Magic Deck's Epic store was signed out; restarting the launcher signed out")
         self.end_client()
         forget_sign_in()
         self.carried = False
@@ -1387,7 +1387,7 @@ class Session:
         channel = launch_dir()
         if channel:
             post(channel, {"op": "epic-signed-out"})
-            say("the launcher was signed out; signing DroidDeck's Epic store out too")
+            say("the launcher was signed out; signing Future Magic Deck's Epic store out too")
 
     def watch(self):
         started = time.monotonic()
@@ -1401,7 +1401,7 @@ class Session:
                 return 0
             if broker.game is None and os.path.exists(SIGNED_OUT):
                 if self.mode != "visible":
-                    say("DroidDeck's Epic store was signed out; closing")
+                    say("Future Magic Deck's Epic store was signed out; closing")
                     return 0
                 self.restart_signed_out()
                 continue
@@ -1760,7 +1760,7 @@ def handoff_ready():
     reply = ask_app({"op": "epic-client-handoff"}, HANDOFF_WAIT)
     if isinstance(reply, dict) and reply.get("ok"):
         return True
-    say("no DroidDeck Epic account to sign the launcher in with (%s)" % ((reply or {}).get("reason") or "no answer"))
+    say("no Future Magic Deck Epic account to sign the launcher in with (%s)" % ((reply or {}).get("reason") or "no answer"))
     return False
 
 
@@ -1768,7 +1768,7 @@ def carry_sign_in():
     remove(AUTO_SIGN_IN)
     if signed_in() or not handoff_ready():
         return False
-    say("signing the launcher in with DroidDeck's Epic account")
+    say("signing the launcher in with Future Magic Deck's Epic account")
     return True
 
 

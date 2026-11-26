@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 internal fun InputElementProperties(element: InputSurfaceElement, action: InputAction? = null, onChange: (InputSurfaceElement) -> Unit) {
     val current by rememberUpdatedState(element)
     val change by rememberUpdatedState(onChange)
-    OutlinedTextField(element.name, { onChange(element.copy(name = it.take(80))) }, label = { Text(stringResource(R.string.input_name)) },
+    OutlinedTextField(element.name, { if (it.length <= 80) onChange(element.copy(name = it)) }, label = { Text(stringResource(R.string.input_name)) },
         singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
     if (element.kind == InputElementKind.BUTTON || element.kind == InputElementKind.TRIGGER) {
         val host = rememberMenuHost()

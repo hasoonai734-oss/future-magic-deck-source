@@ -193,7 +193,7 @@ def update_own_fex():
             return
     except OSError:
         pass
-    say("installing DroidDeck's FEX build %s" % wanted)
+    say("installing Future Magic Deck's FEX build %s" % wanted)
     try:
         code = subprocess.call([os.path.join(BIN_DIR, "droiddeck-fex-update")], stdout=sys.stderr)
     except OSError:
@@ -205,7 +205,7 @@ def update_own_fex():
     with contextlib.suppress(OSError):
         with open(failed, "w", encoding="utf-8") as handle:
             handle.write(wanted + "\n")
-    say("DroidDeck's FEX build %s did not install; using the FEX already here" % wanted)
+    say("Future Magic Deck's FEX build %s did not install; using the FEX already here" % wanted)
 
 
 def fex_install():

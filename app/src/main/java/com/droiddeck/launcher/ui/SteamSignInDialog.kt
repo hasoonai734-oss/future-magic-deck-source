@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.droiddeck.launcher.R
 import com.droiddeck.launcher.steamauth.SteamSignInController
@@ -41,10 +42,10 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { controller.dispose() } }
     val ui = controller.ui
 
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf(TextFieldValue("")) }
+    var password by remember { mutableStateOf(TextFieldValue("")) }
     var storeToken by remember { mutableStateOf(true) }
-    var code by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf(TextFieldValue("")) }
 
     val liveMessage = ui.error ?: ui.status ?: ""
 
@@ -61,11 +62,10 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
                     SteamSignInController.Step.CREDENTIALS -> {
                         Text(stringResource(R.string.sr_signin_hint))
                         OutlinedTextField(
-                            username, { username = it.trim() },
+                            username, { username = it },
                             label = { Text(stringResource(R.string.sr_signin_username)) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().focusGlide()
-                                .semantics { contentDescription = context.getString(R.string.sr_signin_username) },
+                            modifier = Modifier.fillMaxWidth().focusGlide(),
                         )
                         OutlinedTextField(
                             password, { password = it },
@@ -73,8 +73,7 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            modifier = Modifier.fillMaxWidth().focusGlide()
-                                .semantics { contentDescription = context.getString(R.string.sr_signin_password) },
+                            modifier = Modifier.fillMaxWidth().focusGlide(),
                         )
                         ToggleSwitchRowInline(
                             stringResource(R.string.sr_signin_store_token),
@@ -84,12 +83,11 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
                     }
                     SteamSignInController.Step.EMAIL_CODE, SteamSignInController.Step.DEVICE_CODE -> {
                         OutlinedTextField(
-                            code, { code = it.trim() },
+                            code, { code = it },
                             label = { Text(stringResource(R.string.sr_signin_code)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                            modifier = Modifier.fillMaxWidth().focusGlide()
-                                .semantics { contentDescription = context.getString(R.string.sr_signin_code) },
+                            modifier = Modifier.fillMaxWidth().focusGlide(),
                         )
                     }
                     SteamSignInController.Step.DEVICE_CONFIRMATION, SteamSignInController.Step.WORKING,
@@ -100,16 +98,17 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
         confirmButton = {
             when (ui.step) {
                 SteamSignInController.Step.CREDENTIALS -> TextButton(
-                    enabled = !ui.busy && username.isNotEmpty() && password.isNotEmpty(),
+                    enabled = !ui.busy && username.text.isNotBlank() && password.text.isNotEmpty(),
                     onClick = {
-                        val secret = password.toCharArray()
-                        password = ""
-                        controller.signIn(context, username, secret, storeToken)
+                        val user = username.text.trim()
+                        val secret = password.text.toCharArray()
+                        password = TextFieldValue("")
+                        controller.signIn(context, user, secret, storeToken)
                     },
                 ) { Text(stringResource(R.string.sr_signin_submit)) }
                 SteamSignInController.Step.EMAIL_CODE, SteamSignInController.Step.DEVICE_CODE -> TextButton(
-                    enabled = !ui.busy && code.isNotEmpty(),
-                    onClick = { controller.submitCode(context, code); code = "" },
+                    enabled = !ui.busy && code.text.isNotBlank(),
+                    onClick = { controller.submitCode(context, code.text.trim()); code = TextFieldValue("") },
                 ) { Text(stringResource(R.string.sr_signin_code_submit)) }
                 SteamSignInController.Step.DONE -> TextButton(onClick = { controller.reset(); onClose() }) {
                     Text(stringResource(R.string.sr_signin_close))
@@ -128,7 +127,7 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
 @Composable
 private fun ToggleSwitchRowInline(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Column(Modifier.padding(end = 12.dp).fillMaxWidth(0.8f)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label)
             if (hint != null) Text(hint, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
         }

@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="steamvr_recovery_title">SteamVR grafikleri durdu</string>
-    <string name="steamvr_recovery_countdown">DroidDeck, grafikleri sıfırlamak ve SteamVR\'ı yeniden açmak için %1$d saniye içinde yeniden başlayacak. Çalışan oyununuz kapanacak; kaydedilmemiş ilerleme geri yüklenemez.</string>
+    <string name="steamvr_recovery_countdown">Future Magic Deck, grafikleri sıfırlamak ve SteamVR\'ı yeniden açmak için %1$d saniye içinde yeniden başlayacak. Çalışan oyununuz kapanacak; kaydedilmemiş ilerleme geri yüklenemez.</string>
     <string name="steamvr_recovery_repeated">Grafik hatası, kısa süre önceki yeniden başlatmanın ardından yine oluştu. Döngüye girmemek için otomatik kurtarma duraklatıldı. Yeniden başlatma oyununuzu kapatır; kaydedilmemiş ilerleme geri yüklenemez.</string>
     <string name="steamvr_recovery_restart">Şimdi yeniden başlat</string>
     <string name="steamvr_recovery_cancel">Açık kalsın</string>
     <string name="steamvr_recovery_restarting">Grafikler sıfırlanıyor ve SteamVR yeniden açılıyor…</string>
-    <string name="steamvr_recovery_failed">DroidDeck otomatik olarak yeniden başlatılamadı. Uygulamayı tamamen kapatıp yeniden açın.</string>
+    <string name="steamvr_recovery_failed">Future Magic Deck otomatik olarak yeniden başlatılamadı. Uygulamayı tamamen kapatıp yeniden açın.</string>
     <string name="app_name">Future Magic Deck</string>
     <string-array name="loading_hints">
         <item>İlk çalıştırmada Steam indirilir. Bu birkaç dakika sürebilir.</item>
@@ -17,10 +17,10 @@
         <item>Oturum menüsündeki Düşük gecikme modu, kumanda girişini 250 Hz yerine 1000 Hz ile gönderir; karşılığında biraz daha CPU ve pil harcar.</item>
         <item>Her oyunun Proton, FEX, bileşenler ve ortam ayarlarını içeren kendi profili vardır.</item>
         <item>Oturum menüsünde sesli sohbet için bir mikrofon düğmesi ve oturumu istediğin an dondurmak için Şimdi askıya al düğmesi bulunur.</item>
-        <item>DroidDeck HUD\'unu taşımak için sürükle, boyutlandırmak için iki parmakla yakınlaştır ve küçük bir FPS sekmesi olarak yuvalamak için kenara doğru it.</item>
+        <item>Future Magic Deck HUD\'unu taşımak için sürükle, boyutlandırmak için iki parmakla yakınlaştır ve küçük bir FPS sekmesi olarak yuvalamak için kenara doğru it.</item>
         <item>Çift ekranlı el konsollarında alt ekran indirmeleri, bildirimleri, ekran görüntülerini ve Steam sohbetini gösterebilir. Ekranları değiştir oyunu bunun yerine alta koyar.</item>
-        <item>SD karttan, USB sürücüden veya SSD\'den Steam kütüphaneleri ekle; DroidDeck oyunları Kütüphane\'nde bir arada tutar.</item>
-        <item>Mağazalar, Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io ve Game Jolt\'ta oturum açmanı, ardından oyunlarını DroidDeck\'ten yüklemeni ve güncellemeni sağlar.</item>
+        <item>SD karttan, USB sürücüden veya SSD\'den Steam kütüphaneleri ekle; Future Magic Deck oyunları Kütüphane\'nde bir arada tutar.</item>
+        <item>Mağazalar, Epic Games, GOG, Xbox, EA, Battle.net, Ubisoft Connect, Amazon Games, itch.io ve Game Jolt\'ta oturum açmanı, ardından oyunlarını Future Magic Deck\'ten yüklemeni ve güncellemeni sağlar.</item>
         <item>FEX, DXVK ve VKD3D-Proton gibi bileşenler kendini günceller; varsayılan Proton Experimental ARM64\'tür, Proton 11.0 ARM64 kurulduktan sonra ise o olur.</item>
         <item>Oturum menüsünü açmak için sağ kenardan içeri kaydır: dokunmatik yüzey modu, PC klavyesi, düşük gecikme, oyun profili ve daha fazlası.</item>
         <item>Oyun yavaş mı çalışıyor? Hızlı erişim\'de kare hızını sınırla, sonra oyunun bileşenlerinde başka bir Proton sürümü veya FEX ön ayarı dene.</item>
@@ -164,7 +164,7 @@
     <string name="user_apps_remove_confirm">Kaldırmak için tekrar basın</string>
     <string name="user_apps_stop_session">Kaldırmak için oturumu durdurun</string>
     <string name="user_apps_script_linked">%1$s kendi klasöründen çalışır; klasör bulunduğu yerden oturuma bağlanır. Uygulamayı kaldırmak o klasöre dokunmaz.</string>
-    <string name="user_apps_script_copied">%1$s, klasörünün DroidDeck içindeki bir kopyasından çalışır. Uygulamayı kaldırmak orijinali değil, kopyayı siler.</string>
+    <string name="user_apps_script_copied">%1$s, klasörünün Future Magic Deck içindeki bir kopyasından çalışır. Uygulamayı kaldırmak orijinali değil, kopyayı siler.</string>
     <string name="user_apps_runtime_required">Önce Linux çalışma zamanını yükleyin</string>
     <string name="user_apps_file_gone">Dosya artık yok</string>
     <string name="user_apps_no_space">Yeterli boş alan yok: klasörü kopyalamak için %1$s gerekli</string>
@@ -199,8 +199,8 @@
     <string name="app_fex_off">Kapalı</string>
     <string name="app_fex_hint">FEX, x86 Linux programlarını bu ARM64 cihazda çalıştırır. Otomatik, program x86 için derlenmişse FEX\'i kullanır.</string>
     <string name="app_fex_x86">FEX ile %1$s</string>
-    <string name="app_fex_not_ready">Bu program %1$s PC\'ler için derlenmiş ve FEX ile çalışır, ancak FEX henüz kurulmadı. Oturum açmışken Steam\'i bir kez açın: DroidDeck, FEX\'i ve gereken Steam Linux Runtime\'ı indirtir, ardından bu program açılır.</string>
-    <string name="session_proot_missing">DroidDeck\'in proot\'u indirilemedi. Bağlantıyı kontrol edip tekrar deneyin. Yedek proot oynamak için fazla yavaş olduğundan oturum başlatılmadı.</string>
+    <string name="app_fex_not_ready">Bu program %1$s PC\'ler için derlenmiş ve FEX ile çalışır, ancak FEX henüz kurulmadı. Oturum açmışken Steam\'i bir kez açın: Future Magic Deck, FEX\'i ve gereken Steam Linux Runtime\'ı indirtir, ardından bu program açılır.</string>
+    <string name="session_proot_missing">Future Magic Deck\'in proot\'u indirilemedi. Bağlantıyı kontrol edip tekrar deneyin. Yedek proot oynamak için fazla yavaş olduğundan oturum başlatılmadı.</string>
     <string name="session_powervr_missing">PowerVR grafik ortamı indirilemedi. Bağlantıyı kontrol edip tekrar deneyin.</string>
     <string name="session_graphics_runtime_failed">Grafik ortamı hazırlanamadı, bu yüzden oturum başlatılmadı.</string>
     <string name="session_game_environment_failed">Oyun ortamı ayarlanamadı, bu yüzden oturum başlatılmadı.</string>
@@ -242,13 +242,13 @@
     <string name="edit_app_save">Kaydet</string>
     <string name="add_app_checking_folder">Klasör kontrol ediliyor…</string>
     <string name="add_app_folder_linked">Klasörü oturuma bağlanır: %1$s</string>
-    <string name="add_app_folder_copied">Klasöründe paylaşılan depolamanın çalıştıramadığı Linux programları var, bu yüzden DroidDeck içine kopyalanır (%1$s).</string>
+    <string name="add_app_folder_copied">Klasöründe paylaşılan depolamanın çalıştıramadığı Linux programları var, bu yüzden Future Magic Deck içine kopyalanır (%1$s).</string>
     <string name="add_app_confirm">Ekle</string>
     <string name="add_app_cancel">İptal</string>
     <string name="add_app_runtime_required">Önce Kurulum sayfasından Linux çalışma zamanını yükleyin.</string>
     <string name="add_app_busy">%1$s bitene kadar bekleyin.</string>
     <string name="steam_compat_label">Uyumlu</string>
-    <string name="proton_compatible_note">Steam’in Uyumluluk menüsünde “%1$s” ile işaretli sürümler DroidDeck’in önek düzeltmelerini içerir ve oyunları burada başlatır. Varsayılan Proton Experimental ARM64’tür (%1$s); daha yeni Proton 11.0 ARM64 (%1$s) yüklüyse o kullanılır. Valve’ın bu işareti taşımayan kendi Proton girdileri bu cihazda oyun başlatamaz.</string>
+    <string name="proton_compatible_note">Steam’in Uyumluluk menüsünde “%1$s” ile işaretli sürümler Future Magic Deck’in önek düzeltmelerini içerir ve oyunları burada başlatır. Varsayılan Proton Experimental ARM64’tür (%1$s); daha yeni Proton 11.0 ARM64 (%1$s) yüklüyse o kullanılır. Valve’ın bu işareti taşımayan kendi Proton girdileri bu cihazda oyun başlatamaz.</string>
     <string name="proton_installed_compatible">Yüklü: %1$s · %2$s</string>
     <string name="common_cancel">İptal</string>
     <string name="common_auto">Otomatik</string>
@@ -317,7 +317,7 @@
     <string name="back_double_tap_window">Çift dokunma aralığı</string>
     <string name="back_tap_ms">%1$d ms</string>
     <string name="brightness_permission_title">Parlaklık denetimine izin ver</string>
-    <string name="brightness_permission_text">Parlaklık denetimini DroidDeck\'te ayarlayın.</string>
+    <string name="brightness_permission_text">Parlaklık denetimini Future Magic Deck\'te ayarlayın.</string>
     <string name="back_menu_then_qam">Menü → QAM</string>
     <string name="back_qam_then_menu">QAM → Menü</string>
     <string name="mode_session">Oturum</string>
@@ -331,7 +331,7 @@
     <string name="mode_suspend_note">Otomatik: arka planda duraklatır, gösterilince devam eder. Manuel: Devam et\'i bekler. Asla: çalışmaya devam eder.</string>
     <string name="mode_startup">Başlangıç</string>
     <string name="mode_startup_session">Açılışta başlat</string>
-    <string name="mode_startup_session_hint">DroidDeck açıldığında bu oturumu başlatır.</string>
+    <string name="mode_startup_session_hint">Future Magic Deck açıldığında bu oturumu başlatır.</string>
     <string name="mode_decky_checking">Sürümler kontrol ediliyor…</string>
     <string name="mode_decky_ready">%1$s yüklenmeye hazır.</string>
     <string name="mode_decky_none">Uyumlu derleme bulunamadı. Daha sonra tekrar deneyin.</string>
@@ -349,8 +349,8 @@
     <string name="mode_client">İstemci</string>
     <string name="mode_mangoapp">Performans katmanı</string>
     <string name="mode_mangoapp_hint">Oyunlar Deck modunda çökerse veya ekran kararırsa kapatın. Sonraki oturumda uygulanır.</string>
-    <string name="mode_return_after_game">Oyundan sonra DroidDeck\'e dön</string>
-    <string name="mode_return_after_game_hint">DroidDeck\'ten veya başka bir başlatıcıdan açtığınız oyun kapandığında Steam düzgünce kapanır (önce bulut kayıtları tamamlanır) ve oraya geri dönersiniz. Kapalı: Steam\'de kal.</string>
+    <string name="mode_return_after_game">Oyundan sonra Future Magic Deck\'e dön</string>
+    <string name="mode_return_after_game_hint">Future Magic Deck\'ten veya başka bir başlatıcıdan açtığınız oyun kapandığında Steam düzgünce kapanır (önce bulut kayıtları tamamlanır) ve oraya geri dönersiniz. Kapalı: Steam\'de kal.</string>
     <string name="mode_shader_precache">Gölgelendirici ön önbelleği</string>
     <string name="mode_shader_precache_hint">Steam oyunlarınız için önceden derlenmiş gölgelendiricileri indirir ve arka planda işler, böylece oyunlar daha az takılır. Kapalıyken veri, depolama ve pil tasarrufu sağlanır; oyunlar gölgelendiricileri oynarken derler. Steam\'in İndirmeler &gt; Gölgelendirici Ön Önbelleği ayarıyla aynıdır. Sonraki oturumda uygulanır.</string>
     <string name="mode_steam_repair">Steam istemcisini onar</string>
@@ -433,7 +433,7 @@
     <string name="mode_wifi_open_settings">Ayarları aç</string>
     <string name="mode_wifi_continue">Devam</string>
     <string name="mode_wifi_explain_title">Wi-Fi keşfi etkinleştirilsin mi?</string>
-    <string name="mode_wifi_explain_text">Android, Wi-Fi adlarını okumak ve yakındaki ağları keşfetmek için Konum izni gerektirir. DroidDeck bu erişimi, bu ağları Steam\'de göstermek için kullanır. Konumunuzu takip etmeyiz. İnternet erişimi bu izin olmadan da çalışır.</string>
+    <string name="mode_wifi_explain_text">Android, Wi-Fi adlarını okumak ve yakındaki ağları keşfetmek için Konum izni gerektirir. Future Magic Deck bu erişimi, bu ağları Steam\'de göstermek için kullanır. Konumunuzu takip etmeyiz. İnternet erişimi bu izin olmadan da çalışır.</string>
     <string name="mode_storage">Oyun depolama alanı</string>
     <string name="mode_storage_auto">Otomatik - varsa SD kart, ayrıca Games klasörleriniz</string>
     <string name="mode_storage_auto_none">Otomatik - Games klasörleriniz, ayrıca varsa SD kart (şu an yok)</string>
@@ -453,7 +453,7 @@
     <string name="libraries_found_hint">Bu cihazda bulundu · %1$s · %2$s</string>
     <string name="libraries_add_found">Ekle</string>
     <string name="libraries_access_title">Dahili depolamadaki kitaplıkları bul</string>
-    <string name="libraries_access_hint">DroidDeck, diğer uygulamaların dahili depolamada sakladığı Steam kitaplıklarını görebilsin diye tüm dosyalara erişim izni verin.</string>
+    <string name="libraries_access_hint">Future Magic Deck, diğer uygulamaların dahili depolamada sakladığı Steam kitaplıklarını görebilsin diye tüm dosyalara erişim izni verin.</string>
     <string name="libraries_access_allow">İzin ver</string>
     <string name="libraries_used_inner">%1$s eklendi: seçtiğiniz klasörün içindeki Steam kitaplığı</string>
     <string name="mode_storage_note">Varlıkları SD karttan veya paylaşılan depolamadan akışla yükleyen oyunlarda takılmalar olabilir.</string>
@@ -553,7 +553,7 @@
     <string name="comp_applies_next_game">Bir oyun bir sonraki başlatıldığında uygulanır</string>
     <string name="comp_import_zip">.zip içe aktar</string>
     <string name="comp_reading">Proton sürümleri okunuyor…</string>
-    <string name="comp_no_proton">Henüz Proton yüklü değil. ARM64 Proton\'u indirmesi için Steam\'i bir kez başlatın veya Kurulum sayfasından GE-Proton, CachyOS ya da DroidDeck-Proton ekleyin.</string>
+    <string name="comp_no_proton">Henüz Proton yüklü değil. ARM64 Proton\'u indirmesi için Steam\'i bir kez başlatın veya Kurulum sayfasından GE-Proton, CachyOS ya da Future Magic Deck-Proton ekleyin.</string>
     <string name="comp_original">Orijinal · %1$s</string>
     <string name="comp_this_build">%1$s · bu derleme</string>
     <string name="comp_earlier_build">%1$s · önceki derleme</string>
@@ -571,7 +571,7 @@
     <string name="comp_nightlies_count">Nightlies içinde · %1$d</string>
     <string name="comp_channel_stable">Kararlı</string>
     <string name="comp_channel_nightly">Nightly</string>
-    <string name="comp_refresh_to_list">Nightlies ve DroidDeck paketlerini listelemek için yenileyin.</string>
+    <string name="comp_refresh_to_list">Nightlies ve Future Magic Deck paketlerini listelemek için yenileyin.</string>
     <string name="comp_nothing_new">Son kontrolden beri yeni bir şey yok.</string>
     <string name="comp_import_wcp">.wcp içe aktar</string>
     <string name="comp_restore_original">Bu Proton\'un orijinalini geri yükle</string>
@@ -583,13 +583,13 @@
     <string name="comp_tag_new">Yeni</string>
     <string name="comp_tag_stored">Saklandı</string>
     <string name="comp_mode_title">Sürümler nasıl seçilir</string>
-    <string name="comp_mode_auto_detail">En yeni DroidDeck sürümü, hep güncel</string>
+    <string name="comp_mode_auto_detail">En yeni Future Magic Deck sürümü, hep güncel</string>
     <string name="comp_mode_manual_detail">Sürümleri kendin seç ve yükle</string>
     <string name="comp_auto_title">Auto %1$s bileşenini güncel tutar</string>
     <string name="comp_auto_hint">Yeni sürümler arka planda yüklenir. Önceden çalışan bir oyun iki kez saniyeler içinde kapanırsa Auto çalışan sürüme geri döner.</string>
     <string name="comp_auto_fallback">Yedek: %1$s</string>
     <string name="comp_auto_checking">Sürümler aranıyor…</string>
-    <string name="comp_auto_none">Hiçbir DroidDeck-Proton bunu kullanmıyor</string>
+    <string name="comp_auto_none">Hiçbir Future Magic Deck-Proton bunu kullanmıyor</string>
     <string name="comp_auto_waits_network">Auto güncellemeleri bağlantı bekliyor.</string>
     <string name="comp_auto_check_failed">Yeni sürümler denetlenemedi.</string>
     <string name="comp_auto_install_failed">%1$s yüklenemedi.</string>
@@ -744,7 +744,7 @@
     <string name="hud_temp_red_battery">Pil kırmızı eşiği</string>
     <string name="hud_group_more">Daha fazla</string>
     <string name="hud_export">HUD tanılaması</string>
-    <string name="hud_export_hint">HUD\'un okuduğu her sensörün raporunu Downloads/DroidDeck klasörüne kaydeder.</string>
+    <string name="hud_export_hint">HUD\'un okuduğu her sensörün raporunu Downloads/Future Magic Deck klasörüne kaydeder.</string>
     <string name="hud_export_button">Kaydet</string>
     <string name="hud_export_done">%1$s konumuna kaydedildi</string>
     <string name="hud_export_failed">HUD raporu kaydedilemedi.</string>
@@ -921,7 +921,7 @@
     <string name="setup_language_system">Sistem varsayılanı (%1$s)</string>
     <string name="setup_language_system_short">Sistem varsayılanı</string>
     <string name="setup_app_scale">Uygulama ölçeği</string>
-    <string name="setup_app_scale_hint">DroidDeck metinleri ve kontrolleri</string>
+    <string name="setup_app_scale_hint">Future Magic Deck metinleri ve kontrolleri</string>
     <string name="setup_app_scale_default">%%%1$d (Varsayılan)</string>
     <string name="setup_theme">Tema</string>
     <string name="setup_theme_hint">Başlatıcı görünümü</string>
@@ -929,11 +929,11 @@
     <string name="setup_launcher_icon_dark">Koyu</string>
     <string name="setup_launcher_icon_light">Açık</string>
     <string name="setup_home">Ana ekran olarak kullan</string>
-    <string name="setup_home_on">DroidDeck ana ekran uygulaması olabilir</string>
-    <string name="setup_home_off">DroidDeck hiçbir zaman ana ekran uygulaması olarak sunulmaz</string>
+    <string name="setup_home_on">Future Magic Deck ana ekran uygulaması olabilir</string>
+    <string name="setup_home_off">Future Magic Deck hiçbir zaman ana ekran uygulaması olarak sunulmaz</string>
     <string name="setup_home_page">Ana ekran tuşunun açtığı sayfa</string>
-    <string name="setup_home_page_hint">DroidDeck Ana ekran uygulamasıyken Ana ekran tuşuna bastığınızda gösterilen sayfa</string>
-    <string name="setup_home_game_space_first">Oyun Ekle bölümünde DroidDeck\'i Dahil Et olarak ayarlayın</string>
+    <string name="setup_home_page_hint">Future Magic Deck Ana ekran uygulamasıyken Ana ekran tuşuna bastığınızda gösterilen sayfa</string>
+    <string name="setup_home_game_space_first">Oyun Ekle bölümünde Future Magic Deck\'i Dahil Et olarak ayarlayın</string>
     <string name="setup_orientation">Yön</string>
     <string name="setup_launcher_orientation">Başlatıcı yönü</string>
     <string name="setup_launcher_orientation_auto">Cihaz dönüşünü izle</string>
@@ -963,7 +963,7 @@
     <string name="setup_default_home">Varsayılan ana ekran uygulaması</string>
     <string name="setup_choose_home">Ana ekran uygulaması seçin</string>
     <string name="setup_hide_home_from_recents">Boştayken başlatıcıyı Son kullanılanlardan gizle</string>
-    <string name="setup_hide_home_from_recents_hint">Yalnızca DroidDeck varsayılan Ana ekran uygulamasıyken ve hiçbir oturum çalışmıyorken geçerlidir.</string>
+    <string name="setup_hide_home_from_recents_hint">Yalnızca Future Magic Deck varsayılan Ana ekran uygulamasıyken ve hiçbir oturum çalışmıyorken geçerlidir.</string>
     <string name="setup_choose">Seç</string>
     <string name="setup_linux_apps">Linux uygulamaları (beta)</string>
     <string name="setup_tool_files">Dosyalar</string>
@@ -1033,16 +1033,16 @@
     <string name="store_website">Web sitesi</string>
     <string name="store_verified">Doğrulandı</string>
     <string name="upd_title">Güncellemeler</string>
-    <string name="upd_build">DroidDeck %1$s · %2$s</string>
+    <string name="upd_build">Future Magic Deck %1$s · %2$s</string>
     <string name="upd_checked">Kontrol edildi %1$s</string>
     <string name="upd_not_checked">Henüz kontrol edilmedi</string>
-    <string name="upd_perm_title">DroidDeck kendini güncellesin</string>
+    <string name="upd_perm_title">Future Magic Deck kendini güncellesin</string>
     <string name="upd_perm_text">Sonraki ekranda “Bu kaynağa izin ver” seçeneğini açın, sonra buraya dönün. Güncelleme kendiliğinden sürer.</string>
     <string name="upd_open_settings">Ayarları aç</string>
     <string name="upd_not_now">Şimdi değil</string>
     <string name="upd_signed_status">Farklı imzalanmış</string>
     <string name="upd_signed_headline">Yerinde güncellenemez</string>
-    <string name="upd_signed_detail">Bu kopya DroidDeck\'in yayın anahtarıyla imzalanmamış, bu yüzden güncellemeler üzerine yüklenemez. Geçmek için önce kaldırın.</string>
+    <string name="upd_signed_detail">Bu kopya Future Magic Deck\'in yayın anahtarıyla imzalanmamış, bu yüzden güncellemeler üzerine yüklenemez. Geçmek için önce kaldırın.</string>
     <string name="upd_available">Güncelleme var</string>
     <string name="upd_blocked_status">Yüklenemiyor</string>
     <string name="upd_switch">Geçişe hazır</string>
@@ -1064,7 +1064,7 @@
     <string name="upd_stop_session">Güncellemek için çalışan oturumu durdurun.</string>
     <string name="upd_less">Daha az</string>
     <string name="upd_more">Daha fazla</string>
-    <string name="upd_new_stable">DroidDeck %1$s</string>
+    <string name="upd_new_stable">Future Magic Deck %1$s</string>
     <string name="upd_new_preview">Yeni Önizleme derlemesi</string>
     <string name="upd_new_test">PR #%1$d test derlemesi</string>
     <string name="upd_mb">%1$d MB</string>
@@ -1104,7 +1104,7 @@
     <string name="upd_lab">Deneysel derleme</string>
     <string name="lab_builds">Deneysel derlemeler</string>
     <string name="lab_in_use">Kullanımda</string>
-    <string name="lab_paused_row">Android, DroidDeck uygulamasını yeniden optimize ettikten sonra duraklatıldı</string>
+    <string name="lab_paused_row">Android, Future Magic Deck uygulamasını yeniden optimize ettikten sonra duraklatıldı</string>
     <string name="lab_not_loaded">Yüklenmedi: %1$s</string>
     <string name="lab_waiting">Yeniden başlatma bekleniyor</string>
     <string name="lab_kept">Korundu</string>
@@ -1118,17 +1118,17 @@
     <string name="lab_delete_confirm">Şimdi sil</string>
     <string name="lab_restart_failed">Yeniden başlatma hazırlanamadı: %1$s. Ayarlar bölümünde kablosuz hata ayıklamayı eşleştirip yeniden deneyin.</string>
     <string name="lab_installed_title">Deneysel derleme yüklendi</string>
-    <string name="lab_installed_text">DroidDeck, %1$s ile yeniden başlatıldı</string>
+    <string name="lab_installed_text">Future Magic Deck, %1$s ile yeniden başlatıldı</string>
     <string name="lab_paused_title">Lab derlemesi duraklatıldı</string>
-    <string name="lab_paused_text">Android, DroidDeck\'i yeniden optimize ettiği için %1$s yüklenmedi. Bu derlemeyle yeniden başlatmak için Güncellemeler\'i açın.</string>
+    <string name="lab_paused_text">Android, Future Magic Deck\'i yeniden optimize ettiği için %1$s yüklenmedi. Bu derlemeyle yeniden başlatmak için Güncellemeler\'i açın.</string>
     <string name="lab_off_title">Lab derlemesi kapatıldı</string>
-    <string name="lab_off_other_install">DroidDeck\'in başka bir sürümü için derlendi. Güncellemeler\'de saklanıyor.</string>
-    <string name="lab_off_did_not_start">DroidDeck bu derlemeyle iki kez başlatılamadı</string>
+    <string name="lab_off_other_install">Future Magic Deck\'in başka bir sürümü için derlendi. Güncellemeler\'de saklanıyor.</string>
+    <string name="lab_off_did_not_start">Future Magic Deck bu derlemeyle iki kez başlatılamadı</string>
     <string name="rail_agent">Dev Harness</string>
     <string name="agent_channel_name">Ajan</string>
     <string name="agent_working">Ajan çalışıyor</string>
     <string name="agent_missing">Ajanı kullanmak için Claude Code\'u Linux kullanıcı alanına yükleyin.</string>
-    <string name="agent_hint">Bir oyun, bir çökme ya da DroidDeck\'te bir değişiklik hakkında sorun</string>
+    <string name="agent_hint">Bir oyun, bir çökme ya da Future Magic Deck\'te bir değişiklik hakkında sorun</string>
     <string name="agent_send">Gönder</string>
     <string name="agent_new">Yeni sohbet</string>
     <string name="agent_stop">Durdur</string>
@@ -1137,20 +1137,20 @@
     <string name="agent_storage_confirm">Şimdi kaldır</string>
     <string name="agent_storage_claude">Claude Code</string>
     <string name="agent_storage_codex">Codex</string>
-    <string name="agent_storage_source">DroidDeck kaynak kodu</string>
+    <string name="agent_storage_source">Future Magic Deck kaynak kodu</string>
     <string name="agent_storage_caches">İndirme önbellekleri</string>
     <string name="agent_storage_source_warning">Gönderilmeyen değişiklikler kaybolur</string>
     <string name="agent_storage_caches_warning">Derlemeler bunları yeniden indirir</string>
     <string name="agent_storage_reinstall_warning">Kurulum bunu yeniden yükleyebilir; oturum bilgileri korunur</string>
-    <string name="agent_resumed">DroidDeck, Lab derlemenizle yeniden başlatıldı. Kaldığınız yerden devam edin.</string>
-    <string name="agent_empty">Bir oyunun neden açılmadığını sorun, bir günlüğü açıklamasını isteyin ya da DroidDeck\'i değiştirip değişikliği bu cihazda denemesini isteyin.</string>
+    <string name="agent_resumed">Future Magic Deck, Lab derlemenizle yeniden başlatıldı. Kaldığınız yerden devam edin.</string>
+    <string name="agent_empty">Bir oyunun neden açılmadığını sorun, bir günlüğü açıklamasını isteyin ya da Future Magic Deck\'i değiştirip değişikliği bu cihazda denemesini isteyin.</string>
     <string name="agent_failed">Başarısız: %1$s</string>
     <string name="agent_exited">%1$s sonlandı (çıkış %2$d)</string>
     <string name="agent_stopped">Durduruldu</string>
     <string name="agent_no_reply">Yanıt vermeden sonlandı</string>
     <string name="agent_retry">Yeniden dene</string>
     <string name="agent_setting_up">Ajan kuruluyor</string>
-    <string name="agent_rebuild_lab">%1$s Lab derlememi yüklü DroidDeck sürümü için yeniden derle ve bu derlemeyle yeniden başlat.</string>
+    <string name="agent_rebuild_lab">%1$s Lab derlememi yüklü Future Magic Deck sürümü için yeniden derle ve bu derlemeyle yeniden başlat.</string>
     <string name="agent_tokens">%1$s giriş · %2$s çıkış</string>
     <string name="agent_thinking">Düşünüyor</string>
     <string name="agent_thought">Düşünce</string>
@@ -1212,7 +1212,7 @@
     <string name="agent_lab_stage_starting">Başlatılıyor</string>
     <string name="agent_lab_stage_building">%1$d%%</string>
     <string name="agent_lab_stage_packaging">Paketleniyor</string>
-    <string name="agent_lab_stage_restarting">DroidDeck üzerinde yeniden başlatılıyor</string>
+    <string name="agent_lab_stage_restarting">Future Magic Deck üzerinde yeniden başlatılıyor</string>
     <string name="agent_lab_stage_ready">Tamamlandı</string>
     <string name="agent_lab_stage_failed">Başarısız: %1$s</string>
     <string name="agent_setup_title">Ajanı kur</string>
@@ -1220,7 +1220,7 @@
     <string name="agent_setup_retry">Yeniden dene</string>
     <string name="agent_setup_done">Sohbete başla</string>
     <string name="agent_step_connection">Cihaz bağlantısı</string>
-    <string name="agent_step_connection_hint">Kablosuz hata ayıklama; ajan DroidDeck\'i görüp yönetebilsin diye</string>
+    <string name="agent_step_connection_hint">Kablosuz hata ayıklama; ajan Future Magic Deck\'i görüp yönetebilsin diye</string>
     <string name="agent_step_install">%1$s yükle</string>
     <string name="agent_step_install_hint">git, gh ve adb ile Linux kullanıcı alanına</string>
     <string name="agent_step_sign_in">%1$s hesabına giriş yap</string>
@@ -1243,7 +1243,7 @@
     <string name="agent_action_install">Yükle</string>
     <string name="agent_action_sign_in">Giriş yap</string>
     <string name="upd_pr">PR #%1$d</string>
-    <string name="upd_not_built">Bu DroidDeck kopyası için derlenmedi</string>
+    <string name="upd_not_built">Bu Future Magic Deck kopyası için derlenmedi</string>
     <string name="upd_updated">Güncellendi %1$s</string>
     <string name="upd_test_name">PR #%1$d testi</string>
     <string name="upd_while_ago">bir süre önce</string>
@@ -1266,11 +1266,11 @@
     <string name="gate_fix_for_me">Benim için düzelt</string>
     <string name="gate_toggle_steps">“Alt işlem kısıtlamalarını devre dışı bırak” seçeneğini açın, sonra buraya dönün. Geliştirici seçeneklerini açık bırakın, yoksa anahtar yeniden kapanır.</string>
     <string name="gate_open_dev">Geliştirici seçeneklerini aç</string>
-    <string name="gate_no_toggle">Bu Android sürümünde bunun için bir anahtar yok, bu yüzden DroidDeck bunu Kablosuz hata ayıklama üzerinden değiştirir. Yaklaşık bir dakika sürer, bilgisayar gerekmez.</string>
+    <string name="gate_no_toggle">Bu Android sürümünde bunun için bir anahtar yok, bu yüzden Future Magic Deck bunu Kablosuz hata ayıklama üzerinden değiştirir. Yaklaşık bir dakika sürer, bilgisayar gerekmez.</string>
     <string name="gate_needs_wifi">Kablosuz hata ayıklama Wi-Fi gerektirir. Herhangi bir ağ işe yarar; internet gerekmez.</string>
     <string name="gate_step1">Ayarlar → Geliştirici seçenekleri → Kablosuz hata ayıklama\'yı açın</string>
     <string name="gate_step2">“Eşleştirme koduyla cihaz eşle” seçeneğine dokunun</string>
-    <string name="gate_step3">Kodu DroidDeck bildirimine yazın</string>
+    <string name="gate_step3">Kodu Future Magic Deck bildirimine yazın</string>
     <string name="pairguide_build_number">Telefon hakkında bölümünde Derleme numarası\'na 7 kez dokunun</string>
     <string name="pairguide_wireless">Kablosuz hata ayıklama\'yı açın</string>
     <string name="pairguide_pair">Kablosuz hata ayıklama\'yı açın, ardından “Cihazı eşleme koduyla eşle”ye dokunun</string>
@@ -1345,7 +1345,7 @@
     <string name="desktop_removing">Masaüstü kaldırılıyor</string>
     <string name="desktop_removed">Masaüstü kaldırıldı</string>
     <string name="desktop_cleaning_legacy">Eski LXQt dosyaları kaldırılıyor</string>
-    <string name="desktop_removal_unknown">Bu masaüstü sürümünü kaldırmadan önce DroidDeck\'i güncelleyin.</string>
+    <string name="desktop_removal_unknown">Bu masaüstü sürümünü kaldırmadan önce Future Magic Deck\'i güncelleyin.</string>
     <string name="content_linux_desktop">Linux masaüstü</string>
     <string name="content_linux_desktop_hint">KDE Plasma, Firefox ve emülatörleriniz</string>
     <string name="games_empty">Steam\'de yüklediğiniz oyunlar oturumdan sonra burada görünür.</string>
@@ -1390,8 +1390,8 @@
     <string name="gpu_hide_other">Diğer GPU\'lara ait sürücüleri gizle</string>
     <string name="gpu_show_other">Diğer GPU\'lara ait sürücüleri göster</string>
     <string name="gpu_ubwc_title">UBWC uyumluluğu</string>
-    <string name="gpu_ubwc_hint">Steam veya Android\'de şeritler ya da titreme görülürse Açık veya Kapalı\'yı deneyin. DroidDeck yeniden başlatıldıktan sonra iki sürücüye de uygulanır.</string>
-    <string name="gpu_ubwc_restart">Uygulamak için DroidDeck\'i yeniden başlatın.</string>
+    <string name="gpu_ubwc_hint">Steam veya Android\'de şeritler ya da titreme görülürse Açık veya Kapalı\'yı deneyin. Future Magic Deck yeniden başlatıldıktan sonra iki sürücüye de uygulanır.</string>
+    <string name="gpu_ubwc_restart">Uygulamak için Future Magic Deck\'i yeniden başlatın.</string>
     <string name="gpu_set_with_display">Ekran sürücüsüyle birlikte ayarlanır: %1$s ikisini de taşır.</string>
     <string name="gpu_set_with_runtime">Çalışma ortamı sürücüsüyle birlikte ayarlanır: %1$s ikisini de taşır.</string>
     <string name="gpu_runtime_hint">Oyunlar ve masaüstü tarafından kullanılır.</string>
@@ -1399,7 +1399,7 @@
     <string name="gpu_auto_by_gpu">Otomatik - GPU\'ya göre seçilir</string>
     <string name="gpu_manage">İndir, içe aktar veya sil…</string>
     <string name="gpu_in_use_caps">KULLANIMDA</string>
-    <string name="gpu_builtin">DroidDeck\'e yerleşik sürücüler</string>
+    <string name="gpu_builtin">Future Magic Deck\'e yerleşik sürücüler</string>
     <string name="gpu_matched_pair">Çalışma ortamı ve ekran sürücüleri eşleşen bir çift olarak birlikte ayarlanır.</string>
     <string name="gpu_recommended_for">Bu GPU için önerilir: %1$s.</string>
     <string name="gpu_refresh_hint">Bu GPU için sürücü aramak için yenileyin.</string>
@@ -1508,7 +1508,7 @@
     <string name="unfolded_controls_with_controller_hint">Telefonu tutan kumandalar için, kumanda bağlıyken de açılmış ekrandaki kontrolleri gösterir.</string>
     <string name="pip_suspended">Askıya alındı</string>
     <string name="pip_not_ready">Pencere içinde pencere, oturum hazır olduğunda kullanılabilir.</string>
-    <string name="pip_permission">Android ayarlarında DroidDeck için pencere içinde pencereye izin verin.</string>
+    <string name="pip_permission">Android ayarlarında Future Magic Deck için pencere içinde pencereye izin verin.</string>
     <string name="pip_unavailable">Android, pencere içinde pencereyi açamadı.</string>
     <string name="game_more">Diğer</string>
     <string name="game_edit_art">Görseli düzenle</string>
@@ -1523,7 +1523,7 @@
     <string name="game_link_copied">Başlatma bağlantısı kopyalandı</string>
     <string name="game_shortcut_unsupported">Bu başlatıcı kısayol ekleyemiyor. Bunun yerine “Başlatma bağlantısını kopyala” seçeneğini kullanın.</string>
     <string name="game_link_invalid">Geçersiz oyun başlatma bağlantısı.</string>
-    <string name="game_link_missing">Bu oyun artık DroidDeck kütüphanenizde değil.</string>
+    <string name="game_link_missing">Bu oyun artık Future Magic Deck kütüphanenizde değil.</string>
     <string name="game_link_session_busy">Bir Steam oyunu başlatmadan önce mevcut oturumu durdurun.</string>
     <string name="game_link_failed">Oyun Steam\'e gönderilemedi. Yeniden başlatmayı deneyin.</string>
     <string name="setup_retry_removal">Kaldırmayı yeniden dene</string>
@@ -1550,8 +1550,8 @@
         <item quantity="other">%2$s içinden %1$d dosya %3$s oyununa aktarıldı</item>
     </plurals>
     <plurals name="main_saves_imported_backup">
-        <item quantity="one">%2$s içinden %1$d dosya %3$s oyununa aktarıldı. Eski kayıtlar Download/DroidDeck/Saves/backups klasörüne yedeklendi</item>
-        <item quantity="other">%2$s içinden %1$d dosya %3$s oyununa aktarıldı. Eski kayıtlar Download/DroidDeck/Saves/backups klasörüne yedeklendi</item>
+        <item quantity="one">%2$s içinden %1$d dosya %3$s oyununa aktarıldı. Eski kayıtlar Download/Future Magic Deck/Saves/backups klasörüne yedeklendi</item>
+        <item quantity="other">%2$s içinden %1$d dosya %3$s oyununa aktarıldı. Eski kayıtlar Download/Future Magic Deck/Saves/backups klasörüne yedeklendi</item>
     </plurals>
     <string name="main_addons_close_session">Önce oturumu kapatın; böylece oyun içe aktarma sırasında eklentilerini kullanmaz</string>
     <string name="main_addons_importing">Eklentiler içe aktarılıyor: %1$s</string>
@@ -1620,7 +1620,7 @@
     <string name="main_open_dev_options">Ayarlar\'da Geliştirici seçeneklerini açın</string>
     <string name="upd_unknown_apps_failed">Android\'in “Bilinmeyen uygulamaları yükle” ayarı açılamadı</string>
     <string name="upd_couldnt_check">Kontrol edilemedi: %1$s</string>
-    <string name="upd_no_download">Bu sürümde DroidDeck\'in bu kopyası için indirme yok</string>
+    <string name="upd_no_download">Bu sürümde Future Magic Deck\'in bu kopyası için indirme yok</string>
     <string name="upd_stop_first">Önce çalışan oturumu durdurun, ardından güncelleyin</string>
     <string name="upd_stage_downloading">İndiriliyor</string>
     <string name="upd_stage_installing">Yükleniyor</string>
@@ -1647,22 +1647,22 @@
     <string name="drivers_recommended_unpublished">Önerilen sürücüler şu anda yayımlanmış değil</string>
     <string name="drivers_downloading_pair">%1$s %2$s indiriliyor…</string>
     <string name="drivers_updated_to">%1$s %2$s sürümüne güncellendi.</string>
-    <string name="drivers_updated_to_restart">%1$s %2$s sürümüne güncellendi. Ekran sürücüsü, DroidDeck yeniden başlatıldıktan sonra uygulanır.</string>
+    <string name="drivers_updated_to_restart">%1$s %2$s sürümüne güncellendi. Ekran sürücüsü, Future Magic Deck yeniden başlatıldıktan sonra uygulanır.</string>
     <string name="drivers_auto_waits_for_session">Sürücü güncellemeleri oturum bitene kadar bekler.</string>
     <string name="drivers_auto_waits_for_network">%1$s %2$s, mobil veriden ve pil tasarrufundan çıkınca indirilecek.</string>
     <string name="drivers_skipping_bad">%1$s %2$s burada oturum başlatamadı, bu yüzden Otomatik, oturum başlatabilen sürücülerde kalıyor.</string>
     <string name="drivers_rolled_back">%1$s iki kez oturum başlatamadı, bu yüzden Otomatik, sorunsuz çalışan önceki sürücülere döndü.</string>
     <string name="drivers_switched_to">%1$s %2$s sürümüne geçildi.</string>
-    <string name="drivers_switched_to_restart">%1$s %2$s sürümüne geçildi. Ekran sürücüsü, DroidDeck yeniden başlatıldıktan sonra uygulanır.</string>
+    <string name="drivers_switched_to_restart">%1$s %2$s sürümüne geçildi. Ekran sürücüsü, Future Magic Deck yeniden başlatıldıktan sonra uygulanır.</string>
     <string name="drivers_using">Kullanılan: %1$s %2$s.</string>
-    <string name="drivers_using_restart">Kullanılan: %1$s %2$s. Ekran sürücüsü, DroidDeck yeniden başlatıldıktan sonra uygulanır.</string>
+    <string name="drivers_using_restart">Kullanılan: %1$s %2$s. Ekran sürücüsü, Future Magic Deck yeniden başlatıldıktan sonra uygulanır.</string>
     <string name="drivers_using_quest">Pakete dahil Quest ekran sürücüsü ve çalışma zamanı varsayılanı kullanılıyor.</string>
-    <string name="drivers_using_quest_restart">Pakete dahil Quest ekran sürücüsü ve çalışma zamanı varsayılanı kullanılıyor. Ekran sürücüsü DroidDeck yeniden başladıktan sonra uygulanır.</string>
+    <string name="drivers_using_quest_restart">Pakete dahil Quest ekran sürücüsü ve çalışma zamanı varsayılanı kullanılıyor. Ekran sürücüsü Future Magic Deck yeniden başladıktan sonra uygulanır.</string>
     <string name="drivers_not_a_driver">Sürücü zip dosyası değil: ne AdrenoTools sürücüsü, ne -Linux Turnip ne de Android + Linux paketi</string>
     <string name="drivers_import_failed">İçe aktarma başarısız oldu: %1$s</string>
     <string name="drivers_imported_unnamed">İçe aktarılan sürücü</string>
     <string name="drivers_using_bundle">%1$s hem çalışma ortamı hem de ekran sürücüsü olarak kullanılıyor.</string>
-    <string name="drivers_using_bundle_restart">%1$s hem çalışma ortamı hem de ekran sürücüsü olarak kullanılıyor. Ekran sürücüsü, DroidDeck yeniden başlatıldıktan sonra uygulanır.</string>
+    <string name="drivers_using_bundle_restart">%1$s hem çalışma ortamı hem de ekran sürücüsü olarak kullanılıyor. Ekran sürücüsü, Future Magic Deck yeniden başlatıldıktan sonra uygulanır.</string>
     <string name="drivers_deleted_bundle">Silindi: %1$s (iki sürücü de)</string>
     <string name="drivers_deleted">Silindi: %1$s</string>
     <string name="drivers_release_status">En son: %1$s · %2$s kontrol edildi</string>
@@ -1679,7 +1679,7 @@
         <item quantity="one">%1$d gün önce</item>
         <item quantity="other">%1$d gün önce</item>
     </plurals>
-    <string name="drivers_checking_sources">Banners-Turnip, WinNative ve DroidDeck kontrol ediliyor…</string>
+    <string name="drivers_checking_sources">Banners-Turnip, WinNative ve Future Magic Deck kontrol ediliyor…</string>
     <string name="drivers_check_failed">kontrol başarısız oldu</string>
     <string name="drivers_installed_pick_either">%1$s yüklendi - iki sürücüyü de ayarlamak için listelerden birinde seçin</string>
     <string name="drivers_installed_pick">%1$s yüklendi - menüden seçin</string>
@@ -1902,7 +1902,7 @@
     <string name="fm_decline">Reddet</string>
     <string name="fm_drive_not_readable">%1$s bağlı ancak şu anda okunamıyor</string>
     <string name="fm_drive_access_title">%1$s erişimine izin ver</string>
-    <string name="fm_drive_access_text">Android, DroidDeck\'in bu sürücüyü görmesine izin veriyor ama okumasına izin vermiyor. DroidDeck için Tüm dosyalara erişimi açın, sonra geri dönün.</string>
+    <string name="fm_drive_access_text">Android, Future Magic Deck\'in bu sürücüyü görmesine izin veriyor ama okumasına izin vermiyor. Future Magic Deck için Tüm dosyalara erişimi açın, sonra geri dönün.</string>
     <string name="fm_list_view">Liste görünümü</string>
     <string name="fm_grid_view">Izgara görünümü</string>
     <string name="fm_search">Ara</string>
@@ -2047,7 +2047,7 @@
     <string name="bottom_telemetry_send_close">Bunu değiştirmek için %1$s oyununu kapatın.</string>
     <string name="bottom_telemetry_send_failed">%1$s ayarları değiştirilemedi.</string>
     <string name="bottom_telemetry_send_menu">%1$s: oyunun ayarlarında IP 127.0.0.1 ve %3$d portuyla %2$s seçeneğini açın.</string>
-    <string name="bottom_shots_where">Pictures/DroidDeck klasörüne kaydedilir. Steam ekran görüntüleri de burada görünür.</string>
+    <string name="bottom_shots_where">Pictures/Future Magic Deck klasörüne kaydedilir. Steam ekran görüntüleri de burada görünür.</string>
     <string name="bottom_shots_take">Ekran görüntüsü al</string>
     <string name="bottom_shots_saved">Ekran görüntüsü kaydedildi.</string>
     <string name="bottom_shots_failed">Ekran görüntüsü alınamadı.</string>
@@ -2055,12 +2055,12 @@
     <string name="bottom_page_chat">Sohbet ve ses</string>
     <string name="bottom_chat_why">Oyun ana ekranda çalışmaya devam ederken Steam sohbetini burada okuyun ve yanıtlayın. Steam\'de oturum açılmış hesabı kullanır.</string>
     <string name="bottom_chat_not_signed_in">Steam\'in paylaşabileceği bir web oturumu henüz yok, bu yüzden burada bir kez oturum açın.</string>
-    <string name="bottom_chat_stopped">DroidDeck arka plandayken Android sohbet sayfasını kapattı. DroidDeck\'e döndüğünüzde yeniden açılır.</string>
+    <string name="bottom_chat_stopped">Future Magic Deck arka plandayken Android sohbet sayfasını kapattı. Future Magic Deck\'e döndüğünüzde yeniden açılır.</string>
     <string name="bottom_chat_open">Steam Chat\'i aç</string>
     <string name="bottom_chat_close">Sohbeti kapat</string>
     <string name="bottom_chat_mic_on">Mikrofon açık</string>
     <string name="bottom_chat_mic_off">Mikrofon kapalı</string>
-    <string name="bottom_chat_mic_unavailable">Bu oyun için mikrofon kapalı. Konuşmak için DroidDeck\'in Steam ayarlarında (Ses) Mikrofon\'u açın ve oyunu yeniden başlatın.</string>
+    <string name="bottom_chat_mic_unavailable">Bu oyun için mikrofon kapalı. Konuşmak için Future Magic Deck\'in Steam ayarlarında (Ses) Mikrofon\'u açın ve oyunu yeniden başlatın.</string>
     <string name="bottom_chat_volume">Ses düzeyi %1$d%%</string>
     <string name="bottom_page_telemetry">Oyun içi istatistikler</string>
     <string name="bottom_hud_group">Alt ekrandaki HUD</string>
@@ -2111,7 +2111,7 @@
     <string name="flatpakmgr_not_ready">Önce Flatpak\'i kurun</string>
     <string name="flatpakmgr_starting">Başlatılıyor</string>
     <string name="flatpakmgr_exit_status">Flatpak %1$d durum koduyla çıktı</string>
-    <string name="flatpakmgr_wrong_arch">%1$s, DroidDeck\'in çalıştıramadığı %2$s için derlenmiş. Buradaki Flatpak uygulamalarının ARM64 veya x86_64 sürümü olmalı.</string>
+    <string name="flatpakmgr_wrong_arch">%1$s, Future Magic Deck\'in çalıştıramadığı %2$s için derlenmiş. Buradaki Flatpak uygulamalarının ARM64 veya x86_64 sürümü olmalı.</string>
     <string name="flatpakmgr_installing">%1$s yükleniyor</string>
     <string name="flatpakmgr_updating">%1$s güncelleniyor</string>
     <string name="flatpakmgr_removing">%1$s kaldırılıyor</string>
@@ -2190,7 +2190,7 @@
     <string name="adbfix_not_confirmed">Android, alt süreç sınırının değiştirildiğini onaylamadı: %1$s</string>
     <string name="adbfix_no_pairing">Kayıtlı bir Kablosuz hata ayıklama eşleşmesi yok</string>
     <string name="adbfix_enter_address">Geçerli Kablosuz hata ayıklama IP adresini ve bağlantı noktasını girin</string>
-    <string name="adbpair_timed_out">Eşleştirme açılır penceresi beklenirken zaman aşımına uğradı. DroidDeck\'ten yeniden deneyin.</string>
+    <string name="adbpair_timed_out">Eşleştirme açılır penceresi beklenirken zaman aşımına uğradı. Future Magic Deck\'ten yeniden deneyin.</string>
     <string name="adbpair_discovery_failed_code">Eşleştirme açılır penceresi aranamadı (%1$d). Wi-Fi\'nin açık olduğunu kontrol edin.</string>
     <string name="adbpair_discovery_failed">Eşleştirme açılır penceresi aranamadı: %1$s</string>
     <string name="adbpair_six_digits">Kodun 6 hanesinin tamamını girin</string>
@@ -2213,19 +2213,19 @@
     <string name="adbpair_enter_code">Kodu gir</string>
     <string name="adbpair_title_working">Steam kuruluyor</string>
     <string name="adbpair_title_done">Steam hazır</string>
-    <string name="adbpair_done_text">DroidDeck\'e geri dönmek için dokunun. Kablosuz hata ayıklamayı şimdi kapatabilirsiniz.</string>
+    <string name="adbpair_done_text">Future Magic Deck\'e geri dönmek için dokunun. Kablosuz hata ayıklamayı şimdi kapatabilirsiniz.</string>
     <string name="adbpair_title_failed">Kablosuz hata ayıklama kurulumu durdu</string>
     <string name="selfinst_download_failed">İndirme başarısız</string>
     <string name="selfinst_size_mismatch">İndirme boyutu yayınlanan APK ile eşleşmedi ve atıldı - yeniden deneyin</string>
     <string name="selfinst_checksum_mismatch">İndirme, sağlama toplamıyla eşleşmedi ve atıldı - yeniden deneyin</string>
     <string name="selfinst_wrong_package">Güncelleme, %2$s değil %1$s Android paketi içindir</string>
-    <string name="selfinst_metadata_signer">Güncelleme meta verileri DroidDeck\'in yayın imzalama anahtarını belirtmiyor</string>
+    <string name="selfinst_metadata_signer">Güncelleme meta verileri Future Magic Deck\'in yayın imzalama anahtarını belirtmiyor</string>
     <string name="selfinst_unreadable">Android indirilen APK\'yı okuyamadı</string>
     <string name="selfinst_apk_wrong_package">İndirilen APK, %2$s değil %1$s içindir</string>
     <string name="selfinst_version_mismatch">İndirilen APK, yayınlanan %2$d değil versionCode %1$d diyor</string>
     <string name="selfinst_downgrade">Android, yüklü %2$d üzerine versionCode %1$d\'i yüklemez</string>
     <string name="selfinst_no_signing">İndirilen APK\'da imza bilgisi yok</string>
-    <string name="selfinst_wrong_signer">İndirilen APK, DroidDeck\'in yayın anahtarıyla imzalanmamış</string>
+    <string name="selfinst_wrong_signer">İndirilen APK, Future Magic Deck\'in yayın anahtarıyla imzalanmamış</string>
     <string name="appupd_http">Güncelleme kataloğu HTTP %1$d yanıtı verdi</string>
     <string name="loadstate_starting">Oturum başlatılıyor…</string>
     <string name="loadstate_elapsed">%1$d:%2$02d geçti · hâlâ çalışıyor</string>
@@ -2280,7 +2280,7 @@
     <string name="cmgr_original_kept">Yüklü derlemenin orijinali saklanır: geri dönüş yolu budur.</string>
     <string name="cmgr_not_stored">Saklanmıyor</string>
     <string name="cmgr_deleted_original">%2$s\'nin %1$s orijinali silindi.</string>
-    <string name="cmgr_nightlies_only">İndirmeler yalnızca Nightlies ve DroidDeck yayınlarından gelir</string>
+    <string name="cmgr_nightlies_only">İndirmeler yalnızca Nightlies ve Future Magic Deck yayınlarından gelir</string>
     <string name="cmgr_nightly_replaced">İndirme başarısız: bu nightly derleme daha yenisiyle değiştirilmiş olabilir. Listeyi yenileyip tekrar deneyin.</string>
     <string name="cmgr_list_predates_checksums">Bu paket listesi sağlama toplamlarından önceki bir tarihe ait - yenileyip yeniden deneyin</string>
     <string name="cmgr_checksum_mismatch">Sağlama toplamı uyuşmuyor</string>
@@ -2320,7 +2320,7 @@
     <string name="drivers_powervr_builtin">Çalışma zamanı ve ekran için sistem PowerVR sürücüsü seçili.</string>
     <string name="drivers_mali_bridge_auto">Bu Mali modelini henüz açık kaynaklı bir sürücü desteklemiyor: Mali köprüsü açık.</string>
     <string name="upd_block_non_adreno_test">Bu, Snapdragon olmayan test sürümü: buradaki resmi sürümler yalnızca Adreno üzerinde çalışır, bu yüzden bunun üzerine kurulmaz. Yeni test sürümleri github.com/The412Banner/droiddeck-nonadreno-drivers adresinde.</string>
-    <string name="session_killed_for_memory">Son oturum bir çökme yüzünden değil, Android bellek açmak için DroidDeck uygulamasını kapattığı için sona erdi. Diğer uygulamaları kapatın veya oyunun doku ayarlarını düşürün, ardından yeniden deneyin.</string>
+    <string name="session_killed_for_memory">Son oturum bir çökme yüzünden değil, Android bellek açmak için Future Magic Deck uygulamasını kapattığı için sona erdi. Diğer uygulamaları kapatın veya oyunun doku ayarlarını düşürün, ardından yeniden deneyin.</string>
     <string name="drivers_route_venus">Mali (Venus)</string>
     <string name="drivers_route_bridge">Mali köprüsü</string>
     <string name="drivers_mali_no_pair_auto">Bu Mali modelini henüz açık kaynaklı bir sürücü desteklemiyor: telefonun kendi sürücüsü üzerinde %1$s kullanılıyor.</string>
@@ -2373,10 +2373,10 @@
     <string name="phantom_instructions_not_applicable">Bu Android sürümü bu sınırı kullanmaz.</string>
     <string name="phantom_fix_toggle">Geliştirici seçenekleri\'nde “Alt işlem kısıtlamalarını devre dışı bırak” seçeneğini açın ve sonrasında Geliştirici seçeneklerini açık tutun.</string>
     <string name="phantom_fix_no_toggle">Bu Android sürümünde bunun için bir anahtar yok. Bu cihazdan değiştirmek için Kablosuz hata ayıklamayı kullanın.</string>
-    <string name="upd_block_no_apk">Bu derlemede bu DroidDeck kopyası için bir indirme yok.</string>
+    <string name="upd_block_no_apk">Bu derlemede bu Future Magic Deck kopyası için bir indirme yok.</string>
     <string name="upd_block_version_code">Android, versionCode %1$d yüklü %2$d\'nin altında olduğu için bunu bu derlemenin üzerine yüklemez.</string>
     <string name="upd_fail_downgrade">Android, daha eski bir sürümü daha yeni birinin üzerine yüklemez. Kanal yetişene kadar bu derlemede kalın.</string>
-    <string name="upd_fail_signature">Bu DroidDeck kopyası farklı imzalanmış (yerel bir derleme mi?), bu yüzden Android onu yerinde güncellemez.</string>
+    <string name="upd_fail_signature">Bu Future Magic Deck kopyası farklı imzalanmış (yerel bir derleme mi?), bu yüzden Android onu yerinde güncellemez.</string>
     <string name="upd_fail_storage">Güncelleme için yeterli boş alan yok.</string>
     <string name="upd_fail_aborted">Güncelleme iptal edildi.</string>
     <string name="upd_fail_with_message">Güncelleme yüklenmedi: %1$s</string>
@@ -2401,7 +2401,7 @@
     <string name="gstore_volume_free">%1$s · %2$s boş</string>
     <string name="mode_storage_auto_short">Otomatik</string>
     <string name="appupd_catalog_rejected">Güncelleme kataloğu kontrollerini geçemedi (%1$s)</string>
-    <string name="main_adb_clip_label">DroidDeck alt süreç ayarı</string>
+    <string name="main_adb_clip_label">Future Magic Deck alt süreç ayarı</string>
     <string name="setup_signed_in_offline_unnamed">Oturum açıldı · çevrimdışı mod</string>
     <string name="setup_signed_in_unnamed">Oturum açıldı</string>
     <string name="driver_tag_bundled">PAKETLİ</string>
@@ -2805,7 +2805,7 @@
     <string name="gpu_display_next">Ekranı çizer. Sonraki oturumdan itibaren uygulanır.</string>
     <string name="gpu_previous_driver">önceki sürücü</string>
     <string name="gpu_restart_banner">Ekran sürücüsünü değiştirmek için yeniden başlatın.</string>
-    <string name="gpu_restart_blocked">Çalışan oturumu durdurun, sonra ekran sürücüsünü değiştirmek için DroidDeck\'i yeniden başlatın.</string>
+    <string name="gpu_restart_blocked">Çalışan oturumu durdurun, sonra ekran sürücüsünü değiştirmek için Future Magic Deck\'i yeniden başlatın.</string>
     <string name="gpu_restart_now">Şimdi yeniden başlat</string>
     <string name="gpu_restart_later">Sonra</string>
     <string name="gpu_auto_title">Otomatik, %1$s cihazınız için bu çifti seçti</string>
@@ -2891,7 +2891,7 @@
     <string name="touch_speed_normal">Normal</string>
     <string name="touch_speed_fast">Hızlı</string>
     <string name="touch_edit_layout">Düzeni düzenle</string>
-    <string name="touch_droiddeck_menu">DroidDeck menüsü</string>
+    <string name="touch_droiddeck_menu">Future Magic Deck menüsü</string>
     <string name="touch_drag_hint">Kontrolleri ekrana sürükle</string>
     <string name="touch_arrange">Düzenle</string>
     <string name="touch_discard">Vazgeç</string>
@@ -2956,7 +2956,7 @@
     <string name="glasses_driver_missing">Bu derleme, bu gözlüğün sürücüsünü içermiyor.</string>
     <string name="glasses_connection_failed">Gözlüğe bağlanılamadı. Kabloyu yeniden takın veya yeniden denemek için İzin ver\'e dokunun.</string>
     <string name="glasses_allow">İzin ver</string>
-    <string name="glasses_allow_hint">DroidDeck\'in gözlüğün yenileme hızını, 3D modunu, parlaklığını, ses düzeyini ve güneş korumasını ayarlamasına ve kafa takibini okumasına izin verir.</string>
+    <string name="glasses_allow_hint">Future Magic Deck\'in gözlüğün yenileme hızını, 3D modunu, parlaklığını, ses düzeyini ve güneş korumasını ayarlamasına ve kafa takibini okumasına izin verir.</string>
     <string name="glasses_asking">Android penceresinde izin vermeniz bekleniyor…</string>
     <string name="glasses_denied">Kontrol reddedildi. Gözlüğün ayarlarını değiştirmek için izin verin.</string>
     <string name="glasses_no_control">Bu gözlük oyunu gösterir ama ayarları buradan değiştirilemez.</string>
@@ -3147,7 +3147,7 @@
     <string name="storage_internal">Dahili depolama</string>
     <string name="storage_used_of">%2$s içinde %1$s kullanıldı</string>
     <string name="storage_free">%1$s boş</string>
-    <string name="storage_droiddeck_uses">DroidDeck %1$s kullanıyor. %2$s saatinde ölçüldü.</string>
+    <string name="storage_droiddeck_uses">Future Magic Deck %1$s kullanıyor. %2$s saatinde ölçüldü.</string>
     <string name="storage_rescanning">yeniden ölçülüyor…</string>
     <string name="storage_other_apps">Diğer Android uygulamaları</string>
     <string name="storage_safe_now">Şimdi güvenle boşaltılabilir</string>
@@ -3181,7 +3181,7 @@
     <string name="storage_desktop_hint">Flatpak uygulamaları ve çalışma zamanları</string>
     <string name="storage_system">Linux sistemi &amp; Steam istemcisi</string>
     <string name="storage_system_hint">Herhangi bir şeyi çalıştırmak için gerekli</string>
-    <string name="storage_app_data">DroidDeck verileri</string>
+    <string name="storage_app_data">Future Magic Deck verileri</string>
     <string name="storage_app_data_hint">Eski oturum günlükleri %1$s · önbellekler · sürücüler</string>
     <string name="storage_legend_games">Oyunlar</string>
     <string name="storage_legend_data">Oyun verileri</string>
@@ -3189,7 +3189,7 @@
     <string name="storage_legend_stores">Diğer mağazalar</string>
     <string name="storage_legend_desktop">Masaüstü uygulamaları</string>
     <string name="storage_legend_system">Linux sistemi</string>
-    <string name="storage_legend_app">DroidDeck</string>
+    <string name="storage_legend_app">Future Magic Deck</string>
     <string name="storage_clean_up_title">Temizle</string>
     <string name="storage_clean_up_lede">Burada hiçbir şey yüklü oyunlarınıza veya süren indirmelerinize dokunmaz.</string>
     <string name="storage_nothing_to_clean">Şu anda temizlenecek bir şey yok.</string>
@@ -3239,8 +3239,8 @@
     <string name="storage_tool_fex">Linux x86 oyunlarını çalıştırır</string>
     <string name="storage_tool_steam">Steam aracı</string>
     <string name="storage_tool_anticheat">Steam, anti-cheat ile gelen oyunlar için bunu anti-cheat kapalıyken de indirir. Kaldırırsanız bu oyunların kurulumu 0% noktasında takılır.</string>
-    <string name="storage_tool_old_runtime">DroidDeck oyunları bu çalışma zamanı olmadan çalıştırır</string>
-    <string name="storage_tool_x86_proton">x86 Proton, DroidDeck bunu çalıştıramaz</string>
+    <string name="storage_tool_old_runtime">Future Magic Deck oyunları bu çalışma zamanı olmadan çalıştırır</string>
+    <string name="storage_tool_x86_proton">x86 Proton, Future Magic Deck bunu çalıştıramaz</string>
     <string name="storage_tool_custom_default">Her oyun için varsayılan</string>
     <string name="storage_tool_custom_unused">Hiçbir oyun buna ayarlı değil</string>
     <string name="storage_tool_custom_unknown">Steam\'in ayarları okunamadı, bu yüzden korunuyor</string>
@@ -3275,8 +3275,8 @@
         <item quantity="one">%d oyun</item>
         <item quantity="other">%d oyun</item>
     </plurals>
-    <string name="storage_tool_default_proton">DroidDeck\'in varsayılan Proton\'u</string>
-    <string name="storage_tool_proton">DroidDeck\'in Proton 11 seçeneği</string>
+    <string name="storage_tool_default_proton">Future Magic Deck\'in varsayılan Proton\'u</string>
+    <string name="storage_tool_proton">Future Magic Deck\'in Proton 11 seçeneği</string>
     <plurals name="storage_tool_custom_games">
         <item quantity="one">%d oyun kullanıyor</item>
         <item quantity="other">%d oyun kullanıyor</item>
@@ -3355,7 +3355,7 @@
     </plurals>
     <string name="boot_movie">Açılış videosu</string>
     <string name="boot_movie_video">Video</string>
-    <string name="boot_movie_droiddeck">DroidDeck · %1$d fps</string>
+    <string name="boot_movie_droiddeck">Future Magic Deck · %1$d fps</string>
     <string name="boot_movie_note">60 fps daha akıcı görünür ama Steam açılırken işlemciyi daha çok kullanır. Steam\'in kendi ayarlarında seçilen bir video da burada görünür.</string>
     <string name="boot_movie_sound">Ses</string>
     <string name="boot_movie_skip">Açılış videosunu atla</string>
@@ -3370,24 +3370,24 @@
     <string name="boot_movie_imported_silent">%1$s artık açılış videosu, sessiz</string>
     <string name="boot_movie_too_long">Dönüştürülecek videolar en fazla %1$d saniye olabilir</string>
     <string name="boot_movie_converting">Dönüştürülüyor %%%1$d</string>
-    <string name="boot_movie_converting_started">%1$s Steam için dönüştürülüyor. DroidDeck\'i açık tut.</string>
+    <string name="boot_movie_converting_started">%1$s Steam için dönüştürülüyor. Future Magic Deck\'i açık tut.</string>
     <string name="boot_movie_unsupported">Bu cihaz o videonun kodunu çözemiyor.</string>
     <string name="boot_movie_import_failed">Video içe aktarılamadı</string>
     <string name="boot_movie_remove_confirm">%1$s kaldırılsın mı?</string>
-    <string name="boot_movie_remove_confirm_body">Video, DroidDeck\'ten ve Steam\'in videolar klasöründen silinir.</string>
+    <string name="boot_movie_remove_confirm_body">Video, Future Magic Deck\'ten ve Steam\'in videolar klasöründen silinir.</string>
     <string name="boot_movie_tab_installed">Yüklü</string>
     <string name="boot_movie_tab_import">İçe aktar</string>
     <string name="boot_movie_tab_repo">SteamDeckRepo</string>
     <string name="boot_movie_tab_sound">Ses</string>
     <string name="boot_movie_installed">Yüklü videolar</string>
     <string name="boot_movie_browse">Göz at</string>
-    <string name="boot_movie_source_droiddeck">DroidDeck</string>
+    <string name="boot_movie_source_droiddeck">Future Magic Deck</string>
     <string name="boot_movie_source_import">İçe aktarılan</string>
     <string name="boot_movie_source_repo">SteamDeckRepo</string>
     <string name="boot_movie_source_steam">Steam</string>
     <string name="boot_movie_source_pointshop">Puan Mağazası</string>
     <string name="boot_movie_report">Açılış videosu raporu</string>
-    <string name="boot_movie_report_hint">DroidDeck ve Steam’in açılış videoları hakkında bildiklerini, hata raporuna ekleyebileceğiniz bir metin dosyasına kaydeder.</string>
+    <string name="boot_movie_report_hint">Future Magic Deck ve Steam’in açılış videoları hakkında bildiklerini, hata raporuna ekleyebileceğiniz bir metin dosyasına kaydeder.</string>
     <string name="boot_movie_report_save">Kaydet</string>
     <string name="boot_movie_report_saved">%1$s konumuna kaydedildi</string>
     <string name="boot_movie_report_failed">Rapor kaydedilemedi.</string>
@@ -3423,7 +3423,7 @@
     <string name="glasses_joycons_hint">Eşleştirilmiş Joy-Con kumandalarınızı konumlandırmak için akıllı gözlük kameralarını kullanın. Döndürme ve düğme girişleri Joy-Con kumandalarından gelir. Bilekleriniz gizlendiğinde konum tahmin edilir. Çıplak elle çalıştırılan kumandaların yerini alır ve telefon kamerası izlemesini duraklatır. İzleme merkezini bağlarken veya sıfırlarken Joy-Con kumandalarını ileriye doğru çevirin.</string>
     <string name="glasses_joycons_requires_position">Önce konum takibini etkinleştirin. Android 12 veya üzeri sürümlerde hareket algılama özelliğine sahip Joy-Con kumandaları gerektirir. Varsayılan olarak kapalıdır.</string>
     <string name="setup_tab_glasses">Akıllı gözlükler</string>
-    <string name="setup_glasses_scope">Ekran ve baş izleme ayarları DroidDeck menüleri, oyunlar ve masaüstü oturumları arasında paylaşılır.</string>
+    <string name="setup_glasses_scope">Ekran ve baş izleme ayarları Future Magic Deck menüleri, oyunlar ve masaüstü oturumları arasında paylaşılır.</string>
     <string name="setup_glasses_connect">Ekran ve izleme ayarlarını değiştirmek için akıllı gözlükleri bağlayın. Bağlantıyı kestiğinizde kaydedilmiş ayarlarınız korunur.</string>
     <string name="glasses_vr">VR</string>
     <string name="glasses_display_mode">Görüntüleme modu</string>
@@ -3442,7 +3442,7 @@
     <string name="glasses_refresh_30_hint">Ekranın yerel 30 Hz modunu seçmek için Akıllı gözlüklerde Oyun özelliğini etkinleştirin.</string>
     <string name="glasses_3dof">3DoF sanal ekran</string>
     <string name="glasses_3dof_hint">Etrafınıza bakabilmeniz için düz oyunları önünüze sabitleyin. 3B\'ye geçmeden Akıllı gözlüklerde Oyun özelliğini etkinleştirir.</string>
-    <string name="glasses_screen_app_wide">Genişlik ve mesafe, DroidDeck menüleri, oyunları ve masaüstü oturumları için izlenen sanal ekranı anında günceller.</string>
+    <string name="glasses_screen_app_wide">Genişlik ve mesafe, Future Magic Deck menüleri, oyunları ve masaüstü oturumları için izlenen sanal ekranı anında günceller.</string>
     <string name="glasses_head_tracking_spatial_vr_hint">Konumsal izleme, SteamVR\'da baş döndürmeyi içerir. Yalnızca döndürme izleme için konumsal izlemeyi kapatın.</string>
     <string name="glasses_head_tracking_spatial_hint">Sanal ekranda baş hareketini kontrol eder. Konumsal izleme, SteamVR\'da baş döndürmeyi içerir.</string>
     <string name="glasses_quick_actions">Hızlı işlemler</string>
@@ -3537,8 +3537,8 @@
     <string name="spatial_timing_values">%1$.1f Hz • görüntü yaşı %2$.1f ms • işleme %3$.1f ms</string>
     <string name="spatial_input_values">Kamera görüntülerinin giriş sınırı %1$.1f Hz • %2$.0f%%. Kafa takibi maksimum frekansında devam eder.</string>
     <string name="spatial_frame_counts">%1$d işlendi • %2$d bırakıldı • %3$d giriş sınırına göre atlandı</string>
-    <string name="spatial_print_job">DroidDeck ChArUco 30 mm</string>
-    <string name="spatial_print_title">DroidDeck - Luma Ultra kalibrasyonu</string>
+    <string name="spatial_print_job">Future Magic Deck ChArUco 30 mm</string>
+    <string name="spatial_print_title">Future Magic Deck - Luma Ultra kalibrasyonu</string>
     <string name="spatial_print_scale" formatted="false">100% / Gerçek boyutta yazdırın. Her kare: 30 mm (1,181 inç).</string>
     <string name="spatial_print_stationary">Kalibrasyon hedefini düz ve sabit tutun; akıllı gözlükleri çekimler arasında hareket ettirin.</string>
     <string name="spatial_print_check">Ölçek kontrolü: İşaretler arasında 100 mm (3,937 inç)</string>
@@ -3621,7 +3621,7 @@
     <string name="setup_tab_sync">Syncthing</string>
     <string name="sync_group">Syncthing</string>
     <string name="sync_enable">Syncthing ile eşitle</string>
-    <string name="sync_enable_hint">Syncthing-Fork tabanlı bu Syncthing uygulaması, DroidDeck\'in dahili dosya sistemindeki dosyaları diğer Syncthing örnekleriyle eşitlemenizi sağlar. Yalnızca DroidDeck\'in dahili dosya sisteminde sakladığınız dosyalar içindir.</string>
+    <string name="sync_enable_hint">Syncthing-Fork tabanlı bu Syncthing uygulaması, Future Magic Deck\'in dahili dosya sistemindeki dosyaları diğer Syncthing örnekleriyle eşitlemenizi sağlar. Yalnızca Future Magic Deck\'in dahili dosya sisteminde sakladığınız dosyalar içindir.</string>
     <string name="sync_missing">Bu sürüm Syncthing içermiyor.</string>
     <string name="sync_starting">Syncthing başlatılıyor</string>
     <string name="sync_status_starting">Başlatılıyor</string>
@@ -3651,7 +3651,7 @@
     <string name="sync_waiting">Onayınızı bekliyor</string>
     <string name="sync_pending_device">%1$s bağlanmak istiyor</string>
     <string name="sync_pending_folder">%1$s “%2$s” klasörünü paylaşmak istiyor</string>
-    <string name="sync_pending_folder_hint">DroidDeck\'te nereye kaydedileceğini seçmek için kabul edin.</string>
+    <string name="sync_pending_folder_hint">Future Magic Deck\'te nereye kaydedileceğini seçmek için kabul edin.</string>
     <string name="sync_review">Web arayüzünde incele</string>
     <string name="sync_folders">Klasörler</string>
     <string name="sync_no_folders">Henüz klasör yok.</string>
@@ -3663,7 +3663,7 @@
     <string name="sync_folder_out_of_sync">Eşitlenmemiş</string>
     <string name="sync_folder_errors">%1$d dosya eşitlenemedi</string>
     <string name="sync_folder_blocked">Engellendi</string>
-    <string name="sync_folder_blocked_hint">Bu klasör DroidDeck\'in depolama alanının dışında olduğu için DroidDeck onu duraklattı. DroidDeck dışındaki klasörleri eşitlemek için Syncthing-Fork uygulamasını kullanın.</string>
+    <string name="sync_folder_blocked_hint">Bu klasör Future Magic Deck\'in depolama alanının dışında olduğu için Future Magic Deck onu duraklattı. Future Magic Deck dışındaki klasörleri eşitlemek için Syncthing-Fork uygulamasını kullanın.</string>
     <string name="sync_remove_folder">Syncthing\'den kaldır</string>
     <string name="sync_remove_folder_hint">Kaldırmak hiçbir dosyayı silmez.</string>
     <string name="sync_devices">Cihazlar</string>
@@ -3691,12 +3691,12 @@
     <string name="sync_api_key">API anahtarı</string>
     <string name="sync_regenerate">Yeniden oluştur</string>
     <string name="sync_reset">Syncthing\'i sıfırla</string>
-    <string name="sync_reset_hint">Yeni cihaz kimliği oluşturulur, klasörler ve cihazlar kaldırılır. DroidDeck\'in depolama alanındaki dosyalar korunur.</string>
+    <string name="sync_reset_hint">Yeni cihaz kimliği oluşturulur, klasörler ve cihazlar kaldırılır. Future Magic Deck\'in depolama alanındaki dosyalar korunur.</string>
     <string name="sync_reset_button">Sıfırla</string>
     <string name="sync_reset_confirm_title">Syncthing sıfırlansın mı?</string>
     <string name="sync_running_group">Çalışma</string>
     <string name="sync_run">Çalıştırma</string>
-    <string name="sync_run_open">DroidDeck açıkken</string>
+    <string name="sync_run_open">Future Magic Deck açıkken</string>
     <string name="sync_run_background">Arka planda</string>
     <string name="sync_wifi_only">Yalnızca Wi-Fi</string>
     <string name="sync_pause_games">Oyunlar sırasında duraklat</string>
@@ -3708,7 +3708,7 @@
     <string name="sync_accept">Kabul et</string>
     <string name="sync_accept_title">“%1$s” klasörünün kaydedileceği yer</string>
     <string name="sync_add_folder">Klasör ekle</string>
-    <string name="sync_add_folder_hint">DroidDeck\'in depolama alanındaki bir klasörü eşitleyin</string>
+    <string name="sync_add_folder_hint">Future Magic Deck\'in depolama alanındaki bir klasörü eşitleyin</string>
     <string name="sync_choose">Seç</string>
     <string name="sync_add">Ekle</string>
     <string name="sync_add_failed">Klasör eklenemedi.</string>
@@ -3718,10 +3718,10 @@
     <string name="sync_new_folder">Yeni klasör</string>
     <string name="sync_location_home">Konteyner ana dizini</string>
     <string name="sync_location_sync">Sync klasörü</string>
-    <string name="sync_location_shared">DroidDeck paylaşılan depolama alanı</string>
-    <string name="sync_location_card">%1$s üzerindeki DroidDeck</string>
-    <string name="sync_location_app">DroidDeck uygulama verileri</string>
-    <string name="sync_web_path_locked">Yeni klasörler DroidDeck\'in Sync klasörüne kaydedilir. Başka bir DroidDeck klasörünü eşitlemek için Syncthing sekmesindeki Klasör ekle seçeneğini kullanın.</string>
+    <string name="sync_location_shared">Future Magic Deck paylaşılan depolama alanı</string>
+    <string name="sync_location_card">%1$s üzerindeki Future Magic Deck</string>
+    <string name="sync_location_app">Future Magic Deck uygulama verileri</string>
+    <string name="sync_web_path_locked">Yeni klasörler Future Magic Deck\'in Sync klasörüne kaydedilir. Başka bir Future Magic Deck klasörünü eşitlemek için Syncthing sekmesindeki Klasör ekle seçeneğini kullanın.</string>
     <string name="sync_web_title">Syncthing</string>
     <string name="sync_web_reload">Yeniden yükle</string>
     <string name="sync_not_running">Syncthing çalışmıyor.</string>
@@ -3731,22 +3731,22 @@
     <string name="session_end_gpu_unsupported">Bu GPU için geçerli kurulumda uyumlu bir Linux Vulkan sürücüsü olmadığından bu oturum başlatılamıyor. Adreno Turnip sürücüleri MediaTek/Mali GPU\'lar için destek sağlayamaz.</string>
     <string name="setup_group_memory">Bellek</string>
     <string name="setup_clear_cached">Oturumdan önce önbellekteki uygulamaları kapat</string>
-    <string name="setup_clear_cached_hint">Bir oturum başladığında DroidDeck, Android\'in arka planda tuttuğu uygulamaları kapatır; böylece oyuna daha fazla bellek kalır. Kablosuz hata ayıklama açık olmalıdır.</string>
-    <string name="setup_clear_cached_unpaired">DroidDeck\'in Kablosuz hata ayıklama ile eşlenmesi gerekir (Eşle, aşağıda).</string>
+    <string name="setup_clear_cached_hint">Bir oturum başladığında Future Magic Deck, Android\'in arka planda tuttuğu uygulamaları kapatır; böylece oyuna daha fazla bellek kalır. Kablosuz hata ayıklama açık olmalıdır.</string>
+    <string name="setup_clear_cached_unpaired">Future Magic Deck\'in Kablosuz hata ayıklama ile eşlenmesi gerekir (Eşle, aşağıda).</string>
     <string name="setup_memory_hud">Bellek göstergesi</string>
-    <string name="setup_memory_hud_hint">Oturum ekranında kullanılan bellek ve swap. Gelişmiş, bunu oyun, DroidDeck, Android ve GPU olarak ayırır.</string>
+    <string name="setup_memory_hud_hint">Oturum ekranında kullanılan bellek ve swap. Gelişmiş, bunu oyun, Future Magic Deck, Android ve GPU olarak ayırır.</string>
     <string name="setup_memory_hud_simple">Basit</string>
     <string name="setup_memory_hud_advanced">Gelişmiş</string>
     <string name="memory_hud_simple">RAM %1$s/%2$s GB · swap %3$s/%4$s GB</string>
-    <string name="memory_hud_split">oyun %1$s · DroidDeck %2$s · Android %3$s GB</string>
+    <string name="memory_hud_split">oyun %1$s · Future Magic Deck %2$s · Android %3$s GB</string>
     <string name="memory_hud_gpu">GPU %1$s GB</string>
     <string name="setup_bg_limit">Oturum sırasında arka plan uygulamaları</string>
-    <string name="setup_bg_limit_hint">Oturum sürerken Android önbellekte en fazla bu kadar uygulama tutar ve gerisini kapatır; böylece onların belleği oyuna kalır. Oturum bittiğinde DroidDeck sınırı eski haline getirir. Kablosuz hata ayıklama açık olmalıdır.</string>
+    <string name="setup_bg_limit_hint">Oturum sürerken Android önbellekte en fazla bu kadar uygulama tutar ve gerisini kapatır; böylece onların belleği oyuna kalır. Oturum bittiğinde Future Magic Deck sınırı eski haline getirir. Kablosuz hata ayıklama açık olmalıdır.</string>
     <string name="setup_bg_limit_4">En fazla 4</string>
     <string name="setup_bg_limit_1">En fazla 1</string>
     <string name="setup_bg_limit_0">Yok</string>
     <string name="setup_adb_pair">Kablosuz hata ayıklama</string>
-    <string name="setup_adb_pair_hint">Yukarıdaki seçenekler için DroidDeck\'i Android\'in Kablosuz hata ayıklama özelliğiyle eşler. Alt süreç sınırı kapalı kalır.</string>
+    <string name="setup_adb_pair_hint">Yukarıdaki seçenekler için Future Magic Deck\'i Android\'in Kablosuz hata ayıklama özelliğiyle eşler. Alt süreç sınırı kapalı kalır.</string>
     <string name="setup_adb_pair_button">Eşle</string>
     <string name="tracking_recovery_look">İyi aydınlatılmış bir odada yavaşça etrafa bakın.\nİzleme kameralarını temiz tutun ve mobilyalara veya diğer görünür ayrıntılara doğru bakın.</string>
     <string name="spatial_need_views">Sabit kalibrasyon hedefinin en az 24 farklı görünümünü yakalayın.</string>
@@ -3807,7 +3807,7 @@
     <string name="integration_app_info">Uygulama bilgileri</string>
     <string name="integration_wifi">Wi-Fi adları</string>
     <string name="integration_brightness">Parlaklık</string>
-    <string name="integration_home">Ana ekran olarak DroidDeck</string>
+    <string name="integration_home">Ana ekran olarak Future Magic Deck</string>
     <string name="integration_shortcuts">Sistem tuşları</string>
     <string name="integration_wifi_hint">Ağları Steam\'de göster · Konum erişimi gerekir, konum asla izlenmez</string>
     <string name="integration_wifi_on">Ağlar Steam\'de görünür</string>
@@ -3895,7 +3895,7 @@
         <item quantity="other">%d uygulama</item>
     </plurals>
     <string name="desktop_restore_title">Yazılımınız geri yükleniyor</string>
-    <string name="desktop_restore_body">Eklediğiniz uygulamalar DroidDeck güncellemesinden sonra yeniden yükleniyor.</string>
+    <string name="desktop_restore_body">Eklediğiniz uygulamalar Future Magic Deck güncellemesinden sonra yeniden yükleniyor.</string>
     <string name="desktop_restore_done_title">Yazılım geri yüklendi</string>
     <string name="desktop_restore_done_body">Eklediğiniz uygulamalar yeniden yüklendi.</string>
     <string name="desktop_restore_failed_title">Bazı yazılımlar geri yüklenemedi</string>

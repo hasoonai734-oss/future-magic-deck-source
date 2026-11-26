@@ -367,7 +367,10 @@ static int sink_set_state_in_io_thread_cb(pa_sink *s, pa_sink_state_t new_state,
     struct userdata *u = s->userdata;
 
     if (PA_SINK_IS_OPENED(new_state)) {
-        if (start_stream(u) < 0)
+        /* AUD-2: after a suspend the old stream can be stale or disconnected (e.g. a headphone
+         * or Bluetooth route change happened while suspended). Don't give up after one failed
+         * requestStart: reopen the stream the way DirectAudio does, keeping the sink alive. */
+        if (start_stream(u) < 0 && reopen_stream(u) < 0)
             return -1;
         pa_rtpoll_set_timer_relative(u->rtpoll, 0);
     } else if (new_state == PA_SINK_SUSPENDED) {

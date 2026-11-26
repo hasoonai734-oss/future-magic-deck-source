@@ -104,6 +104,41 @@ object SessionPrefs {
         prefs(context).edit().putBoolean("blackFrameInsertion", on).apply()
     }
 
+    // Battery saver: stop the Steam session automatically when the screen turns off, after a grace
+    // delay so a brief screen-off only suspends. Default on.
+    fun batterySaver(context: Context): Boolean = prefs(context).getBoolean("batterySaver", true)
+    fun setBatterySaver(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("batterySaver", on).apply()
+
+    /** Grace minutes before a screen-off stops the session: 0 (immediately), 1, 5 or 10. */
+    fun batterySaverGraceMinutes(context: Context): Int =
+        prefs(context).getInt("batterySaverGraceMinutes", 1).let { if (it in intArrayOf(0, 1, 5, 10)) it else 1 }
+    fun setBatterySaverGraceMinutes(context: Context, minutes: Int) =
+        prefs(context).edit().putInt("batterySaverGraceMinutes", if (minutes in intArrayOf(0, 1, 5, 10)) minutes else 1).apply()
+
+    /** Set when the battery saver stopped a running session, so the next launch can announce it. */
+    fun batterySaverStoppedPending(context: Context): Boolean = prefs(context).getBoolean("batterySaverStoppedPending", false)
+    fun setBatterySaverStoppedPending(context: Context, pending: Boolean) =
+        prefs(context).edit().putBoolean("batterySaverStoppedPending", pending).apply()
+
+    /** Play Steam's own startup movie and sound when Gaming Mode starts. Default on. */
+    fun steamStartupSound(context: Context): Boolean = prefs(context).getBoolean("steamStartupSound", true)
+    fun setSteamStartupSound(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("steamStartupSound", on).apply()
+
+    // Background saver: stop the Steam session automatically when the app is sent to the background
+    // (Home, Recents, switching apps), after a short grace delay so returning quickly keeps it alive.
+    // This stops Big Picture/gamescope/FEX heating the phone while the app is not in front. Default on.
+    fun backgroundStop(context: Context): Boolean = prefs(context).getBoolean("backgroundStop", true)
+    fun setBackgroundStop(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("backgroundStop", on).apply()
+
+    /** Grace seconds before a backgrounded app stops the session: 0 (immediately), 30, 60 or 300. */
+    fun backgroundStopGraceSeconds(context: Context): Int =
+        prefs(context).getInt("backgroundStopGraceSeconds", 30).let { if (it in intArrayOf(0, 30, 60, 300)) it else 30 }
+    fun setBackgroundStopGraceSeconds(context: Context, seconds: Int) =
+        prefs(context).edit().putInt("backgroundStopGraceSeconds", if (seconds in intArrayOf(0, 30, 60, 300)) seconds else 30).apply()
+
     fun animationsEnabled(context: Context): Boolean = prefs(context).getBoolean("animations", true)
 
     fun setAnimationsEnabled(context: Context, on: Boolean) {

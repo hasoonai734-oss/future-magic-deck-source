@@ -132,8 +132,8 @@ android {
         applicationId "com.futuremagic.deck" // Placeholder id for the Future Magic Deck fork; change freely. The Kotlin namespace stays com.droiddeck.launcher to keep the upstream diff small.
         minSdkVersion 26
         targetSdkVersion 34
-        versionCode 19
-        versionName "0.7.1"
+        versionCode 25
+        versionName "0.1-test7"
         buildConfigField "String", "BUILD_LABEL", "\"${escapedBuildLabel}\""
         buildConfigField "String", "SOURCE_COMMIT", "\"${sourceCommit}\""
         buildConfigField "int", "PR_NUMBER", "${prNumber}"
@@ -189,6 +189,7 @@ android {
     buildTypes {
         debug {
             minifyEnabled false
+            debuggable false
             signingConfig signingConfigs.testkey
             def localSuffix = localBuildOptions.getProperty('droiddeck.debugApplicationIdSuffix')
             if (localSuffix) {

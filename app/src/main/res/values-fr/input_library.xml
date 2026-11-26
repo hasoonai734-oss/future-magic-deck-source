@@ -44,7 +44,7 @@
     <string name="input_controller_route_hint">Envoie l\'entrée de la manette à Steam Input ou au jeu.</string>
     <string name="input_disabled_hint">Cet élément n\'envoie aucune entrée de manette, de souris ou de clavier.</string>
     <string name="input_mouse_click">Clic de souris</string>
-    <string name="input_command">Action DroidDeck</string>
+    <string name="input_command">Action Future Magic Deck</string>
     <string name="input_action">Action</string>
     <string name="input_scroll_speed">Vitesse de défilement : %1$d crans/s</string>
     <string name="input_new_profile">+ Nouveau profil</string>
@@ -84,16 +84,16 @@
     <string name="input_mouse_gestures">Gestes du pavé tactile de la souris</string>
     <string name="input_mouse_gestures_hint">Si assigné au pointeur de la souris : toucher pour cliquer, maintenir pour faire glisser, défiler avec deux doigts.</string>
     <string name="input_quick_override_hint">%1$s a une dérogation de menu rapide. Sélectionnez Auto pour utiliser son profil par défaut et ses trois parties enregistrées.</string>
-    <string name="input_route_local">Entrée DroidDeck</string>
-    <string name="input_axis_action_hint" formatted="false">Maintenu lorsque le stick est déplacé dans n\'importe quelle direction : appui au-dessus de 55 %, relâchement sous 35 %. Utilisez Touches de direction pour assigner chaque direction séparément. Les commandes DroidDeck s\'exécutent une fois par déflexion. Le clic du stick se configure séparément.</string>
-    <string name="input_contact_action_hint">Maintenu pendant le contact avec le pavé tactile ; relâché au lever du doigt. Les commandes DroidDeck s\'exécutent une fois par contact. Le clic du pavé se configure séparément.</string>
-    <string name="input_trigger_action_hint" formatted="false">Maintenu lorsque la gâchette dépasse 55 % ; relâché sous 35 %. Les commandes DroidDeck s\'exécutent une fois par pression.</string>
+    <string name="input_route_local">Entrée Future Magic Deck</string>
+    <string name="input_axis_action_hint" formatted="false">Maintenu lorsque le stick est déplacé dans n\'importe quelle direction : appui au-dessus de 55 %, relâchement sous 35 %. Utilisez Touches de direction pour assigner chaque direction séparément. Les commandes Future Magic Deck s\'exécutent une fois par déflexion. Le clic du stick se configure séparément.</string>
+    <string name="input_contact_action_hint">Maintenu pendant le contact avec le pavé tactile ; relâché au lever du doigt. Les commandes Future Magic Deck s\'exécutent une fois par contact. Le clic du pavé se configure séparément.</string>
+    <string name="input_trigger_action_hint" formatted="false">Maintenu lorsque la gâchette dépasse 55 % ; relâché sous 35 %. Les commandes Future Magic Deck s\'exécutent une fois par pression.</string>
     <string name="input_scroll_axis">Direction du défilement</string>
     <string name="input_vertical">Vertical</string>
     <string name="input_horizontal">Horizontal</string>
     <string name="input_scroll_horizontal">Défiler horizontalement</string>
     <string name="input_measurements">Mesures</string>
-    <string name="input_measure_instructions">Activez l\'enregistrement, utilisez les contrôles dans une session en cours, puis revenez et lisez les résultats. Mesure uniquement le délai d\'envoi de DroidDeck, pas la latence d\'affichage. L\'enregistrement s\'arrête à la fermeture du processus de l\'app.</string>
+    <string name="input_measure_instructions">Activez l\'enregistrement, utilisez les contrôles dans une session en cours, puis revenez et lisez les résultats. Mesure uniquement le délai d\'envoi de Future Magic Deck, pas la latence d\'affichage. L\'enregistrement s\'arrête à la fermeture du processus de l\'app.</string>
     <string name="input_layout_count">%1$d contrôles</string>
     <string name="input_other_layouts">Autres dispositions enregistrées (%1$d) ▾</string>
     <string name="input_hide_other_layouts">Masquer les autres dispositions enregistrées (%1$d) ▴</string>

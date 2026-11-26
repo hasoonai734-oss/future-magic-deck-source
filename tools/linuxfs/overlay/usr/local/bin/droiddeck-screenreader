@@ -296,6 +296,38 @@ class Speech:
         if self.orca and self.orca.poll() is None:
             self.orca.send_signal(signal.SIGUSR2)
 
+    def cancel_speech(self):
+        # Flush anything speech-dispatcher is mid-way through saying.
+        exe = os.environ.get("FMD_SR_SPDSAY") or shutil.which("spd-say")
+        if exe:
+            try:
+                subprocess.run([exe, "-C"], timeout=3)
+            except (OSError, subprocess.SubprocessError):
+                pass
+
+    def pause_speech(self):
+        # Freeze Orca so it processes no AT-SPI events and emits no speech while a game is focused.
+        # The process stays alive; a game's window exposes no readable tree anyway, and this also
+        # stops Orca narrating window/focus changes. Paired with a speech-dispatcher cancel so any
+        # in-flight utterance is cut immediately.
+        proc = self.orca
+        if proc and proc.poll() is None:
+            try:
+                proc.send_signal(signal.SIGSTOP)
+            except OSError as error:
+                log("could not pause orca: %s" % error)
+        self.cancel_speech()
+
+    def resume_speech(self):
+        # Unfreeze Orca when the Steam overlay / Quick Access menu or Big Picture is focused again,
+        # so it reads the overlay normally.
+        proc = self.orca
+        if proc and proc.poll() is None:
+            try:
+                proc.send_signal(signal.SIGCONT)
+            except OSError as error:
+                log("could not resume orca: %s" % error)
+
     def alive(self):
         return self.orca is not None and self.orca.poll() is None
 
@@ -367,6 +399,9 @@ class Service:
         self.locale = values.get("locale", self.locale)
         self.voice = values.get("voice", self.voice)
         self.registrations = []
+        # Game-focus gate: silence the reader while a game is the focused gamescope app and
+        # no Steam overlay owns input; resume for the Steam overlay / Big Picture. True = may read.
+        self.gate_allow = True
 
     # --- state -------------------------------------------------------------------------------
     def on_status(self, status, locale=None):
@@ -384,6 +419,7 @@ class Service:
             "mode": MODES[self.mode], "locale": self.locale, "voice": self.voice,
             "orcaRunning": self.speech.alive(), "orcaInstalled": self.speech.available(),
             "status": self.status, "source": source, "updated": int(time.time() * 1000),
+            "gameReadingAllowed": self.gate_allow,
         }
         try:
             write_atomic(state_path(), json.dumps(state))
@@ -397,6 +433,8 @@ class Service:
             log("orca settings: %s" % error)
         if on:
             self.speech.start(self.locale)
+            self.gate_allow = True  # force re-evaluation so a game start pauses a freshly started Orca
+            self.poll_game_focus()
         else:
             self.speech.stop()
         self.enabled = on
@@ -490,10 +528,73 @@ class Service:
             announce(req["announce"])
         return True
 
+    # --- game-focus gate ----------------------------------------------------------------------
+    def read_root_atoms(self):
+        """gamescope exposes focus/overlay state as X11 properties on the Xwayland root window.
+        Returns a dict of raw string values, or None when we cannot read them (no gamescope / no
+        xprop / no DISPLAY) so the gate defaults to 'may read' and never silences the normal UI."""
+        exe = os.environ.get("FMD_SR_XPROP") or shutil.which("xprop")
+        if not exe or not os.environ.get("DISPLAY"):
+            return None
+        try:
+            out = subprocess.run(
+                [exe, "-root", "-notype",
+                 "GAMESCOPE_FOCUSED_APP", "STEAM_INPUT_FOCUS", "STEAM_OVERLAY_FOCUSED", "STEAM_OVERLAY"],
+                capture_output=True, text=True, timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if not out.stdout:
+            return None
+        values = {}
+        for line in out.stdout.splitlines():
+            if "=" not in line:  # "NAME:  not found." for an absent property
+                continue
+            name, _, val = line.partition("=")
+            name = name.split("(")[0].strip()
+            val = val.strip().strip('"').strip()
+            # Take the first token for list-valued or hex properties (e.g. "0x1, 0x0").
+            if val:
+                val = val.split(",")[0].split()[0]
+            values[name] = val
+        return values
+
+    def reading_allowed(self):
+        atoms = self.read_root_atoms()
+        if atoms is None:
+            return True  # not a gamescope session (or no tools) -> read normally
+        app = atoms.get("GAMESCOPE_FOCUSED_APP", "")
+        if app in ("", "0", "0x0"):
+            return True  # Steam Big Picture itself is focused, not a game
+        # A game is the focused app: read only when a Steam overlay / Quick Access menu is up.
+        for key in ("STEAM_INPUT_FOCUS", "STEAM_OVERLAY_FOCUSED", "STEAM_OVERLAY"):
+            val = atoms.get(key, "")
+            if val and val not in ("0", "0x0"):
+                return True
+        return False
+
+    def poll_game_focus(self):
+        if os.environ.get("FMD_SR_NO_GAME_GATE") == "1":
+            return True
+        allow = self.reading_allowed()
+        if allow == self.gate_allow:
+            return True
+        self.gate_allow = allow
+        if self.enabled and self.speech.alive():
+            if allow:
+                self.speech.resume_speech()
+                log("game gate: reading resumed (Steam overlay or Big Picture focused)")
+            else:
+                self.speech.pause_speech()
+                log("game gate: reading silenced (game focused, no overlay)")
+        self.publish_state("gate")
+        return True
+
     def watch_orca(self):
         if self.enabled and not self.speech.alive() and self.speech.available():
             log("orca exited; restarting")
             self.speech.start(self.locale)
+            self.gate_allow = True
+            self.poll_game_focus()
             self.publish_state("service")
         return True
 
@@ -593,6 +694,7 @@ def main():
     Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE, bus_ready, acquired, lost)
     GLib.timeout_add(700, service.poll_request)
     GLib.timeout_add_seconds(3, service.watch_orca)
+    GLib.timeout_add(int(os.environ.get("FMD_SR_GATE_POLL_MS", "500")), service.poll_game_focus)
 
     def stop(*_):
         service.speech.stop()

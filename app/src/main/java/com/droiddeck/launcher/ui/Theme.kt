@@ -25,6 +25,7 @@ import android.content.Context
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.droiddeck.launcher.R
@@ -191,7 +192,7 @@ object Themes {
             ICON_BLUE, R.string.theme_icon_blue, R.string.theme_icon_blue_detail,
             background = Color(0xFF050608), surface = Color(0xFF0E1116), surfaceVariant = Color(0xFF161B23), line = Color(0xFF1F2630), line2 = Color(0xFF2A3340),
             onBackground = Color(0xFFF2F4F7), onSurfaceVariant = Color(0xFF8A93A0),
-            primary = Color(0xFF136CE0), primary2 = Color(0xFF0B4FB0), onPrimary = Color(0xFFFFFFFF), signal = Color(0xFF136CE0),
+            primary = Color(0xFF136CE0), primary2 = Color(0xFF0B4FB0), onPrimary = Color(0xFFFFFFFF), signal = Color(0xFF3384F2),
             good = Color(0xFF4CD37F),
         ),
         Palette(
@@ -227,18 +228,39 @@ val LocalPalette = staticCompositionLocalOf { Themes.byId(Themes.GRAPHITE) }
 
 val Palette.onSignal: Color get() = if (signal.luminance() > 0.18f) Color(0xFF03111F) else Color.White
 
+/**
+ * Every Material 3 colour role comes from the palette. Roles left unset fall back to Material's stock purple scheme,
+ * which showed through in AlertDialog containers (surfaceContainerHigh), file-manager bars (surfaceContainer), outlines
+ * and the battery banner (secondaryContainer), and stayed dark on the light White & Red theme.
+ */
+internal fun paletteColorScheme(p: Palette) = darkColorScheme(
+    primary = p.primary, onPrimary = p.onPrimary,
+    primaryContainer = p.primary.copy(alpha = 0.18f).compositeOver(p.surface), onPrimaryContainer = p.onBackground,
+    inversePrimary = p.primary2,
+    secondary = p.onSurfaceVariant, onSecondary = p.background,
+    secondaryContainer = p.surfaceVariant, onSecondaryContainer = p.onBackground,
+    tertiary = p.signal, onTertiary = p.onSignal,
+    tertiaryContainer = p.signal.copy(alpha = 0.18f).compositeOver(p.surface), onTertiaryContainer = p.onBackground,
+    background = p.background, onBackground = p.onBackground,
+    surface = p.surface, onSurface = p.onBackground,
+    surfaceVariant = p.surfaceVariant, onSurfaceVariant = p.onSurfaceVariant,
+    surfaceTint = p.primary,
+    inverseSurface = p.onBackground, inverseOnSurface = p.background,
+    error = p.error, onError = if (p.error.luminance() > 0.4f) Color(0xFF2A0000) else Color.White,
+    errorContainer = p.error.copy(alpha = 0.18f).compositeOver(p.surface), onErrorContainer = p.onBackground,
+    outline = p.line2, outlineVariant = p.line,
+    scrim = Color.Black,
+    surfaceBright = p.surfaceVariant, surfaceDim = p.background,
+    surfaceContainerLowest = p.background, surfaceContainerLow = p.surface,
+    surfaceContainer = p.surface, surfaceContainerHigh = p.surfaceVariant, surfaceContainerHighest = p.surfaceVariant,
+)
+
 @Composable
 fun DroidDeckTheme(theme: String? = null, appScale: Int = AppUiPrefs.DEFAULT_SCALE, content: @Composable () -> Unit) {
     val id = theme ?: SessionPrefs.theme(LocalContext.current)
     if (id == Themes.INNER_GAMER) InnerGamerHue(Themes.rgbSpeed)
     val p = Themes.byId(id)
-    val scheme = darkColorScheme(
-        primary = p.primary, onPrimary = p.onPrimary, secondary = p.onSurfaceVariant,
-        background = p.background, onBackground = p.onBackground,
-        surface = p.surface, onSurface = p.onBackground,
-        surfaceVariant = p.surfaceVariant, onSurfaceVariant = p.onSurfaceVariant,
-        error = p.error,
-    )
+    val scheme = paletteColorScheme(p)
     val baseDensity = LocalDensity.current
     val baseConfiguration = LocalConfiguration.current
     val density = remember(baseDensity, appScale) { scaledAppDensity(baseDensity, appScale) }

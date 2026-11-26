@@ -133,6 +133,7 @@ class SessionService : Service() {
             if (screenOn) resumeSteamSleepOnReturn()
             suspendAttemptFailed = false
             updateSuspendPolicy()
+            updateBatterySaver()
         }
     }
     private var displayListenerRegistered = false
@@ -181,8 +182,61 @@ class SessionService : Service() {
         if (on) resumeSteamSleepOnReturn()
         suspendAttemptFailed = false
         updateSuspendPolicy()
+        updateBatterySaver()
     }
     @Volatile private var sessionGen = 0
+
+    // Battery saver: when the screen is off during a running session, stop it after the configured
+    // grace delay so the device isn't kept awake running Steam/gamescope/FEX with the screen off.
+    private val batterySaverStop = Runnable {
+        if (SessionState.running && !screenOn && SessionPrefs.batterySaver(this)) {
+            Log.i(TAG, "battery saver: screen stayed off; stopping the session to save battery")
+            SessionPrefs.setBatterySaverStoppedPending(this, true)
+            runCatching {
+                SessionEvents.record("battery.session_stopped",
+                    mapOf("graceMinutes" to SessionPrefs.batterySaverGraceMinutes(this)))
+            }
+            stopSession(0)
+        }
+    }
+
+    private fun updateBatterySaver() {
+        mainHandler.removeCallbacks(batterySaverStop)
+        if (!screenOn && SessionState.running && SessionPrefs.batterySaver(this)) {
+            val delayMs = SessionPrefs.batterySaverGraceMinutes(this) * 60_000L
+            Log.i(TAG, "battery saver: screen off; stopping in ${delayMs}ms unless it returns")
+            mainHandler.postDelayed(batterySaverStop, delayMs)
+        }
+    }
+
+    // Background saver: when the app leaves the foreground (Home/Recents/app switch) while a session
+    // runs, stop it after a grace delay so Steam/gamescope/FEX stop heating the phone in the background.
+    // Transient hidden states (PiP, XR panel, a sign-in browser handoff) are excluded so they are not
+    // mistaken for the user leaving.
+    private val canBackgroundStop: Boolean
+        get() = !SessionState.pipActive && !xrActivityVisible && !signInHold &&
+            !browserHandoff.active(SystemClock.elapsedRealtime())
+
+    private val backgroundStopRun = Runnable {
+        if (SessionState.running && !activityVisible && SessionPrefs.backgroundStop(this) && canBackgroundStop) {
+            Log.i(TAG, "background saver: app stayed in the background; stopping the session to save battery")
+            SessionPrefs.setBatterySaverStoppedPending(this, true)
+            runCatching {
+                SessionEvents.record("battery.session_stopped_background",
+                    mapOf("graceSeconds" to SessionPrefs.backgroundStopGraceSeconds(this)))
+            }
+            stopSession(0)
+        }
+    }
+
+    private fun updateBackgroundStop() {
+        mainHandler.removeCallbacks(backgroundStopRun)
+        if (!activityVisible && SessionState.running && SessionPrefs.backgroundStop(this) && canBackgroundStop) {
+            val delayMs = SessionPrefs.backgroundStopGraceSeconds(this) * 1_000L
+            Log.i(TAG, "background saver: app backgrounded; stopping in ${delayMs}ms unless it returns")
+            mainHandler.postDelayed(backgroundStopRun, delayMs)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -252,6 +306,8 @@ class SessionService : Service() {
                 resumeSteamSleepOnReturn()
                 suspendAttemptFailed = false
                 updateSuspendPolicy()
+                updateBatterySaver()
+                updateBackgroundStop()
                 return START_NOT_STICKY
             }
             ACTION_ACTIVITY_DISPLAY -> {
@@ -272,6 +328,7 @@ class SessionService : Service() {
                 activityDisplayId = intent.getIntExtra(EXTRA_ACTIVITY_DISPLAY_ID, activityDisplayId)
                 suspendAttemptFailed = false
                 updateSuspendPolicy()
+                updateBackgroundStop()
                 return START_NOT_STICKY
             }
             ACTION_XR_ACTIVITY_VISIBLE -> {
@@ -1118,6 +1175,7 @@ class SessionService : Service() {
         components.add(bridge)
         guest.add("DD_VKBRIDGE=1")
         if (SessionPrefs.steamGpuCompositing(this)) guest.add("DD_STEAM_GPU_COMPOSITING=1")
+        guest.add("DD_STEAM_STARTUP_SOUND=" + if (SessionPrefs.steamStartupSound(this)) "1" else "0")
         SessionPrefs.linuxDriver(this).takeIf { it.isNotEmpty() }
             ?.let { runCatching { LinuxVulkanDriver.resolveIcdPath(this, it) }.getOrNull() }
             ?.let { guest.add("DD_VKBRIDGE_FALLBACK_ICD=$it") }
@@ -2237,6 +2295,9 @@ class SessionService : Service() {
             try {
                 if (stoppedGen != sessionGen || SessionState.running) {
                     Log.i(TAG, "session $stoppedGen finished stopping after a new one started")
+                    // LIFE-4: if a different service instance now owns the running session, this
+                    // instance's locks would otherwise leak until their 12 h timeout.
+                    if (lockOwner !== this) releaseLocks()
                     return@post
                 }
                 SessionState.suspended = false
@@ -2307,6 +2368,8 @@ class SessionService : Service() {
             return
         }
         completeNativeSleep()
+        mainHandler.removeCallbacks(batterySaverStop)
+        mainHandler.removeCallbacks(backgroundStopRun)
         val (ended, endedArch) = synchronized(stopLock) {
             if (gen != null && gen != sessionGen) return
             cancelQueuedSteamGame()
@@ -2440,6 +2503,7 @@ class SessionService : Service() {
 
 
     private fun acquireLocks() {
+        lockOwner = this
         try {
             if (wakeLock?.isHeld != true) {
                 val power = getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -2483,6 +2547,7 @@ class SessionService : Service() {
             Log.w(TAG, "releasing the wifi lock", t)
         }
         wifiLock = null
+        if (lockOwner === this) lockOwner = null
     }
 
 
@@ -2636,6 +2701,10 @@ class SessionService : Service() {
 
     companion object {
         private const val TAG = "SessionService"
+        // LIFE-4: which service instance currently owns the wake/wifi locks. An overlapping older
+        // instance whose stop finishes after a new instance started must release its OWN locks,
+        // or a non-reference-counted PARTIAL_WAKE_LOCK can stay held for its 12 h timeout.
+        @Volatile @JvmStatic private var lockOwner: SessionService? = null
         private const val TRACER_NICE = -6
         private const val MIC_RELEASE_TIMEOUT_MS = 5_000L
         private const val TU_DEBUG_SWITCH = "Download/droiddeck-tu-debug"
