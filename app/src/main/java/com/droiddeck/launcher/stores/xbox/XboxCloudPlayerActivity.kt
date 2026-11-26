@@ -1,5 +1,6 @@
 package com.droiddeck.launcher.stores.xbox
 
+import com.droiddeck.launcher.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -175,9 +176,9 @@ class XboxCloudPlayerActivity : ComponentActivity() {
         if (withButtons) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             (webUrl ?: intent.getStringExtra("webUrl"))?.let { url ->
-                row.addView(Button(this).apply { this.text = "Open in Microsoft's player"; setOnClickListener { startActivity(XboxCloudActivity.intent(this@XboxCloudPlayerActivity, url)); finish() } })
+                row.addView(Button(this).apply { this.text = getString(R.string.xbox_open_in_microsoft); setOnClickListener { startActivity(XboxCloudActivity.intent(this@XboxCloudPlayerActivity, url)); finish() } })
             }
-            row.addView(Button(this).apply { this.text = "Close"; setOnClickListener { finish() } })
+            row.addView(Button(this).apply { this.text = getString(R.string.xbox_close); setOnClickListener { finish() } })
             box.addView(row)
         }
         notice = box

@@ -8,13 +8,10 @@
 > and `CHANGES.md` for the full list of changes. The app name and id (`com.futuremagic.deck`)
 > are placeholders and can be changed before distribution.
 >
-> The original DroidDeck README follows unchanged.
+> The original DroidDeck README follows (its banner is replaced by Future Magic Deck's logo).
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="artwork/droiddeck-banner-dark.svg">
-    <img alt="DroidDeck" src="artwork/droiddeck-banner-light.svg" width="100%">
-  </picture>
+  <img alt="Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console" src="artwork/future-magic-deck-feature-graphic.png" width="100%">
 </p>
 
 DroidDeck brings the SteamOS experience to Android: Steam Gaming Mode, full Linux desktop, integration with GOG, Epic Games, Xbox, and other storefronts, Steam VR, and more!

@@ -21,8 +21,8 @@ object BootMovie {
     val PICKER_EXTENSIONS = listOf("webm", "mkv", "mp4", "mov", "m4v", "3gp")
 
     private val ASSETS = mapOf(
-        DROIDDECK_30 to "droiddeck-startup.webm",
-        DROIDDECK_60 to "droiddeck-startup-60.webm",
+        DROIDDECK_30 to "future-magic-deck-startup.webm",
+        DROIDDECK_60 to "future-magic-deck-startup-60.webm",
         SKIP to "skip-startup.webm",
     )
 

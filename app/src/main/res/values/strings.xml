@@ -4446,8 +4446,9 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 7</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 8</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
+    <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>
     <string name="background_stop_hint">When you leave Future Magic Deck (Home, Recents or switching apps) during a Steam session, it is shut down after a short wait so Steam, gamescope and FEX stop heating the phone in the background. Returning in time keeps it running.</string>
     <string name="background_grace">Wait before stopping in the background</string>
@@ -4456,4 +4457,18 @@
     <string name="controller_connected">%1$s connected</string>
     <string name="controller_disconnected">%1$s disconnected</string>
     <string name="controller_generic">Controller</string>
+    <!-- Xbox sign-in and cloud player screens (were hardcoded English; Future Magic Deck 0.1-test8). -->
+    <string name="xbox_update_webview">Update Android System WebView to sign in to Xbox.</string>
+    <string name="xbox_preparing">Preparing Microsoft sign-in…</string>
+    <string name="xbox_downloading">Downloading Xbox components…</string>
+    <string name="xbox_downloading_percent">Downloading Xbox components… %1$d%%</string>
+    <string name="xbox_download_failed">Couldn\'t download the Xbox components. Check your connection and try again.</string>
+    <string name="xbox_starting_helper">Starting the Xbox helper…</string>
+    <string name="xbox_waiting_helper">Waiting for the Xbox helper…</string>
+    <string name="xbox_opening_signin">Opening Microsoft sign-in…</string>
+    <string name="xbox_completing">Completing Microsoft sign-in…</string>
+    <string name="xbox_signin_failed">Microsoft sign-in did not complete.\nFailed while %1$s: %2$s</string>
+    <string name="xbox_signin_details">Details: %1$s</string>
+    <string name="xbox_open_in_microsoft">Open in Microsoft\'s player</string>
+    <string name="xbox_close">Close</string>
 </resources>

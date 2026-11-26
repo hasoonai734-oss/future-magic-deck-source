@@ -1,3 +1,16 @@
+# Future Magic Deck boot animation
+
+The bundled Steam startup movies are `app/src/main/assets/steam-startup/future-magic-deck-startup.webm`
+(1280×720, 30 fps) and `future-magic-deck-startup-60.webm` (60 fps): Future Magic Deck's dragon logo
+rising out of black with a purple glow and ring, then the name, over the original boot sound
+(VP8 + Opus). Render them from the repository root with:
+
+    python3 artwork/boot-animation-source/render_dragon.py 30 app/src/main/assets/steam-startup/future-magic-deck-startup.webm <previous movie or droiddeck-boot-sound.wav>
+    python3 artwork/boot-animation-source/render_dragon.py 60 app/src/main/assets/steam-startup/future-magic-deck-startup-60.webm <previous movie or droiddeck-boot-sound.wav>
+
+The rest of this file and `droiddeck-boot.html` / `render.py` describe upstream DroidDeck's
+split-D animation, kept for the soundtrack scripts; they no longer produce the bundled movies.
+
 # DroidDeck boot animation
 
 This source accompanies the Steam startup movies bundled by the app:

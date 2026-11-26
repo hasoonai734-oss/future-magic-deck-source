@@ -22,6 +22,49 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 8 (versionName `0.1-test8`, versionCode 26)
+
+Output APK: `future-magic-deck-0.1-test8.apk`. Full, signed (v1+v2+v3), non-debuggable
+debug-variant APK, built like Test 7 with the same signing key (installs as an update).
+
+### New logo: the dragon
+
+Future Magic Deck's own logo, approved by the owner, replaces DroidDeck's split-D mark
+everywhere it was drawn: a purple dragon with the UAE flag on its chest and wings, holding an
+original handheld console (`artwork/future-magic-deck-logo-source.jpg`; every icon is made from
+it by `tools/branding/make_logo.py`).
+
+- Launcher icon: new adaptive icon (dragon art inside the safe zone on a navy background), the
+  light launcher icon variant, a round icon (`android:roundIcon`), legacy square/round PNGs in
+  every density, and a monochrome layer for Android 13+ themed icons.
+- Notification icon (`ic_stat_session`, every foreground-service and status notification): a
+  white silhouette of the dragon's head, wings and the handheld instead of the D.
+- Loading screen: the D throbber is now the dragon logo breathing inside a turning ring (still
+  ring when the session ended, no motion when animations are off). Same in the desktop status bar.
+- Empty library: the bouncing D coin and its reveal are now the dragon (coin face and badge).
+- Performance HUD and stats strips/cards: the D mark is now the logo.
+- On-screen Steam touch controls: the Steam button and the menu header show the logo.
+- About (Settings): the logo is shown above the version, with a spoken description
+  ("Future Magic Deck logo: a purple dragon with the UAE flag…", Arabic too).
+- Steam startup (boot) movies: re-rendered with the dragon (30 and 60 fps, same sound) and
+  renamed `future-magic-deck-startup*.webm`.
+- `drawable-nodpi/logo.png`, README banner, store/feature graphics (`artwork/future-magic-deck-*`);
+  the DroidDeck banner/mark SVGs and social preview were removed.
+- Only the GPL attribution line in About still names DroidDeck, as the licence requires.
+
+### Arabic
+
+- Xbox sign-in and Xbox cloud player screens: their hardcoded English messages and buttons are
+  now string resources with Arabic translations.
+
+### Tests
+
+- New `LogoRenderTest`: draws the loading screen (English and Arabic), failed loading, empty
+  library, library, About and the launcher/round/light/notification/monochrome icons, and checks
+  the dragon is on screen and the About logo has its description.
+
+---
+
 ## Future Magic Deck 0.1 Test 7 (versionName `0.1-test7`, versionCode 25)
 
 Output APK: `future-magic-deck-0.1-test7.apk`. Full, signed (v1+v2+v3), non-debuggable

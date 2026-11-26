@@ -4298,8 +4298,9 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 7</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 8</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
+    <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>
     <string name="background_stop_hint">عند مغادرتك Future Magic Deck (الشاشة الرئيسية أو التطبيقات الأخيرة أو التبديل بين التطبيقات) أثناء جلسة ستيم، تُوقَف بعد انتظار قصير حتى يتوقف ستيم وgamescope وFEX عن تسخين الهاتف في الخلفية. والعودة في الوقت المناسب تبقيها قيد التشغيل.</string>
     <string name="background_grace">الانتظار قبل الإيقاف في الخلفية</string>
@@ -4551,4 +4552,18 @@
     <string name="onboarding_chip">جارٍ التجهيز · %1$d%% · %2$s</string>
     <string name="onboarding_button_getting_ready">جارٍ التجهيز · %1$d%%</string>
     <string name="onboarding_button_finish">إنهاء الإعداد · %1$d%%</string>
+    <!-- Arabic for the Xbox sign-in and cloud player screens (Future Magic Deck 0.1-test8). -->
+    <string name="xbox_update_webview">حدّث Android System WebView لتسجيل الدخول إلى Xbox.</string>
+    <string name="xbox_preparing">جارٍ تجهيز تسجيل الدخول إلى Microsoft…</string>
+    <string name="xbox_downloading">جارٍ تنزيل مكونات Xbox…</string>
+    <string name="xbox_downloading_percent">جارٍ تنزيل مكونات Xbox… %1$d%%</string>
+    <string name="xbox_download_failed">تعذّر تنزيل مكونات Xbox. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="xbox_starting_helper">جارٍ تشغيل مساعد Xbox…</string>
+    <string name="xbox_waiting_helper">بانتظار مساعد Xbox…</string>
+    <string name="xbox_opening_signin">جارٍ فتح صفحة تسجيل الدخول إلى Microsoft…</string>
+    <string name="xbox_completing">جارٍ إكمال تسجيل الدخول إلى Microsoft…</string>
+    <string name="xbox_signin_failed">لم يكتمل تسجيل الدخول إلى Microsoft.\nفشل أثناء %1$s: %2$s</string>
+    <string name="xbox_signin_details">التفاصيل: %1$s</string>
+    <string name="xbox_open_in_microsoft">افتح في مشغّل Microsoft</string>
+    <string name="xbox_close">إغلاق</string>
 </resources>

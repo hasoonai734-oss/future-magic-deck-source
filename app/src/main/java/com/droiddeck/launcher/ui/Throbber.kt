@@ -14,56 +14,61 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.droiddeck.launcher.R
+import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/**
+ * The loading mark: Future Magic Deck's dragon logo, breathing gently inside a ring whose arc
+ * chases round while [running]. Still (full ring, no motion) when stopped or animations are off.
+ */
 @Composable
 internal fun LogoThrobber(modifier: Modifier = Modifier, running: Boolean = true) {
-    val ink = MaterialTheme.colorScheme.onBackground
-    val ball = LocalPalette.current.signal
+    val track = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.14f)
+    val ring = LocalPalette.current.signal
+    val logo = ImageBitmap.imageResource(R.drawable.logo)
     val loop = rememberInfiniteTransition(label = "throbber")
         .animateFloat(0f, 1f, infiniteRepeatable(tween(LOOP_MS, easing = LinearEasing)), label = "loop")
     val still = !running || Motion.scale == 0f
-    val left = remember { Path() }
-    val right = remember { Path() }
-    Canvas(modifier.aspectRatio(LogoShape.WIDTH / LogoShape.HEIGHT)) {
+    Canvas(modifier.aspectRatio(1f)) {
         val p = if (still) 0f else loop.value
-        val bend = when {
-            p < 0.10f -> 0f
-            p < 0.24f -> Settle.transform((p - 0.10f) / 0.14f)
-            p < 0.76f -> 1f
-            p < 0.90f -> 1f - Settle.transform((p - 0.76f) / 0.14f)
-            else -> 0f
+        val w = size.width
+        val stroke = w * RING_STROKE
+        val inset = stroke / 2f
+        val ringSize = Size(w - stroke, w - stroke)
+        drawArc(track, 0f, 360f, false, Offset(inset, inset), ringSize, style = Stroke(stroke))
+        if (still) {
+            drawArc(ring.copy(alpha = 0.55f), 0f, 360f, false, Offset(inset, inset), ringSize, style = Stroke(stroke))
+        } else {
+            val sweep = 70f + 110f * Settle.transform(0.5f - 0.5f * cos(2f * PI.toFloat() * p))
+            val start = Turn.transform(p) * 360f * 2f - 90f
+            drawArc(ring, start, sweep, false, Offset(inset, inset), ringSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
-        val turn = if (p < 0.16f || p > 0.84f) 0f else Turn.transform((p - 0.16f) / 0.68f) * 360f
-        val ballScale = when {
-            p < 0.12f -> 1f
-            p < 0.30f -> 1f - 0.2f * Settle.transform((p - 0.12f) / 0.18f)
-            p < 0.70f -> 0.8f
-            p < 0.88f -> 0.8f + 0.2f * Settle.transform((p - 0.70f) / 0.18f)
-            else -> 1f
-        }
-        val s = size.width / LogoShape.WIDTH
-        fun px(x: Float, y: Float) = Offset((x - LogoShape.LEFT) * s, y * s)
-        val centre = px(LogoShape.CX, LogoShape.CY)
-        LogoShape.left(left, bend, ::px)
-        LogoShape.right(right, ::px)
-        rotate(turn, centre) {
-            drawPath(left, ink)
-            drawPath(right, ink)
-        }
-        drawCircle(ball, radius = LogoShape.BALL * s * ballScale, center = centre)
+        val breathe = if (still) 1f else 1f + 0.035f * sin(2f * PI.toFloat() * p)
+        val side = (w * LOGO_SHARE * breathe).roundToInt()
+        val at = ((w - side) / 2f).roundToInt()
+        drawImage(logo, dstOffset = IntOffset(at, at), dstSize = IntSize(side, side), filterQuality = FilterQuality.High)
     }
 }
 
-internal fun throbberBall(bounds: androidx.compose.ui.geometry.Rect): Pair<Offset, Float> {
-    val s = bounds.width / LogoShape.WIDTH
-    return Offset(bounds.left + (LogoShape.CX - LogoShape.LEFT) * s, bounds.top + LogoShape.CY * s) to LogoShape.BALL * s
-}
+/** Where the loading screen's flood starts: the middle of the logo. */
+internal fun throbberBall(bounds: androidx.compose.ui.geometry.Rect): Pair<Offset, Float> =
+    bounds.center to bounds.width * LOGO_SHARE * 0.32f
 
+private const val RING_STROKE = 0.045f
+private const val LOGO_SHARE = 0.66f
 private const val LOOP_MS = 1900
 private val Settle = CubicBezierEasing(0.5f, 0f, 0.3f, 1f)
 private val Turn = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)

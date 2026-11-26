@@ -154,6 +154,9 @@ internal fun BatterySaverStoppedBanner(modifier: Modifier = Modifier) {
 @Composable
 internal fun AboutSettingsGroup() {
     SettingsGroup(stringResource(R.string.about_group)) {
+        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+            BrandLogoImage(96.dp, contentDescription = stringResource(R.string.about_logo_desc))
+        }
         SettingsRow(stringResource(R.string.about_version), stringResource(R.string.about_attribution)) {}
     }
 }

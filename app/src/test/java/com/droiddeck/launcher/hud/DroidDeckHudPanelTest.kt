@@ -332,7 +332,9 @@ class DroidDeckHudPanelTest {
             val y = mark.centerY().toInt()
             assertEquals(first.width, second.width)
             assertEquals(first.height, second.height)
-            assertTrue("the mark orb follows the current theme", first.getPixel(x, y) != second.getPixel(x, y))
+            // Future Magic Deck: the mark is the dragon logo (not a themed orb), drawn the same in every theme.
+            assertTrue("the logo is drawn in the header", android.graphics.Color.alpha(first.getPixel(x, y)) > 0)
+            assertEquals("the logo does not change with the theme", first.getPixel(x, y), second.getPixel(x, y))
             assertEquals(View.LAYER_TYPE_NONE, view.layerType)
         } finally {
             SessionPrefs.setTheme(app, oldTheme)

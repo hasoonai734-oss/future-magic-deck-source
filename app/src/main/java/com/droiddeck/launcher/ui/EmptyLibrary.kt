@@ -25,7 +25,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.droiddeck.launcher.R
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
@@ -278,6 +285,7 @@ private fun Mark(clock: MarkClock) {
     val bg = pal.background
     val slabEdge = lerp(bg, ink, 0.4f)
     val rim = lerp(bg, pal.signal, 0.55f)
+    val logo = ImageBitmap.imageResource(R.drawable.logo)
     val left = remember { Path() }
     val right = remember { Path() }
     val piece = remember { Path() }
@@ -320,29 +328,30 @@ private fun Mark(clock: MarkClock) {
             if (since in 0f..REVEAL_MS) {
                 val fade = 1f - clamp01((since - REVEAL_FADE_FROM) / (REVEAL_MS - REVEAL_FADE_FROM))
                 val fill = Out.transform(clamp01((since - REVEAL_FILL_FROM) / REVEAL_FILL_MS)) * fade
+                val side = f.height
+                val corner = CornerRadius(side * LOGO_CORNER)
                 if (fill > 0f) {
                     val lift = 8f * k * (1f - fill / fade)
                     val edge = 5f * f.s
-                    LogoShape.left(left, 0f) { x, y -> f.px(x, y) + Offset(0f, lift + edge) }
-                    LogoShape.right(right) { x, y -> f.px(x, y) + Offset(0f, lift + edge) }
-                    drawPath(left, slabEdge.copy(alpha = fill))
-                    drawPath(right, slabEdge.copy(alpha = fill))
-                    LogoShape.left(left, 0f) { x, y -> f.px(x, y) + Offset(0f, lift) }
-                    LogoShape.right(right) { x, y -> f.px(x, y) + Offset(0f, lift) }
-                    drawPath(left, ink.copy(alpha = fill))
-                    drawPath(right, ink.copy(alpha = fill))
+                    val topLeft = f.centre - Offset(side / 2f, side / 2f)
+                    drawRoundRect(slabEdge.copy(alpha = fill), topLeft + Offset(0f, lift + edge), Size(side, side), corner)
+                    clipPath(logoClip(piece, topLeft + Offset(0f, lift), side)) {
+                        drawImage(
+                            logo, dstOffset = IntOffset((topLeft.x).toInt(), (topLeft.y + lift).toInt()),
+                            dstSize = IntSize(side.toInt(), side.toInt()), alpha = fill, filterQuality = FilterQuality.High,
+                        )
+                    }
                 }
                 val drawn = TraceEase.transform(clamp01(since / TRACE_DRAW_MS))
                 val alpha = (if (since < TRACE_DRAW_MS) 1f else 1f - (since - TRACE_DRAW_MS) / TRACE_FADE_MS).coerceIn(0f, 1f) * fade
                 if (alpha > 0f) {
-                    LogoShape.left(left, 0f, f::px)
-                    LogoShape.right(right, f::px)
-                    for (half in listOf(left, right)) {
-                        measure.setPath(half, false)
-                        piece.reset()
-                        measure.getSegment(0f, measure.length * drawn, piece, true)
-                        drawPath(piece, pal.signal.copy(alpha = alpha), style = Stroke(3f * f.s))
+                    val outline = Path().apply {
+                        addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(f.centre, side / 2f), corner))
                     }
+                    measure.setPath(outline, false)
+                    left.reset()
+                    measure.getSegment(0f, measure.length * drawn, left, true)
+                    drawPath(left, pal.signal.copy(alpha = alpha), style = Stroke(3f * f.s))
                 }
             }
 
@@ -383,7 +392,7 @@ private fun Mark(clock: MarkClock) {
                 val turn = 720f * FlipEase.transform(clamp01((t - 1290f) / 760f))
                 translate(0f, rise * k + bob) {
                     scale(grow * sq.first, grow * sq.second, f.centre) {
-                        coin(f.centre, f.ball, f.ball * 2f * 0.061f, turn, pal.signal.copy(alpha = shown), rim.copy(alpha = shown))
+                        coin(f.centre, f.ball, f.ball * 2f * 0.061f, turn, logo, shown, rim.copy(alpha = shown), piece)
                     }
                 }
             }
@@ -396,7 +405,17 @@ private fun Mark(clock: MarkClock) {
     }
 }
 
-private fun DrawScope.coin(c: Offset, r: Float, thick: Float, deg: Float, face: Color, rim: Color) {
+/** The rounded-square outline of the logo, [side] wide at [topLeft], built into [into]. */
+private fun logoClip(into: Path, topLeft: Offset, side: Float): Path = into.apply {
+    reset()
+    addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(topLeft, Size(side, side)), CornerRadius(side * LOGO_CORNER)))
+}
+
+/** The logo's corner radius as a share of its side (tools/branding/make_logo.py). */
+private const val LOGO_CORNER = 0.205f
+
+/** A coin of radius [r] turned [deg] about its vertical axis: the dragon logo on its face, [rim] on its edge. */
+private fun DrawScope.coin(c: Offset, r: Float, thick: Float, deg: Float, face: ImageBitmap, alpha: Float, rim: Color, clip: Path) {
     val a = Math.toRadians(deg.toDouble())
     val cs = cos(a).toFloat()
     val half = thick / 2 * sin(a).toFloat()
@@ -407,5 +426,18 @@ private fun DrawScope.coin(c: Offset, r: Float, thick: Float, deg: Float, face: 
         drawRect(rim, Offset(min(c.x - half, c.x + half), c.y - r), Size(abs(2 * half), 2 * r))
     }
     val fx = c.x + if (cs >= 0f) half else -half
-    drawOval(face, Offset(fx - rx, c.y - r), Size(2 * rx, 2 * r))
+    if (rx < 0.5f) return
+    clip.reset()
+    clip.addOval(Rect(Offset(fx - rx, c.y - r), Size(2 * rx, 2 * r)))
+    clipPath(clip) {
+        // The face shows the logo's middle (a circle inside its rounded square), squeezed as the coin turns.
+        scale(abs(cs).coerceAtLeast(0.01f), 1f, Offset(fx, c.y)) {
+            val side = (2 * r / COIN_SHARE).toInt()
+            drawImage(face, dstOffset = IntOffset((fx - side / 2f).toInt(), (c.y - side / 2f).toInt()),
+                dstSize = IntSize(side, side), alpha = alpha, filterQuality = FilterQuality.Medium)
+        }
+    }
 }
+
+/** The coin's diameter as a share of the logo: the dragon's face and the handheld. */
+private const val COIN_SHARE = 0.86f

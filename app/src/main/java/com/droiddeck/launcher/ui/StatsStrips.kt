@@ -32,10 +32,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -48,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.droiddeck.launcher.R
-import com.droiddeck.launcher.hud.DroidDeckMark
 import com.droiddeck.launcher.hud.FrameStats
 import com.droiddeck.launcher.hud.HudMetrics
 import com.droiddeck.launcher.session.StatsStrip
@@ -88,15 +84,10 @@ internal class History(private val capacity: Int) {
     }
 }
 
-private val MARK_RATIO = DroidDeckMark.widthFor(1f)
-
+/** Future Magic Deck's dragon logo, [height] tall (it is square). Decorative: the strips' text says what they show. */
 @Composable
-internal fun DroidDeckLogo(height: Dp, modifier: Modifier = Modifier, body: Color = Color.White, orb: Color = LocalPalette.current.primary) {
-    Canvas(modifier.size(height * MARK_RATIO, height)) {
-        val b = body.toArgb()
-        val o = orb.toArgb()
-        drawIntoCanvas { DroidDeckMark.draw(it.nativeCanvas, 0f, 0f, size.height, b, o) }
-    }
+internal fun DroidDeckLogo(height: Dp, modifier: Modifier = Modifier) {
+    BrandLogoImage(height, modifier)
 }
 
 @Composable
@@ -141,7 +132,7 @@ internal fun StatsCard(title: String?, modifier: Modifier = Modifier, content: @
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (title != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            DroidDeckLogo(12.dp, body = MaterialTheme.colorScheme.onSurfaceVariant)
+            DroidDeckLogo(12.dp)
             if (title.isNotEmpty()) Text(title.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = pal.primary, letterSpacing = 0.6.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

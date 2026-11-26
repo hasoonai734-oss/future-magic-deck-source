@@ -52,3 +52,26 @@ Not changed (needs Hussain's decision): launcher icon / loading-screen D mark ar
 - /workspace/future-magic-deck-0.1-test7.apk 171246870 bytes, sha256 ea41ad21296c141d77537d95bf3528cee188885dcf326dff8c67aead429bad69
 - Deleted /workspace/future-magic-deck-0.1-test6.apk (still on GitHub release v0.1-test6).
 - GitHub release v0.1-test7 NOT created by this executor (external publish; /var/tmp/fmd/bin/gh is a shim). Command handed to parent.
+
+## 18:30 (Asia/Dubai) test8 started: dragon logo + Steam language
+- Logo source copied to /workspace/fmd-visual-audit/logo/dragon-src.jpg
+- Logo places found: mipmap ic_launcher fg/bg (+_light), drawable-nodpi/logo.png, ic_stat_session.xml (D mark),
+  hud/DroidDeckMark.kt (HUD + StatsStrips DroidDeckLogo), ui/Throbber.kt LogoThrobber (loading screen D),
+  ui/EmptyLibrary.kt Mark (LogoShape slab reveal), input/SteamTouchControls.kt drawMark (MARK_D), steam-startup/droiddeck-startup*.webm boot movies,
+  artwork/*.svg, boot-animation-source.
+- Steam-language change was requested then CANCELLED (18:28); edits reverted, Steam still follows app language.
+- 18:45 done so far: tools/branding/make_logo.py generated mipmaps (fg/bg/_light, legacy ic_launcher.png, ic_launcher_round.png), logo.png,
+  artwork/future-magic-deck-{icon-512,feature-graphic,social-preview}.png; ic_stat_session.xml + drawable/ic_launcher_monochrome.xml (dragon+handheld silhouette);
+  anydpi-v26 ic_launcher/_round/_light with <monochrome>; manifest roundIcon. Code: ui/BrandLogo.kt (new), hud/DroidDeckMark.kt -> bitmap,
+  HUD callers, StatsStrips DroidDeckLogo -> image, Throbber LogoThrobber (logo+ring), EmptyLibrary slab/coin -> logo, SteamTouchControls drawMark -> logo.
+  Boot movies re-rendered (artwork/boot-animation-source/render_dragon.py) and renamed future-magic-deck-startup{,-60}.webm (BootMovie ASSETS).
+  About: logo image + about_logo_desc (en/ar). Version 0.1-test8/26, about_version Test 8.
+- TODO: artwork svgs/README, Xbox Arabic, compile + tests + render, CHANGES, build, sign, release.
+- 19:05 compile OK; running LogoRenderTest + regression tests (/tmp/logotest.log)
+- 19:25 LogoRenderTest renders OK (app/build/logo-render); fixed HUD test (mark no longer themed), throbber logo 0.66, bat-wing silhouette. Next: rerun focused tests, then full suite.
+- 19:17 focused tests fixed; full suite running (/tmp/fulltest8.log)
+- 19:20 interrupted; full suite still running (gradle pid alive), SteamLanguage untouched (ar->arabic kept)
+- 19:27 full suite: 5314 tests, 5001 run, 313 skipped, 0 failures, 0 errors. Building APK (/tmp/build8.log)
+- 19:33 build OK (check_session_assets OK). APK zipaligned, v2/v3 signer a40da80a...5dc (same as test7), aapt2: com.futuremagic.deck 26 / 0.1-test8, no debuggable,
+  adaptive icon has monochrome, roundIcon set, about_version Test 8. /workspace/future-magic-deck-0.1-test8.apk 172056414 bytes
+  sha256 091a5629651baabd63ffd2ca85cc704c841bfbb532502da894bee7371aefb7a9. Next: commit, release.

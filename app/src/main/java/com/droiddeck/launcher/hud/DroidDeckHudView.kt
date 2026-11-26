@@ -1057,7 +1057,7 @@ class DroidDeckHudView(context: Context) : View(context) {
         }
         headerMark?.let {
             if (stripRect != null && layerType != LAYER_TYPE_SOFTWARE) drawCachedMark(canvas, it)
-            else DroidDeckMark.draw(canvas, it.left, it.top, it.height(), blend(colValue), accent)
+            else DroidDeckMark.draw(context, canvas, it.left, it.top, it.height(), Color.alpha(blend(colValue)))
         }
         headerWordmark?.let { WordmarkArt.draw(canvas, it.left, it.top, it.height(), blend(colValue), accent) }
 
@@ -1116,7 +1116,7 @@ class DroidDeckHudView(context: Context) : View(context) {
         var bitmap = cachedMarkBitmap
         if (bitmap == null || key != cachedMarkKey) {
             bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            DroidDeckMark.draw(Canvas(bitmap), 0f, 0f, h.toFloat(), blend(colValue), accent)
+            DroidDeckMark.draw(context, Canvas(bitmap), 0f, 0f, h.toFloat(), Color.alpha(blend(colValue)))
             cachedMarkBitmap = bitmap
             cachedMarkKey = key
         }
@@ -1242,7 +1242,7 @@ class DroidDeckHudView(context: Context) : View(context) {
         canvas.drawRoundRect(rect.left + h, rect.top + h, rect.right - h, rect.bottom - h, r, r, strokePaint)
         val markH = rect.height() * 0.6f
         val markW = DroidDeckMark.widthFor(markH)
-        DroidDeckMark.draw(canvas, rect.centerX() - markW / 2f, rect.centerY() - markH / 2f, markH, blend(colValue), accent)
+        DroidDeckMark.draw(context, canvas, rect.centerX() - markW / 2f, rect.centerY() - markH / 2f, markH, Color.alpha(blend(colValue)))
     }
 
     internal var passesTouchAt: ((rawX: Float, rawY: Float) -> Boolean)? = null
