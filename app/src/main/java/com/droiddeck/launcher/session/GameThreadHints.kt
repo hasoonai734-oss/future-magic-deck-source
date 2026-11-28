@@ -27,7 +27,7 @@ object GameThreadHints {
     private const val PACE_TOLERANCE = 0.08
 
     private val NOT_GAMES = setOf("steam", "steamwebhelper")
-    private val SOCS = setOf("CQ8725S", "SM8750")
+    private val SOCS = setOf("CQ8725S", "SM8750", "SM8750P")
 
     private var worker: Thread? = null
 
@@ -39,7 +39,7 @@ object GameThreadHints {
     fun start(context: Context): String {
         if (!SessionPrefs.gameThreadHints(context)) return "game thread hints: off"
         if (SessionPrefs.powerSaving(context)) return "game thread hints: off (power saving mode)"
-        if (Build.VERSION.SDK_INT < 31 || !supported(Build.SOC_MODEL)) return "game thread hints: Snapdragon 8 Elite only"
+        if (Build.VERSION.SDK_INT < 31 || !supported(SocNames.model())) return "game thread hints: Snapdragon 8 Elite only"
         val hm = context.getSystemService(PerformanceHintManager::class.java)
             ?: return "game thread hints: no PerformanceHintManager"
         val pm = context.getSystemService(PowerManager::class.java)
