@@ -119,6 +119,8 @@ object SessionFiles {
             "usr/local/bin/droiddeck-steam-compat" to "usr/local/bin/droiddeck-steam-compat",
             "usr/local/bin/droiddeck-steam-taskset" to "usr/local/libexec/droiddeck-steam/taskset",
             "usr/local/bin/droiddeck-fex" to "usr/local/bin/droiddeck-fex",
+            "usr/local/bin/droiddeck-box64-install" to "usr/local/bin/droiddeck-box64-install",
+            "usr/local/bin/droiddeck-rootfs-prune" to "usr/local/bin/droiddeck-rootfs-prune",
             "libddsession.so" to "usr/local/lib/libddsession.so",
             "libfakeinput.so" to "usr/local/lib/libfakeinput.so",
             "libddfastpath.so" to "usr/local/lib/libddfastpath.so",
