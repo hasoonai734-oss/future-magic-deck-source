@@ -414,6 +414,7 @@ internal fun SetupPanel(
                         }
                         SettingsGroup(stringResource(R.string.setup_runtime)) { runtimeCheck(false) }
                         // Future Magic Deck: accessibility-first additions, kept next to the account check.
+                        DeviceModeSettingsGroup()
                         ScreenReaderSettingsGroup()
                         PowerStartupSettingsGroup()
                         ThermalSettingsGroup()

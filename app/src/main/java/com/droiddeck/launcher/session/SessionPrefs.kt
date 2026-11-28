@@ -986,6 +986,35 @@ object SessionPrefs {
     }
 
     fun gameCpus(context: Context): String = prefs(context).getString("gameCpus", "").orEmpty()
+    /** The player's own game-core choice, else Tensor mode's mid+big cores, else none (Test 13). */
+    fun effectiveGameCpus(context: Context): String {
+        gameCpus(context).takeIf { it.isNotEmpty() }?.let { return it }
+        if (deviceMode(context) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return ""
+        return com.droiddeck.launcher.gpu.TensorMitigations.formatCores(
+            com.droiddeck.launcher.gpu.TensorMitigations.performanceCores(
+                com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild().generation, com.droiddeck.launcher.core.CpuCores.all.size,
+            ),
+        )
+    }
+    /** Future Magic Deck device profile: Snapdragon (default) or the opt-in experimental Tensor mode (Test 13). */
+    fun deviceMode(context: Context): com.droiddeck.launcher.gpu.DeviceMode =
+        com.droiddeck.launcher.gpu.DeviceMode.parse(prefs(context).getString("deviceMode", null))
+    fun setDeviceMode(context: Context, mode: com.droiddeck.launcher.gpu.DeviceMode) =
+        prefs(context).edit().putString("deviceMode", mode.key).apply()
+    fun tensorPlan(context: Context): com.droiddeck.launcher.gpu.TensorMitigations.TensorPlan {
+        if (deviceMode(context) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return com.droiddeck.launcher.gpu.TensorMitigations.TensorPlan.INACTIVE
+        val page = runCatching { android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE) }.getOrDefault(0L)
+        val ramMb = runCatching {
+            val am = context.getSystemService(android.app.ActivityManager::class.java)
+            val info = android.app.ActivityManager.MemoryInfo()
+            am.getMemoryInfo(info)
+            (info.totalMem / (1024 * 1024)).toInt()
+        }.getOrDefault(0)
+        return com.droiddeck.launcher.gpu.TensorMitigations.plan(
+            com.droiddeck.launcher.gpu.DeviceMode.TENSOR, com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild().generation,
+            page, com.droiddeck.launcher.core.CpuCores.all.size, ramMb, android.os.Build.VERSION.SDK_INT,
+        )
+    }
 
     fun setGameCpus(context: Context, list: String) {
         prefs(context).edit().putString("gameCpus", list).apply()

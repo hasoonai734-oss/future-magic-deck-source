@@ -4298,7 +4298,7 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 12</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 13</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
     <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>
@@ -4644,4 +4644,15 @@
     <string name="onboarding_install_recommended">ثبّت الموصى به</string>
     <string name="onboarding_install_recommended_hint">يثبّت Proton الخاص بنا لـ ARM64 وبيئة Steam Linux Runtime 3.0 (sniper).</string>
     <string name="onboarding_skip_proton">تخطَّ حالياً</string>
+    <string name="device_mode_group">وضع الجهاز</string>
+    <string name="device_mode_hint">وضع سناب دراغون هو الطريق العادي لجوالات Adreno. وضع تنسر طريق تجريبي لجوالات جوجل بكسل. التطبيق ما يحوّل لحالِه.</string>
+    <string name="device_mode_page_16k">هذا الجوال يستخدم صفحات ذاكرة 16 كيلوبايت. برنامج FEX قد يفشل أو يصير غير ثابت؛ وضع تنسر يفضّل Box64 إلا إذا اخترت FEX بنفسك.</string>
+    <string name="device_mode_page_4k">هذا الجوال يستخدم صفحات ذاكرة 4 كيلوبايت، وFEX يدعمها.</string>
+    <string name="device_mode_recommend_snapdragon">هذا الجهاز يبدو إنه بمعالج سناب دراغون. تقدر ترجع لوضع سناب دراغون إذا تبي، بس التحويل ما يصير لحالِه.</string>
+    <string name="device_mode_recommend_tensor">هذا الجهاز يبدو إنه بمعالج تنسر. تقدر تحوّل لوضع تنسر إذا تبي، بس التحويل ما يصير لحالِه.</string>
+    <string name="device_mode_snapdragon">وضع سناب دراغون</string>
+    <string name="device_mode_tensor">وضع تنسر</string>
+    <string name="device_mode_tensor_note">وضع تجريبي. المطوّر ما جرّب هذا الوضع على هواتف جوجل بكسل، ولا زال تحت التطوير.</string>
+    <string name="device_mode_tensor_pvr_note">على بكسل 10 و11، إذا اللعبة ما تقدر تشغّل Proton، خلّ خيار «التشغيل بدون proot» مطفي. بعض ألعاب Direct3D 11 لين الحين تظهر بلون مسطّح أو وميض، إلى أن ينضاف إصلاح تعريف باور في آر.</string>
+    <string name="device_mode_title">وضع الجهاز</string>
 </resources>

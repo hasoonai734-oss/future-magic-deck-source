@@ -1165,7 +1165,7 @@ class SessionService : Service() {
         if (clientPinned) {
             guest.add("DD_CLIENT_CPUS=" + CpuCores.listOrAll(SessionPrefs.clientCpus(this)))
         }
-        CpuCores.gameLaunchList(SessionPrefs.gameCpus(this), clientPinned)
+        CpuCores.gameLaunchList(SessionPrefs.effectiveGameCpus(this), clientPinned)
             .takeIf { it.isNotEmpty() }?.let { guest.add("DD_GAME_CPUS=$it") }
     }
 

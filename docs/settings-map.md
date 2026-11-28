@@ -9,6 +9,7 @@ Links of the form `droiddeck://settings/<section>` open a Settings section direc
 | Setting | Where | Also matches |
 | --- | --- | --- |
 | Linux runtime | Settings › Overview (`droiddeck://settings/overview`) | ubuntu, linux, repair, update |
+| Device mode | Settings › Overview (`droiddeck://settings/overview`) | tensor, pixel, snapdragon, adreno, mali, powervr, device mode |
 | Child-process limit | Settings › Overview (`droiddeck://settings/overview`) | phantom, process, killed, background |
 | Steam account | Settings › Overview (`droiddeck://settings/overview`) | steam, login, sign in |
 | Steam screen reader | Settings › Overview (`droiddeck://settings/overview`) | screen reader, accessibility, orca, speech, blind, talkback, jieshuo, voice |

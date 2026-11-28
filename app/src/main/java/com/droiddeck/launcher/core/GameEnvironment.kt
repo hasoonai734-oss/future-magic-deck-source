@@ -60,8 +60,12 @@ object GameEnvironment {
         return withScopeValue(config, scope, GAME_RESOLUTION, choice?.let(GameResolution::format))
     }
 
-    fun effective(config: Config, preset: String, scope: String, forceSsbs: Boolean = false): Map<String, String?> =
-        defaults(preset, forceSsbs) + config.shared + if (scope.isEmpty()) emptyMap() else config.games[scope].orEmpty()
+    /** [tensorEnv] (Tensor mode, Test 13) sits under the defaults' user-facing values and never overrides the player's. */
+    fun effective(config: Config, preset: String, scope: String, forceSsbs: Boolean = false, tensorEnv: Map<String, String> = emptyMap()): Map<String, String?> {
+        var base: Map<String, String?> = defaults(preset, forceSsbs)
+        if (tensorEnv.isNotEmpty()) base = com.droiddeck.launcher.gpu.TensorMitigations.underlay(base, tensorEnv)
+        return base + config.shared + if (scope.isEmpty()) emptyMap() else config.games[scope].orEmpty()
+    }
 
     fun hasOverride(config: Config, scope: String, name: String): Boolean =
         scope.isNotEmpty() && config.entries(scope).containsKey(name)

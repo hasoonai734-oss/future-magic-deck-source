@@ -3205,6 +3205,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     private fun heatCap(): Int = com.droiddeck.launcher.session.ThermalPolicy.extraCap(
         steamUiFocused, SessionPrefs.steamUiFpsCap(this), thermal.status, SessionPrefs.powerSaving(this), thermal.smartCap(),
+        SessionPrefs.tensorPlan(this).thermalGameCap,
     )
 
     private fun pacingFpsLimit(hz: Float): Int = com.droiddeck.launcher.session.ThermalPolicy.pacingLimit(outputFpsLimit(), heatCap(), hz)

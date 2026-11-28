@@ -4446,7 +4446,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 12</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 13</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>
@@ -4549,4 +4549,15 @@
     <string name="onboarding_install_recommended">Install recommended</string>
     <string name="onboarding_install_recommended_hint">Installs our ARM64 Proton and Steam Linux Runtime 3.0 (sniper).</string>
     <string name="onboarding_skip_proton">Skip for now</string>
+    <string name="device_mode_group">Device mode</string>
+    <string name="device_mode_hint">Snapdragon mode is the normal path for Adreno phones. Tensor mode is an experimental path for Google Pixel phones. The app never switches by itself.</string>
+    <string name="device_mode_page_16k">This phone uses 16 KB memory pages. FEX may fail or be unreliable; Tensor mode prefers Box64 unless you pick FEX yourself.</string>
+    <string name="device_mode_page_4k">This phone uses 4 KB memory pages, which FEX supports.</string>
+    <string name="device_mode_recommend_snapdragon">This phone looks like a Snapdragon device. You can switch back to Snapdragon mode if you want. The app will not switch automatically.</string>
+    <string name="device_mode_recommend_tensor">This phone looks like a Tensor device. You can switch to Tensor mode if you want. The app will not switch automatically.</string>
+    <string name="device_mode_snapdragon">Snapdragon mode</string>
+    <string name="device_mode_tensor">Tensor mode</string>
+    <string name="device_mode_tensor_note">Experimental. The developer has not tested this mode on Google Pixel phones, and it is still under development.</string>
+    <string name="device_mode_tensor_pvr_note">On Pixel 10 and 11, if a game fails to start Proton, leave “Run without proot” off. Some Direct3D 11 games still show a flat or flashing colour until a PowerVR driver fix is included.</string>
+    <string name="device_mode_title">Device mode</string>
 </resources>

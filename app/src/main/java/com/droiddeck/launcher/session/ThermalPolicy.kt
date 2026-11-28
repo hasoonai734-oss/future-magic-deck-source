@@ -27,8 +27,9 @@ object ThermalPolicy {
 
     fun combine(vararg caps: Int): Int = caps.filter { it > 0 }.minOrNull() ?: 0
 
-    fun extraCap(steamUiFocused: Boolean, steamUiFps: Int, thermalStatus: Int, powerSaving: Boolean, smartCap: Int): Int =
-        combine(if (steamUiFocused) steamUiFps else 0, statusCap(thermalStatus), if (powerSaving) POWER_SAVING_FPS else 0, smartCap)
+    /** [tensorCap] is Tensor mode's game cap (Test 13); it never changes the saved Power saving / Smart thermal switches. */
+    fun extraCap(steamUiFocused: Boolean, steamUiFps: Int, thermalStatus: Int, powerSaving: Boolean, smartCap: Int, tensorCap: Int = 0): Int =
+        combine(if (steamUiFocused) steamUiFps else 0, statusCap(thermalStatus), if (powerSaving) POWER_SAVING_FPS else 0, smartCap, tensorCap)
 
     /** GPU boost only while nothing is holding the phone back. */
     fun boostAllowed(steamUiFocused: Boolean, thermalStatus: Int, powerSaving: Boolean, smartLevel: Int): Boolean =

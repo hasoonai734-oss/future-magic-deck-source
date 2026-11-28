@@ -11,6 +11,10 @@ object SocNames {
         "SM8975" to "Snapdragon 8 Elite Extreme Gen 6",
         "SM7325" to "Snapdragon 778G", "SM7450" to "Snapdragon 7 Gen 1", "SM7550" to "Snapdragon 7 Gen 3",
         "SM6375" to "Snapdragon 695",
+        // Google Tensor (Future Magic Deck Test 13, for the Tensor device mode)
+        "GS101" to "Google Tensor G1", "S5P9845" to "Google Tensor G1", "GS201" to "Google Tensor G2", "S5P9855" to "Google Tensor G2",
+        "GS301" to "Google Tensor G3", "S5P9865" to "Google Tensor G3", "GS401" to "Google Tensor G4", "S5P9875" to "Google Tensor G4",
+        "GS501" to "Google Tensor G5", "GS601" to "Google Tensor G6",
     )
 
     private val PLATFORMS = mapOf(

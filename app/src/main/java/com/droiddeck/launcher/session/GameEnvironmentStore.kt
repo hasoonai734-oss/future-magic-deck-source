@@ -118,26 +118,30 @@ object GameEnvironmentStore {
         config: GameEnvironment.Config = read(context),
         gameDebugLogsOverride: Boolean? = null,
     ) {
-        val resolved = config.copy(shared = GameEnvironment.defaults(SessionPrefs.fexPreset(context), SessionPrefs.forceSsbs(context)) + config.shared)
+        val defaults = GameEnvironment.defaults(SessionPrefs.fexPreset(context), SessionPrefs.forceSsbs(context))
+        // Test 13: Tensor mode's environment goes under the defaults; the player's own values still win.
+        val tensor = SessionPrefs.tensorPlan(context)
+        val shared = if (tensor.active) com.droiddeck.launcher.gpu.TensorMitigations.underlay(defaults, tensor.environment) + config.shared
+            else defaults + config.shared
+        val resolved = config.copy(shared = shared)
         val json = encode(resolved)
-        val dxvk = TextureFiltering.dxvkOptions(
+        var dxvk = TextureFiltering.dxvkOptions(
             SessionPrefs.textureAnisotropy(context), SessionPrefs.textureLodBias(context),
             TextureFiltering.autoLodBias(SessionState.upscaleRatio),
         )
+        if (tensor.active) dxvk = com.droiddeck.launcher.gpu.TensorMitigations.mergeDxvk(dxvk, tensor.dxvkConfig)
         if (dxvk.isNotEmpty()) json.put(DXVK_CONFIG, dxvk)
         val autoBias = TextureFiltering.autoLodBias(SessionState.upscaleRatio)
         val generalAnisotropy = SessionPrefs.textureAnisotropy(context)
         val generalLodBias = SessionPrefs.textureLodBias(context)
         val gameDxvk = JSONObject()
         SessionPrefs.gameTextureFiltering(context).forEach { (scope, choice) ->
-            gameDxvk.put(
-                scope,
-                TextureFiltering.dxvkOptions(
-                    choice.anisotropy ?: generalAnisotropy,
-                    choice.lodBias ?: generalLodBias,
-                    autoBias,
-                ),
+            val options = TextureFiltering.dxvkOptions(
+                choice.anisotropy ?: generalAnisotropy,
+                choice.lodBias ?: generalLodBias,
+                autoBias,
             )
+            gameDxvk.put(scope, if (tensor.active) com.droiddeck.launcher.gpu.TensorMitigations.mergeDxvk(options, tensor.dxvkConfig) else options)
         }
         if (gameDxvk.length() > 0) json.put(DXVK_CONFIG_GAMES, gameDxvk)
         json.put(

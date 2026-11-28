@@ -232,10 +232,19 @@ internal class DriverMenus(private val activity: Activity, private val ui: Handl
         }.sortedByDescending { it.recommended }
     }
 
-    private fun recommendedKey(pairs: List<DriverPairs.DriverPair>) = DriverPairs.recommendedKey(
-        gpu, pairs, TurnipReleases.autoPicks(activity), AutoDriverTrial.bad(activity),
-        blob = AutoPicks.blobVersion(com.droiddeck.launcher.gpu.VulkanInfo.cachedOrNull()?.get("driver_version")),
-    )
+    private fun recommendedKey(pairs: List<DriverPairs.DriverPair>): String? {
+        val usual = DriverPairs.recommendedKey(
+            gpu, pairs, TurnipReleases.autoPicks(activity), AutoDriverTrial.bad(activity),
+            blob = AutoPicks.blobVersion(com.droiddeck.launcher.gpu.VulkanInfo.cachedOrNull()?.get("driver_version")),
+        )
+        // Test 13: Tensor mode on a Mali/PowerVR GPU follows its own driver chain (never Turnip).
+        if (SessionPrefs.deviceMode(activity) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return usual
+        if (!gpu.family.mali && gpu.family != GpuInfo.Family.POWERVR) return usual
+        val generation = com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild(gpu.name).generation
+        fun listed(key: String?) = key?.takeIf { k -> pairs.any { it.key == k && it.complete } }
+        return com.droiddeck.launcher.gpu.TensorMitigations.driverChain(generation).firstNotNullOfOrNull { listed(it) }
+            ?: com.droiddeck.launcher.gpu.TensorMitigations.preferredDriver(generation)
+    }
 
     fun chooseMode(next: String) {
         pairModeOpen = next == GPU_MODE_PAIR

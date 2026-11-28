@@ -22,6 +22,23 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 13 (versionName `0.1-test13`, versionCode 31)
+
+Recovered 2026-11-29 (real sources for TensorMitigations and DeviceMode/DeviceModeProbe; the rest rewritten from the
+published Test 13 build).
+
+### Device mode (Settings → Device mode)
+- Snapdragon mode (default) keeps the Adreno/Turnip path unchanged. Tensor mode is an opt-in, experimental profile for
+  Google Pixel phones; the app only suggests it ("This phone looks like a Tensor device") and never switches by itself.
+- Tensor mode: Mesa/DXVK shader caches on and capped (512 MB on 8 GB phones), 2 DXVK compiler threads, VKD3D feature
+  level 11_0 (PowerVR) / 11_1 (Mali), single queue, no DXR, PulseAudio 60 ms, game threads on mid+big cores,
+  a 60 fps game cap (on top of Power saving / Smart thermal, which keep their saved values), D3D9 single-sample on PowerVR.
+- 16 KB memory pages: Tensor mode prefers Box64 (FEX expects 4 KB) unless the player picks FEX.
+- Drivers: PanVK/Venus/MaliBridge on Mali, the phone's PowerVR driver on G5/G6; Turnip is never picked, and choosing
+  Tensor mode clears a Turnip Android-driver pick.
+- Everything goes under the player's own values: per-game and shared environment and DXVK options always win.
+- SoC names now include Google Tensor G1–G6.
+
 ## Future Magic Deck 0.1 Test 12 (versionName `0.1-test12`, versionCode 30)
 
 Recovered 2026-11-29 (rewritten from the published Test 12/13 builds; real sources for CompatToolPrune,
