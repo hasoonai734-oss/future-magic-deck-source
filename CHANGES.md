@@ -22,6 +22,19 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 10 (versionName `0.1-test10`, versionCode 28)
+
+Recovered 2026-11-28 (rewritten from the published Test 10/13 builds).
+
+### Screen-reader mode for the on-screen pad
+- While Jieshuo/TalkBack touch exploration is on, every on-screen control is its own accessibility node:
+  double-tap presses (100 ms tap), custom actions Hold / Release, D-pad directions as separate nodes,
+  sticks with eight directions, Nudge, Neutral and L3/R3 click, and a Release all action.
+- Swipe order: D-pad, face buttons, shoulders/triggers, Steam/Guide, QAM, sticks. Targets are 15% larger.
+- The pad is announced once when shown, not on every press, so it does not talk over Orca.
+- Finger play is unchanged when no reader is exploring. Hint about Jieshuo Passthrough in On-screen controls.
+- Code: `ui/PadA11y.kt`, `InputSurfaceView`, `OnScreenControls`; tests `PadA11yTest`.
+
 ## Future Magic Deck 0.1 Test 9 (versionName `0.1-test9`, versionCode 27)
 
 Recovered 2026-11-28 after the build machine lost the working repo: scripts restored verbatim from the

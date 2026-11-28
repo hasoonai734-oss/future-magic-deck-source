@@ -4298,7 +4298,7 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 9</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 10</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
     <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>
@@ -4566,4 +4566,24 @@
     <string name="xbox_signin_details">التفاصيل: %1$s</string>
     <string name="xbox_open_in_microsoft">افتح في مشغّل Microsoft</string>
     <string name="xbox_close">إغلاق</string>
+    <string name="a11y_pad_dir_down">أسفل</string>
+    <string name="a11y_pad_dir_down_left">أسفل يسار</string>
+    <string name="a11y_pad_dir_down_right">أسفل يمين</string>
+    <string name="a11y_pad_dir_left">يسار</string>
+    <string name="a11y_pad_dir_right">يمين</string>
+    <string name="a11y_pad_dir_up">أعلى</string>
+    <string name="a11y_pad_dir_up_left">أعلى يسار</string>
+    <string name="a11y_pad_dir_up_right">أعلى يمين</string>
+    <string name="a11y_pad_dpad">الديباد</string>
+    <string name="a11y_pad_held">%1$s، مثبّت</string>
+    <string name="a11y_pad_held_direction">%1$s، مثبّت، %2$s</string>
+    <string name="a11y_pad_hold">تثبيت</string>
+    <string name="a11y_pad_jieshuo_hint">في جيشو، وضع التمرير (ضغطة واحدة ثم تُمرَّر الحركة التالية لمدة ثانية تقريبًا) يفيد إذا أردت تحريك العصا بإصبعك. أزرار الصوت غير مربوطة بأزرار الذراع.</string>
+    <string name="a11y_pad_neutral">محايد</string>
+    <string name="a11y_pad_nudge">وكزة %1$s</string>
+    <string name="a11y_pad_release">إفلات</string>
+    <string name="a11y_pad_release_all">إفلات الكل</string>
+    <string name="a11y_pad_shown">ذراع التحكم على الشاشة. انقر مرتين للضغط، واستخدم «تثبيت» لإبقاء الزر مضغوطًا، و«إفلات الكل» لترك كل الأزرار.</string>
+    <string name="a11y_pad_stick_click">ضغط %1$s</string>
+    <string name="a11y_pad_surface">ذراع التحكم على الشاشة</string>
 </resources>

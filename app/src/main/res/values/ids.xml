@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="a11y_pad_click" type="id" />
+    <item name="a11y_pad_down" type="id" />
+    <item name="a11y_pad_down_left" type="id" />
+    <item name="a11y_pad_down_right" type="id" />
+    <item name="a11y_pad_hold" type="id" />
+    <item name="a11y_pad_left" type="id" />
+    <item name="a11y_pad_neutral" type="id" />
+    <item name="a11y_pad_nudge_down" type="id" />
+    <item name="a11y_pad_nudge_down_left" type="id" />
+    <item name="a11y_pad_nudge_down_right" type="id" />
+    <item name="a11y_pad_nudge_left" type="id" />
+    <item name="a11y_pad_nudge_right" type="id" />
+    <item name="a11y_pad_nudge_up" type="id" />
+    <item name="a11y_pad_nudge_up_left" type="id" />
+    <item name="a11y_pad_nudge_up_right" type="id" />
+    <item name="a11y_pad_release" type="id" />
+    <item name="a11y_pad_release_all" type="id" />
+    <item name="a11y_pad_right" type="id" />
+    <item name="a11y_pad_up" type="id" />
+    <item name="a11y_pad_up_left" type="id" />
+    <item name="a11y_pad_up_right" type="id" />
+</resources>

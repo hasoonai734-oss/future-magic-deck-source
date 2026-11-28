@@ -4446,7 +4446,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 9</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 10</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>
@@ -4471,4 +4471,24 @@
     <string name="xbox_signin_details">Details: %1$s</string>
     <string name="xbox_open_in_microsoft">Open in Microsoft\'s player</string>
     <string name="xbox_close">Close</string>
+    <string name="a11y_pad_dir_down">Down</string>
+    <string name="a11y_pad_dir_down_left">Down left</string>
+    <string name="a11y_pad_dir_down_right">Down right</string>
+    <string name="a11y_pad_dir_left">Left</string>
+    <string name="a11y_pad_dir_right">Right</string>
+    <string name="a11y_pad_dir_up">Up</string>
+    <string name="a11y_pad_dir_up_left">Up left</string>
+    <string name="a11y_pad_dir_up_right">Up right</string>
+    <string name="a11y_pad_dpad">D-pad</string>
+    <string name="a11y_pad_held">%1$s, held</string>
+    <string name="a11y_pad_held_direction">%1$s, held, %2$s</string>
+    <string name="a11y_pad_hold">Hold</string>
+    <string name="a11y_pad_jieshuo_hint">With Jieshuo, Passthrough mode (one tap, then the next gesture is passed through for about a second) can be used if you want to drag a stick with a finger. Volume keys are not used as controller buttons.</string>
+    <string name="a11y_pad_neutral">Neutral</string>
+    <string name="a11y_pad_nudge">Nudge %1$s</string>
+    <string name="a11y_pad_release">Release</string>
+    <string name="a11y_pad_release_all">Release all</string>
+    <string name="a11y_pad_shown">On-screen controller. Double-tap a button to press it. Use Hold to keep it down, and Release all to let go.</string>
+    <string name="a11y_pad_stick_click">%1$s click</string>
+    <string name="a11y_pad_surface">On-screen controller</string>
 </resources>

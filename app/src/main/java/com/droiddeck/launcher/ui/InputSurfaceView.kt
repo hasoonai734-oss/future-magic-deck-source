@@ -174,6 +174,7 @@ class InputSurfaceView(
         try { cancelOwners(cancel) } finally { cancel.recycle() }
         forwardedPointers = 0
         elementSources.forEach { it.release() }
+        PadA11y.releaseAll(this)
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
@@ -201,6 +202,7 @@ class InputSurfaceView(
                     child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
                 }
                 updateArtworkDpad(this)
+                PadA11y.applyTraversal(this, customLayout)
             }
 
             override fun dispatchDraw(canvas: Canvas) {
@@ -230,6 +232,37 @@ class InputSurfaceView(
         }
         content.addView(canvas, FrameLayout.LayoutParams(-1, -1))
         customCanvas = canvas
+        applyPadA11y()
+    }
+
+    private var explorationListener: android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener? = null
+
+    /** Future Magic Deck: binds the pad's views for screen-reader users (see [PadA11y]). */
+    internal fun applyPadA11y() {
+        val canvas = customCanvas ?: return
+        val exploring = PadA11y.exploring(context)
+        if (!exploring) PadA11y.releaseAll(this)
+        for (i in customLayout.indices) {
+            val element = customLayout[i]
+            when (val child = canvas.getChildAt(i) ?: continue) {
+                is HoldButton -> PadA11y.bindButton(child, element.name) { child.a11ySet(it) }
+                is StickView -> PadA11y.bindStick(child, element.name,
+                    (if (element.control == InputControl.RS) InputControl.R3 else InputControl.L3).label,
+                    { x, y -> child.a11yTilt(x, y) }, { child.a11yClick(it) })
+                is DirectionPad -> PadA11y.bindDpad(child) { child.a11yBits(it) }
+                else -> if (exploring) {
+                    child.isFocusable = true
+                    if (child.id == View.NO_ID) child.id = View.generateViewId()
+                }
+            }
+        }
+        PadA11y.bindContainer(this, ::releaseInputs)
+        if (exploring) PadA11y.applyTraversal(canvas, customLayout)
+    }
+
+    override fun onRequestSendAccessibilityEvent(child: View, event: android.view.accessibility.AccessibilityEvent): Boolean {
+        if (PadA11y.exploring(context) && PadA11y.suppressesSpeechEvent(event.eventType)) return false
+        return super.onRequestSendAccessibilityEvent(child, event)
     }
 
     private fun updateArtworkDpad(canvas: ViewGroup) {
@@ -265,10 +298,22 @@ class InputSurfaceView(
         if (pad != null && elementSources.isEmpty()) {
             owners.clear(); content.removeAllViews()
             renderCustom(pad)
+        } else applyPadA11y()
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+        if (manager != null && explorationListener == null) {
+            val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { applyPadA11y() }
+            explorationListener = listener
+            manager.addTouchExplorationStateChangeListener(listener)
         }
     }
 
     override fun onDetachedFromWindow() {
+        explorationListener?.let { listener ->
+            (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)
+                ?.removeTouchExplorationStateChangeListener(listener)
+        }
+        explorationListener = null
+        PadA11y.releaseAll(this)
         elementSources.forEach { it.close() }
         elementSources.clear()
         super.onDetachedFromWindow()
@@ -451,6 +496,14 @@ class InputSurfaceView(
         }
 
         fun cancel() { pointers.clear(); set(false, cancelled = true); source?.release() }
+
+        internal fun a11ySet(pressed: Boolean) = set(pressed)
+
+        override fun performClick(): Boolean {
+            val handled = super.performClick()
+            if (PadA11y.exploring(context) && PadA11y.performButtonTap(this)) return true
+            return handled
+        }
 
         override fun onDetachedFromWindow() { cancel(); super.onDetachedFromWindow() }
 
@@ -689,6 +742,20 @@ class InputSurfaceView(
             invalidate()
         }
 
+        internal fun a11yClick(down: Boolean) = setClick(down)
+
+        internal fun a11yTilt(x: Float, y: Float) {
+            val r = reach().coerceAtLeast(1f)
+            touching = x != 0f || y != 0f
+            move(x * r, y * r, r)
+        }
+
+        override fun performClick(): Boolean {
+            val handled = super.performClick()
+            if (PadA11y.exploring(context) && PadA11y.performStickClick(this)) return true
+            return handled
+        }
+
         private fun setClick(down: Boolean) {
             if (clicking == down) return
             clicking = down
@@ -756,6 +823,8 @@ class InputSurfaceView(
 
             invalidate()
         }
+
+        internal fun a11yBits(bits: Int) = set(bits)
 
         override fun onDetachedFromWindow() {
             set(0)

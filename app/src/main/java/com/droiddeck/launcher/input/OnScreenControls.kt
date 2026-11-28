@@ -88,13 +88,50 @@ class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayo
 
     private fun render() {
         val elements = placed()
-        surface.updateCustomLayout(when {
+        val shown = when {
             isPinnedOnly -> elements.filter { it.alwaysShown }
             isQuickHidden -> elements.filter { it.id == "builtin:keyboard" || it.alwaysShown }
             else -> elements
-        })
+        }
+        // Future Magic Deck: slightly larger targets while a screen reader explores the pad.
+        surface.updateCustomLayout(if (com.droiddeck.launcher.ui.PadA11y.exploring(context) && shown.isNotEmpty())
+            shown.scaled(com.droiddeck.launcher.ui.PadA11y.SCALE) else shown)
         quickToggle.visibility = if (isButtonsOnly || isPinnedOnly || layout == null || dock != null) GONE else VISIBLE
         refreshAppearance()
+        refreshA11y()
+    }
+
+    private var explorationListener: android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener? = null
+
+    private fun refreshA11y() {
+        val pad = com.droiddeck.launcher.ui.PadA11y
+        pad.bindContainer(this) { releaseAll() }
+        if (visibility == VISIBLE && pad.exploring(context) && layout != null) pad.announceShown(this)
+        else if (visibility != VISIBLE) pad.clearAnnouncement(this)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+        if (manager != null && explorationListener == null) {
+            val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { render() }
+            explorationListener = listener
+            manager.addTouchExplorationStateChangeListener(listener)
+        }
+        refreshA11y()
+    }
+
+    override fun onRequestSendAccessibilityEvent(child: View, event: android.view.accessibility.AccessibilityEvent): Boolean {
+        val pad = com.droiddeck.launcher.ui.PadA11y
+        if (pad.exploring(context) && pad.suppressesSpeechEvent(event.eventType)) return false
+        return super.onRequestSendAccessibilityEvent(child, event)
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (changedView === this) {
+            if (visibility == VISIBLE) refreshA11y() else com.droiddeck.launcher.ui.PadA11y.clearAnnouncement(this)
+        }
     }
 
     private fun refreshAppearance() {
@@ -122,7 +159,15 @@ class OnScreenControls(context: Context, pad: PadBridge?, val dock: OnScreenLayo
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    override fun onDetachedFromWindow() { releaseAll(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() {
+        explorationListener?.let { listener ->
+            (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)
+                ?.removeTouchExplorationStateChangeListener(listener)
+        }
+        explorationListener = null
+        releaseAll()
+        super.onDetachedFromWindow()
+    }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val cutout = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout else null
