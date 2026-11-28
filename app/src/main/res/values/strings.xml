@@ -4446,7 +4446,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 8</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 9</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>

@@ -34,6 +34,7 @@ PITCH_DEFAULT = 5.0
 RATE_DEFAULT = 50.0
 VOLUME_DEFAULT = 10.0
 LOCALE_DEFAULT = "ar"
+RELOAD_DELAY_MS = int(os.environ.get("FMD_SR_RELOAD_MS", "600"))
 
 ACTIONS = [
     "stop_talking", "read_next_word", "read_previous_word", "read_next_item", "read_previous_item",
@@ -138,6 +139,40 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
+# Symbol dictionaries speech-dispatcher runs text through before the synthesizer, in this order. The
+# stock speechd.conf names the stock ones; a user speechd.conf replaces it, so without these lines no
+# symbol was ever spoken (Steam's "75%" came out as "75") and emoji were silent.
+SYMBOL_FILES = ["futuremagic.dic", "gender-neutral.dic", "font-variants.dic", "symbols.dic", "emojis.dic",
+                "orca.dic", "orca-chars.dic"]
+
+# Numbers as Steam writes them in Arabic. eSpeak-NG's Arabic voice drops the Arabic decimal separator (so
+# "٤٥٫٥" was read "45 5"), splits a number at the Arabic thousands separator ("٤٥٬٠٠٠" was read "45 0 00 0")
+# and says nothing for "٪"; the stock Arabic symbols.dic also turns "45.5" into "45 .5", which eSpeak reads
+# "45 5". Loaded first, this reads a decimal separator between digits as "فاصل" the way eSpeak says "45.5"
+# on its own, drops a thousands separator between digit groups, and says "٪" like "%". Speech-dispatcher
+# looks it up in ~/.config/speech-dispatcher/locale/ar/, so it applies to the Arabic voice only.
+DIGITS = "0-9\u0660-\u0669\u06f0-\u06f9"
+ARABIC_SYMBOLS = "\n".join([
+    "# Written by droiddeck-screenreader (Future Magic Deck). Rewritten on every start.",
+    "complexSymbols:",
+    "# identifier\tregexp",
+    "fmd decimal separator\t(?<=[%s])[.\u066b](?=[%s])" % (DIGITS, DIGITS),
+    "fmd thousands separator\t(?<=[%s])[,\u066c](?=[%s]{3}(?![%s]))" % (DIGITS, DIGITS, DIGITS),
+    "",
+    "symbols:",
+    "# identifier\treplacement\tlevel\tpreserve",
+    "fmd decimal separator\t\u0641\u0627\u0635\u0644\tnone\tnever",
+    "fmd thousands separator\t\tnone\tliteral",
+    "\u066a\t\u0628\u0627\u0644\u0645\u0627\u0626\u0629\tsome\tnever",
+    "",
+])
+
+
+def speech_dictionaries():
+    """{path: text} of the dictionaries speechd_config names, beside the user speechd.conf."""
+    return {speechd_conf_path().parent / "locale/ar/futuremagic.dic": ARABIC_SYMBOLS}
+
+
 def speechd_config(locale):
     # A user speechd.conf replaces the system one, so it names everything speech-dispatcher needs.
     # PULSE_SERVER (set by the app for every guest process) routes it into the session's
@@ -154,8 +189,38 @@ def speechd_config(locale):
         'LanguageDefaultModule "en" "espeak-ng"',
         'DefaultPunctuationMode "some"',
         "SymbolsPreproc \"char\"",
-        "",
-    ])
+    ] + ['SymbolsPreprocFile "%s"' % name for name in SYMBOL_FILES] + [""])
+
+
+def write_speech_config(locale):
+    write_atomic(speechd_conf_path(), speechd_config(locale))
+    for path, text in speech_dictionaries().items():
+        write_atomic(path, text)
+
+
+def orca_major_version():
+    """Orca's major version from its installed package (0 when unknown), without running it."""
+    forced = os.environ.get("FMD_SR_ORCA_VERSION")
+    candidates = [] if forced else sorted(Path("/usr/lib").glob("python3*/*-packages/orca/orca_platform.py"))
+    text = "version = \"%s\"" % forced if forced else ""
+    for path in candidates:
+        try:
+            text = path.read_text()
+            break
+        except OSError:
+            continue
+    for line in text.splitlines():
+        if line.strip().startswith("version"):
+            digits = line.split("=", 1)[1].strip().strip("\"'").split(".")[0]
+            return int(digits) if digits.isdigit() else 0
+    return 0
+
+
+def orca_language(locale):
+    """LANGUAGE for Orca's own words (role names, states, "screen reader on"): the voice's language,
+    so the Arabic voice no longer reads English "button"/"checked" while the rest is Arabic."""
+    lang = (locale or "").split("-")[0].replace("_", "-").split("-")[0]
+    return "%s:en" % lang if lang and lang != "en" else "en"
 
 
 def default_map():
@@ -171,6 +236,8 @@ def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None,
     except (OSError, ValueError):
         data = {}
     general = data.setdefault("general", {})
+    # Speak a part of a page in the voice of its own language when it says which (lang attributes).
+    general.setdefault("enableAutoLanguageSwitching", True)
     general.setdefault("speechServerFactory", "orca.speechdispatcherfactory")
     general.setdefault("speechServerInfo", ["espeak-ng", "espeak-ng"])
     general.setdefault("enableSpeech", True)
@@ -257,7 +324,7 @@ class Speech:
             if not self.available():
                 self.install_async(locale)
                 return False
-            write_atomic(speechd_conf_path(), speechd_config(locale))
+            write_speech_config(locale)
             if self.speechd is None or self.speechd.poll() is not None:
                 exe = os.environ.get("FMD_SR_SPEECHD") or shutil.which("speech-dispatcher")
                 if exe:
@@ -270,31 +337,53 @@ class Speech:
             set_a11y_enabled(True)
             if self.orca is None or self.orca.poll() is not None:
                 try:
-                    self.orca = subprocess.Popen(self.orca_cmd().split() + ["--replace"], start_new_session=True)
+                    self.orca = subprocess.Popen(self.orca_cmd().split() + self.orca_args(), start_new_session=True,
+                                                 env=dict(os.environ, LANGUAGE=orca_language(locale)))
                     log("orca started (pid %d)" % self.orca.pid)
                 except OSError as error:
                     log("orca did not start: %s" % error)
                     return False
             return True
 
+    def orca_args(self):
+        args = ["--replace"]
+        # Orca 50 keeps its settings in GSettings and reads user-settings.conf only while dconf has none,
+        # so after the first start a new rate or voice from Steam never applied. --import-dir makes it
+        # take user-settings.conf again on every start (it needs the dconf tool to clear the old ones).
+        if orca_major_version() >= 50 and shutil.which("dconf"):
+            args += ["--import-dir", str(orca_settings_path().parent)]
+        return args
+
+    def terminate_orca(self):
+        proc, self.orca = self.orca, None
+        if proc and proc.poll() is None:
+            try:
+                proc.send_signal(signal.SIGCONT)  # a paused (game-gated) Orca cannot act on SIGTERM
+            except OSError:
+                pass
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
     def stop(self):
         with self.lock:
-            proc, self.orca = self.orca, None
-            if proc and proc.poll() is None:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
+            self.terminate_orca()
             set_a11y_enabled(False)
 
-    def reload(self):
-        if self.orca and self.orca.poll() is None:
-            self.orca.send_signal(signal.SIGUSR1)
+    def restart(self, locale):
+        """Applies new settings. steamos-manager signals SteamOS's patched Orca (SIGUSR1 = reload), but
+        upstream Orca 49 and 50 open the Preferences window on SIGUSR1 and earlier ones exit, and none
+        reload from user-settings.conf on a signal, so Orca is started again with the new settings."""
+        with self.lock:
+            self.terminate_orca()
+        return self.start(locale)
 
     def stop_talking(self):
-        if self.orca and self.orca.poll() is None:
-            self.orca.send_signal(signal.SIGUSR2)
+        # steamos-manager sends SIGUSR2, which SteamOS's Orca takes as "stop talking"; upstream Orca has
+        # no handler for it and exits. Speech-dispatcher's cancel silences Orca's speech the same way.
+        self.cancel_speech()
 
     def cancel_speech(self):
         # Flush anything speech-dispatcher is mid-way through saying.
@@ -399,6 +488,7 @@ class Service:
         self.locale = values.get("locale", self.locale)
         self.voice = values.get("voice", self.voice)
         self.registrations = []
+        self.reload_timer = None
         # Game-focus gate: silence the reader while a game is the focused gamescope app and
         # no Steam overlay owns input; resume for the Steam overlay / Big Picture. True = may read.
         self.gate_allow = True
@@ -454,7 +544,7 @@ class Service:
             if getattr(self, attr) != float(value):
                 setattr(self, attr, float(value))
                 update_orca_settings(orca_settings_path(), **{attr: float(value)})
-                self.speech.reload()
+                self.schedule_reload(source)
                 changed.append(name)
         elif name == "Mode":
             index = value if isinstance(value, int) else MODES.index(str(value).lower()) if str(value).lower() in MODES else -1
@@ -470,8 +560,8 @@ class Service:
             if value != self.locale:
                 self.locale = value
                 update_orca_settings(orca_settings_path(), locale=value)
-                write_atomic(speechd_conf_path(), speechd_config(value))
-                self.speech.reload()
+                write_speech_config(value)
+                self.schedule_reload(source)
                 changed.append("VoiceLocale")
         elif name == "Voice":
             if not any(value in names for names in self.voices.values()) and value != "default":
@@ -482,12 +572,27 @@ class Service:
                     if value in names:
                         self.locale = locale
                 update_orca_settings(orca_settings_path(), voice=value, locale=self.locale)
-                self.speech.reload()
+                self.schedule_reload(source)
                 changed.append("Voice")
         if changed:
             self.emit_changed(changed)
             self.publish_state(source)
         return changed
+
+    def schedule_reload(self, source):
+        """Restarts Orca once a burst of changes settles (Steam's rate slider sends one per step)."""
+        if self.reload_timer:
+            GLib.source_remove(self.reload_timer)
+        self.reload_timer = GLib.timeout_add(RELOAD_DELAY_MS, self.reload_now, source)
+
+    def reload_now(self, source):
+        self.reload_timer = None
+        if self.enabled and self.speech.alive():
+            self.speech.restart(self.locale)
+            self.gate_allow = True  # a new Orca reads; pause it again if a game has the focus
+            self.poll_game_focus()
+            self.publish_state(source)
+        return False
 
     def trigger(self, action):
         if action == "stop_talking":

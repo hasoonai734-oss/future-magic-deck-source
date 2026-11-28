@@ -4298,7 +4298,7 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 8</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 9</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
     <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>

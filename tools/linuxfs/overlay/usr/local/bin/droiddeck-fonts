@@ -15,15 +15,43 @@ if [ -d "$defaults_dir" ]; then
 fi
 
 owned_conf=$conf_dir/conf.d/65-droiddeck-default-fonts.conf
+# Future Magic Deck: Arabic. DejaVu draws basic Arabic letters, so with DejaVu as the default every Arabic
+# string in Steam (whose Motiva Sans has no Arabic) fell back to DejaVu's Arabic: a narrow, mismatched style
+# with no Arabic UI metrics, and when DejaVu lacked a form, to Noto Kufi (a display face). After DejaVu, the
+# generics now prefer the Arabic UI faces (Noto Sans Arabic on the runtime, Noto Naskh Arabic UI from the
+# phone's own fonts), and 64-droiddeck-arabic.conf takes the Arabic script out of DejaVu's coverage when
+# fonts are scanned, so Arabic text always lands on one of them while Latin text keeps DejaVu.
+fam() { for f in "$@"; do printf '<family>%s</family>' "$f"; done; }
+arabic_sans=$(fam "Noto Sans Arabic UI" "Noto Sans Arabic" "Noto Naskh Arabic UI" "Noto Naskh Arabic")
+arabic_serif=$(fam "Noto Naskh Arabic" "Noto Naskh Arabic UI" "Noto Sans Arabic")
+arabic_conf=$conf_dir/conf.d/64-droiddeck-arabic.conf
+arabic_ranges='<range><int>0x0600</int><int>0x06FF</int></range><range><int>0x0750</int><int>0x077F</int></range><range><int>0x08A0</int><int>0x08FF</int></range><range><int>0xFB50</int><int>0xFDFF</int></range><range><int>0xFE70</int><int>0xFEFE</int></range>'
+arabic_langs=$(for l in ar fa ur ps sd ug ku-iq ku-ir; do printf '<string>%s</string>' "$l"; done)
+{
+  echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig>'
+  printf '<match target="scan"><test name="family" compare="contains"><string>DejaVu</string></test>'
+  printf '<edit name="charset" mode="assign"><minus><name>charset</name><charset>%s</charset></minus></edit>' "$arabic_ranges"
+  printf '<edit name="lang" mode="assign"><minus><name>lang</name><langset>%s</langset></minus></edit></match>\n' "$arabic_langs"
+  echo '</fontconfig>'
+} > "$arabic_conf.new"
+if ! cmp -s "$arabic_conf.new" "$arabic_conf" 2>/dev/null; then
+  mv -f "$arabic_conf.new" "$arabic_conf"
+  echo "== fontconfig: wrote Arabic rules"
+fi
+rm -f "$arabic_conf.new"
+arabic_stamp=$root/var/cache/fontconfig/.droiddeck-arabic
+arabic_sum=$(md5sum < "$arabic_conf" 2>/dev/null)
+rescan=0
+[ "$arabic_sum" = "$(cat "$arabic_stamp" 2>/dev/null)" ] || rescan=1
 {
   echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig>'
   for generic in sans-serif sans serif monospace mono cursive fantasy system-ui ui-sans-serif; do
     case $generic in
-      serif) face="DejaVu Serif" ;;
-      mono*|ui-mono) face="DejaVu Sans Mono" ;;
-      *) face="DejaVu Sans" ;;
+      serif) face="DejaVu Serif" arabic=$arabic_serif ;;
+      mono*|ui-mono) face="DejaVu Sans Mono" arabic=$arabic_sans ;;
+      *) face="DejaVu Sans" arabic=$arabic_sans ;;
     esac
-    printf '<alias binding="weak"><family>%s</family><prefer><family>%s</family></prefer></alias>\n' "$generic" "$face"
+    printf '<alias binding="weak"><family>%s</family><prefer><family>%s</family>%s</prefer></alias>\n' "$generic" "$face" "$arabic"
   done
   echo '</fontconfig>'
 } > "$owned_conf.new"
@@ -32,3 +60,14 @@ if ! cmp -s "$owned_conf.new" "$owned_conf" 2>/dev/null; then
   echo "== fontconfig: wrote DejaVu defaults"
 fi
 rm -f "$owned_conf.new"
+# A scan rule only applies when a directory is cached again, so DejaVu's directories are re-cached once
+# after the Arabic rules change (a few files, not the whole font tree); the stamp is written only after.
+if [ "$rescan" = 1 ] && [ "$root" = / ] && command -v fc-cache >/dev/null 2>&1; then
+  dirs=$(fc-list -f '%{file}\n' 'DejaVu Sans' 2>/dev/null; fc-list -f '%{file}\n' 'DejaVu Sans Mono' 2>/dev/null; fc-list -f '%{file}\n' 'DejaVu Serif' 2>/dev/null)
+  dirs=$(printf '%s\n' "$dirs" | sed -n 's|/[^/]*$||p' | sort -u)
+  if [ -n "$dirs" ]; then
+    printf '%s\n' "$dirs" | while IFS= read -r d; do touch "$d" 2>/dev/null; fc-cache -f "$d" >/dev/null 2>&1; done
+    mkdir -p "${arabic_stamp%/*}" 2>/dev/null && printf '%s\n' "$arabic_sum" > "$arabic_stamp"
+    echo "== fontconfig: Arabic falls back to $(fc-match -f '%{family[0]}' ':charset=627' 2>/dev/null)"
+  fi
+fi

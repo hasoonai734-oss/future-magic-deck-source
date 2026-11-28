@@ -22,6 +22,24 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 9 (versionName `0.1-test9`, versionCode 27)
+
+Recovered 2026-11-28 after the build machine lost the working repo: scripts restored verbatim from the
+published Test 9 APK, Kotlin rewritten from the published build.
+
+### Arabic in Steam Big Picture
+- Arabic text renders in Noto Sans Arabic instead of DejaVu's Arabic / Noto Kufi (`droiddeck-fonts`:
+  `64-droiddeck-arabic.conf` takes the Arabic script out of DejaVu at scan, generics prefer Arabic UI faces).
+- Orca no longer opens its Preferences window or exits when Steam changes screen-reader settings or asks it to
+  stop talking; settings changes restart Orca (`droiddeck-screenreader`).
+- Orca's own words follow the voice language; symbols, percent, emoji, Arabic decimals/thousands separators.
+- Arabic (and any character with no US-layout key) typed on the phone keyboard reaches Steam text fields:
+  `GuestText` batches it to the guest agent's new `type-text` request (insertText into Steam's focused field,
+  xdotool fallback).
+
+### Tests
+- `GuestTextTest`, `tools/tests/test_fmd_arabic_text.py`.
+
 ## Future Magic Deck 0.1 Test 8 (versionName `0.1-test8`, versionCode 26)
 
 Output APK: `future-magic-deck-0.1-test8.apk`. Full, signed (v1+v2+v3), non-debuggable

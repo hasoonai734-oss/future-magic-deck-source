@@ -3,7 +3,7 @@
 # existing runtime (new runtimes get it from tools/ubuntu/packages-runtime.txt). Same apt path
 # droiddeck-emulators uses.
 set -u
-PACKAGES="orca speech-dispatcher speech-dispatcher-espeak-ng espeak-ng espeak-ng-data at-spi2-core gir1.2-atspi-2.0 python3-speechd gsettings-desktop-schemas xdotool x11-utils"
+PACKAGES="orca dconf-cli speech-dispatcher speech-dispatcher-espeak-ng espeak-ng espeak-ng-data at-spi2-core gir1.2-atspi-2.0 python3-speechd gsettings-desktop-schemas xdotool x11-utils"
 case "${1:-}" in
 check)
   for p in /usr/bin/orca /usr/bin/speech-dispatcher /usr/bin/espeak-ng; do

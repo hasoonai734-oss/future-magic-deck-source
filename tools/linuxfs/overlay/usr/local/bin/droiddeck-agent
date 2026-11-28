@@ -7,6 +7,7 @@ import re
 import os
 import select
 import selectors
+import shutil
 import signal
 import socket
 import struct
@@ -1181,6 +1182,59 @@ def request_timeout(req, default):
     return timeout
 
 
+# Future Magic Deck: text the phone's keyboard types that has no key on the guest's US layout (Arabic,
+# accented letters, emoji). It used to be dropped: Android sends each character as a key press, and a
+# character with no evdev key has none to send. It goes into the text field Steam's UI has focused, as typed
+# input (execCommand insertText fires the input events React listens for); with no Steam field focused (a
+# game, a desktop program) xdotool types it into the focused X window instead.
+TYPE_TEXT_JS = r"""
+(text => {
+  const editable = el => !!el && (el.tagName === "TEXTAREA" || el.isContentEditable === true ||
+    (el.tagName === "INPUT" && !/^(button|checkbox|radio|range|submit|reset|file|image|color|hidden)$/i.test(el.type || "")));
+  const docs = [];
+  for (const win of Array.from(globalThis.SteamUIStore?.WindowStore?.SteamUIWindows || [])) {
+    let doc = null;
+    try { doc = win?.VirtualKeyboardManager?.m_ownerWindow?.document || win?.BrowserWindow?.document || null; } catch (e) {}
+    if (doc && !docs.includes(doc)) docs.push(doc);
+  }
+  if (!docs.includes(document)) docs.push(document);
+  const focused = docs.filter(doc => { try { return doc.hasFocus(); } catch (e) { return false; } });
+  for (const doc of focused.concat(docs.filter(doc => !focused.includes(doc)))) {
+    let el = null;
+    try { el = doc.activeElement; } catch (e) {}
+    if (!editable(el) || el.readOnly || el.disabled) continue;
+    if (doc.execCommand("insertText", false, text)) return "inserted";
+  }
+  return "none";
+})
+"""
+TYPE_TEXT_LIMIT = 4096
+
+
+def type_text(agent_dir, req):
+    text = req.get("text")
+    if not isinstance(text, str) or not text or "\0" in text or len(text) > TYPE_TEXT_LIMIT:
+        raise AgentError("INVALID_REQUEST", "type-text needs text: 1 to %d characters" % TYPE_TEXT_LIMIT)
+    timeout = request_timeout(req, 5)
+    try:
+        if cdp_eval(agent_dir, "%s(%s)" % (TYPE_TEXT_JS.strip(), json.dumps(text)), await_promise=False,
+                    timeout=timeout).get("value") == "inserted":
+            return {"via": "steam", "length": len(text)}
+    except AgentError:
+        pass
+    exe = shutil.which("xdotool")
+    if not exe or not os.environ.get("DISPLAY"):
+        raise AgentError("NO_TEXT_TARGET", "No Steam text field has the focus and xdotool cannot type here")
+    try:
+        done = subprocess.run([exe, "type", "--clearmodifiers", "--delay", "12", "--", text],
+                              timeout=timeout + len(text) * 0.05, capture_output=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise AgentError("EXEC_FAILED", "xdotool: %s" % e)
+    if done.returncode != 0:
+        raise AgentError("EXEC_FAILED", "xdotool exited with %d" % done.returncode)
+    return {"via": "xdotool", "length": len(text)}
+
+
 def handle(agent_dir, req):
     kind = req.get("kind")
     if kind == "ping":
@@ -1199,6 +1253,8 @@ def handle(agent_dir, req):
                         request_timeout(req, 15), req.get("inspector"), req.get("commandLineApi") is True)
     if kind == "steam-selection":
         return steam_selection(agent_dir, request_timeout(req, 5))
+    if kind == "type-text":
+        return type_text(agent_dir, req)
     if kind == "quit":
         return quit_game(agent_dir, req.get("appId"), request_timeout(req, 15))
     if kind == "vr":
