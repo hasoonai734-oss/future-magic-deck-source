@@ -1,0 +1,84 @@
+#!/bin/sh
+# Install Box64 from an on-demand pack if the binary is not already on the rootfs.
+# Looks at DROIDDECK_BOX64_PACK, then /usr/share/droiddeck/components/box64.*,
+# and unpacks into ~/.local/share/droiddeck-components/box64/.
+set -eu
+DEST=${DROIDDECK_BOX64_HOME:-$HOME/.local/share/droiddeck-components/box64}
+
+already() {
+  if [ -n "${DROIDDECK_BOX64:-}" ] && [ -x "$DROIDDECK_BOX64" ]; then
+    echo "$DROIDDECK_BOX64"
+    return 0
+  fi
+  for cand in "$DEST/box64" /usr/local/bin/box64 /usr/bin/box64; do
+    if [ -x "$cand" ]; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if already >/dev/null; then
+  already
+  exit 0
+fi
+
+pack=${DROIDDECK_BOX64_PACK:-}
+if [ -z "$pack" ]; then
+  for cand in \
+      /usr/share/droiddeck/components/box64.tar.zst \
+      /usr/share/droiddeck/components/box64.tar.gz \
+      /usr/share/droiddeck/components/box64.tgz \
+      /usr/share/droiddeck/components/box64.tar
+  do
+    if [ -f "$cand" ]; then
+      pack=$cand
+      break
+    fi
+  done
+fi
+
+if [ -z "$pack" ] || [ ! -f "$pack" ]; then
+  echo "droiddeck-box64-install: no Box64 pack found" >&2
+  exit 1
+fi
+
+mkdir -p "$DEST"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+case "$pack" in
+  *.tar.zst|*.tzst)
+    if command -v zstd >/dev/null 2>&1; then
+      zstd -dc "$pack" | tar -C "$work" -xf -
+    else
+      # Some Android/toybox builds ship unzstd; fall back to tar --use-compress-program.
+      tar -C "$work" --use-compress-program=zstd -xf "$pack"
+    fi
+    ;;
+  *.tar.gz|*.tgz) tar -C "$work" -xzf "$pack" ;;
+  *.tar) tar -C "$work" -xf "$pack" ;;
+  *)
+    echo "droiddeck-box64-install: unsupported pack $pack" >&2
+    exit 1
+    ;;
+esac
+
+# Accept a bare box64 binary or a tree with bin/box64 or box64 at the root.
+found=
+for cand in "$work/box64" "$work/bin/box64" "$work"/*/box64 "$work"/*/bin/box64; do
+  if [ -f "$cand" ]; then
+    found=$cand
+    break
+  fi
+done
+if [ -z "$found" ]; then
+  found=$(find "$work" -type f -name box64 2>/dev/null | head -n 1)
+fi
+if [ -z "$found" ] || [ ! -f "$found" ]; then
+  echo "droiddeck-box64-install: pack has no box64 binary" >&2
+  exit 1
+fi
+cp "$found" "$DEST/box64"
+chmod 755 "$DEST/box64"
+echo "$DEST/box64"

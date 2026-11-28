@@ -70,6 +70,13 @@ object GameEnvironmentStore {
     }
 
     @Synchronized
+    fun setGameEmu(context: Context, scope: String, emu: String?): GameEnvironment.Config {
+        val config = GameEnvironment.withGameEmu(read(context), scope, emu)
+        save(context, config)
+        return config
+    }
+
+    @Synchronized
     fun setGameFexPreset(context: Context, scope: String, preset: String?): GameEnvironment.Config {
         val config = GameEnvironment.withGameFexPreset(read(context), scope, preset)
         save(context, config)

@@ -4446,7 +4446,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 10</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 11</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>
@@ -4491,4 +4491,25 @@
     <string name="a11y_pad_shown">On-screen controller. Double-tap a button to press it. Use Hold to keep it down, and Release all to let go.</string>
     <string name="a11y_pad_stick_click">%1$s click</string>
     <string name="a11y_pad_surface">On-screen controller</string>
+    <string name="game_emu_announced">This game will use Box64 because FEX closed early.</string>
+    <string name="game_emu_auto">Auto</string>
+    <string name="game_emu_auto_detail">Tries FEX first, then Box64 if the game fails to start or closes early.</string>
+    <string name="game_emu_box64">Box64</string>
+    <string name="game_emu_box64_detail">Always use Box64.</string>
+    <string name="game_emu_fex">FEX</string>
+    <string name="game_emu_fex_detail">Always use FEX.</string>
+    <string name="game_emu_title">Compatibility layer</string>
+    <string name="nav_sounds_hint">Play a short sound when you move, go back, select, or open the Steam or Quick Access menu in Gaming Mode. These are Future Magic Deck sounds, not Steam\'s own files. Default on.</string>
+    <string name="nav_sounds_toggle">Steam menu sounds</string>
+    <string name="power_saving_hint">Limits menus and games to 30 frames a second, stops raising the processor speed, and checks the controller and screen reader less often. Off by default.</string>
+    <string name="power_saving_toggle">Power saving mode</string>
+    <string name="smart_thermal_hint">When the phone passes 40 °C, lowers the frame rate step by step, 60, then 45, then 30, and raises it again once it is below 37 °C. Off by default.</string>
+    <string name="smart_thermal_notice">The phone is warm. Lowering the frame rate.</string>
+    <string name="smart_thermal_toggle">Smart thermal mode</string>
+    <string name="steam_menu_fps">Steam menu frame rate</string>
+    <string name="steam_menu_fps_30">30 fps</string>
+    <string name="steam_menu_fps_60">60 fps (recommended)</string>
+    <string name="steam_menu_fps_hint">Steam Big Picture menus do not need 120 frames a second. A lower rate keeps the phone cooler. Games are not affected.</string>
+    <string name="steam_menu_fps_off">Screen\'s full rate</string>
+    <string name="thermal_group">Heat and performance</string>
 </resources>

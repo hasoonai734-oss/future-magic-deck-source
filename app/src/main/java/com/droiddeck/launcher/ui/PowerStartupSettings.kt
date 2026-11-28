@@ -47,6 +47,7 @@ internal fun PowerStartupSettingsGroup() {
     var background by remember { mutableStateOf(SessionPrefs.backgroundStop(context)) }
     var backgroundGrace by remember { mutableIntStateOf(SessionPrefs.backgroundStopGraceSeconds(context)) }
     var startup by remember { mutableStateOf(SessionPrefs.steamStartupSound(context)) }
+    var navSounds by remember { mutableStateOf(SessionPrefs.steamNavSounds(context)) }
 
     SettingsGroup(stringResource(R.string.power_group)) {
         ToggleRow(
@@ -111,6 +112,17 @@ internal fun PowerStartupSettingsGroup() {
         ) { on ->
             startup = on
             SessionPrefs.setSteamStartupSound(context, on)
+            A11yCues.play(context, if (on) A11yCues.Cue.TOGGLE_ON else A11yCues.Cue.TOGGLE_OFF)
+        }
+        ToggleRow(
+            host, "steam-nav-sounds",
+            stringResource(R.string.nav_sounds_toggle),
+            stringResource(R.string.nav_sounds_hint),
+            checked = navSounds,
+        ) { on ->
+            navSounds = on
+            SessionPrefs.setSteamNavSounds(context, on)
+            com.droiddeck.launcher.a11y.PadSoundCues.setEnabled(on)
             A11yCues.play(context, if (on) A11yCues.Cue.TOGGLE_ON else A11yCues.Cue.TOGGLE_OFF)
         }
     }

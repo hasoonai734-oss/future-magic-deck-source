@@ -954,6 +954,8 @@ internal fun GameSettingsMenus(host: MenuHost, game: com.droiddeck.launcher.fron
     val noSteam = state.noSteam
     val fex = current?.let { runCatching { com.droiddeck.launcher.core.GameEnvironment.gameFexPreset(it, scope) }.getOrNull() }
     val sync = current?.let { runCatching { com.droiddeck.launcher.core.GameEnvironment.gameSync(it, scope) }.getOrNull() }
+    val emu = current?.let { runCatching { com.droiddeck.launcher.core.GameEnvironment.gameEmu(it, scope) }.getOrNull() }
+    val emuKey = "game-settings-emu"
     val ready = current != null && !state.saving
     val launcher = game.library == com.droiddeck.launcher.frontend.Library.EPIC_LAUNCHER
     fun save(change: (android.content.Context) -> com.droiddeck.launcher.core.GameEnvironment.Config?) = state.save(change)
@@ -1004,6 +1006,15 @@ internal fun GameSettingsMenus(host: MenuHost, game: com.droiddeck.launcher.fron
             trailing = { Text("›", fontSize = 16.sp, color = colors.onSurfaceVariant) },
         ) { host.open = resKey }
         if (!launcher) {
+            MenuItem(
+                stringResource(R.string.game_emu_title), checked = false, enabled = ready,
+                detail = stringResource(when (emu) {
+                    com.droiddeck.launcher.core.GameEnvironment.EMU_FEX -> R.string.game_emu_fex
+                    com.droiddeck.launcher.core.GameEnvironment.EMU_BOX64 -> R.string.game_emu_box64
+                    else -> R.string.game_emu_auto
+                }),
+                trailing = { Text("›", fontSize = 16.sp, color = colors.onSurfaceVariant) },
+            ) { host.open = emuKey }
             val chosen = com.droiddeck.launcher.core.FexPreset.all.firstOrNull { it.id == fex }
             MenuItem(
                 stringResource(R.string.fex_preset_title), checked = false, enabled = ready,
@@ -1078,6 +1089,19 @@ internal fun GameSettingsMenus(host: MenuHost, game: com.droiddeck.launcher.fron
         },
         onDismiss = { editResolution = false },
     )
+    AnchoredMenu(host.open == emuKey, onDismiss = { if (host.open == emuKey) host.open = null }, title = stringResource(R.string.game_emu_title)) { first ->
+        listOf(
+            Triple(com.droiddeck.launcher.core.GameEnvironment.EMU_AUTO, R.string.game_emu_auto, R.string.game_emu_auto_detail),
+            Triple(com.droiddeck.launcher.core.GameEnvironment.EMU_FEX, R.string.game_emu_fex, R.string.game_emu_fex_detail),
+            Triple(com.droiddeck.launcher.core.GameEnvironment.EMU_BOX64, R.string.game_emu_box64, R.string.game_emu_box64_detail),
+        ).forEachIndexed { index, (id, label, detail) ->
+            MenuItem(stringResource(label), checked = (emu ?: com.droiddeck.launcher.core.GameEnvironment.EMU_AUTO) == id, enabled = ready,
+                detail = stringResource(detail), focusRequester = if (index == 0) first else null) {
+                host.open = key
+                save { com.droiddeck.launcher.session.GameEnvironmentStore.setGameEmu(it, scope, id) }
+            }
+        }
+    }
     AnchoredMenu(host.open == fexKey, onDismiss = { if (host.open == fexKey) host.open = null }, title = stringResource(R.string.fex_preset_title)) { first ->
         MenuItem(useDefault, checked = fex == null, enabled = ready, detail = stringResource(generalFex.label), focusRequester = first) {
             host.open = key

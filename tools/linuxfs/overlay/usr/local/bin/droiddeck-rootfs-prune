@@ -1,0 +1,179 @@
+#!/bin/sh
+# Idempotent, versioned rootfs prune for Future Magic Deck.
+# Drops unused locales, docs/man pages, gettext catalogs, and eSpeak voices.
+# Keeps C/en_US/ar_AE locales, ar/en gettext, ar/en eSpeak voices, Orca,
+# speech-dispatcher, eSpeak itself, and fonts.
+set -eu
+PRUNE_VERSION=1
+ROOT=/
+GENERATE_LOCALES=0
+
+usage() {
+  echo "usage: droiddeck-rootfs-prune [--root DIR] [--generate-locales] [--version]" >&2
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) [ $# -ge 2 ] || usage; ROOT=$2; shift 2 ;;
+    --generate-locales) GENERATE_LOCALES=1; shift ;;
+    --version) echo "$PRUNE_VERSION"; exit 0 ;;
+    -h|--help) usage ;;
+    *) usage ;;
+  esac
+done
+
+[ -d "$ROOT" ] || { echo "droiddeck-rootfs-prune: $ROOT is not a directory" >&2; exit 1; }
+
+# Resolve to an absolute path without trailing slash (except "/").
+ROOT=$(cd "$ROOT" && pwd)
+MARKER=$ROOT/usr/share/droiddeck/prune-version
+if [ -f "$MARKER" ] && [ "$(tr -d ' \n' < "$MARKER")" = "$PRUNE_VERSION" ]; then
+  exit 0
+fi
+
+kept_locale() {
+  case "$1" in
+    C|C.UTF-8|C.utf8|C.utf-8|POSIX|en_US|en_US.*|ar_AE|ar_AE.*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+kept_lang() {
+  case "$1" in
+    ar|en|ar_*|en_*|ar.*|en.*|ar-*|en-*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+protected() {
+  # Never remove fonts, Orca, speech-dispatcher, or the eSpeak program/data root itself.
+  case "$1" in
+    */usr/share/fonts/*|*/usr/local/share/fonts/*|*/usr/share/orca/*|*/usr/lib/python*/dist-packages/orca/*|*/usr/lib/*/orca/*) return 0 ;;
+    */usr/bin/orca|*/usr/bin/espeak*|*/usr/bin/speech-dispatcher|*/usr/lib/*/speech-dispatcher/*|*/usr/share/speech-dispatcher/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+in_root() {
+  case "$1" in
+    "$ROOT"|"$ROOT"/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+rm_tree() {
+  path=$1
+  in_root "$path" || return 0
+  protected "$path" && return 0
+  if [ -L "$path" ]; then
+    rm -f "$path"
+  elif [ -d "$path" ]; then
+    rm -rf "$path"
+  elif [ -e "$path" ]; then
+    rm -f "$path"
+  fi
+}
+
+prune_children() {
+  dir=$1
+  mode=$2
+  [ -d "$dir" ] || return 0
+  [ -L "$dir" ] && return 0
+  for child in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
+    [ -e "$child" ] || [ -L "$child" ] || continue
+    name=$(basename "$child")
+    case "$name" in
+      .|..) continue ;;
+    esac
+    keep=1
+    case "$mode" in
+      locale) kept_locale "$name" && keep=0 ;;
+      lang) kept_lang "$name" && keep=0 ;;
+      voice)
+        case "$name" in
+          '!v'|'mbrola') keep=0 ;;
+          *) kept_lang "$name" && keep=0 ;;
+        esac
+        ;;
+    esac
+    [ "$keep" -eq 0 ] || rm_tree "$child"
+  done
+}
+
+# Compiled locales (locales-all lives in locale-archive).
+if [ -d "$ROOT/usr/lib/locale" ]; then
+  prune_children "$ROOT/usr/lib/locale" locale
+fi
+rm_tree "$ROOT/usr/lib/locale/locale-archive"
+
+# Locale sources and langpacks.
+if [ -d "$ROOT/usr/share/i18n/locales" ]; then
+  prune_children "$ROOT/usr/share/i18n/locales" locale
+fi
+if [ -d "$ROOT/usr/share/locale-langpack" ]; then
+  prune_children "$ROOT/usr/share/locale-langpack" locale
+fi
+
+# Gettext catalogs except ar/en.
+if [ -d "$ROOT/usr/share/locale" ]; then
+  prune_children "$ROOT/usr/share/locale" lang
+fi
+
+# Docs and man pages.
+for d in usr/share/doc usr/share/man usr/share/info usr/share/gtk-doc; do
+  rm_tree "$ROOT/$d"
+  mkdir -p "$ROOT/$d"
+done
+
+# eSpeak / eSpeak-ng voices except ar/en. Keep dictionaries and phoneme tables
+# that are shared, and language files for ar/en.
+prune_espeak() {
+  base=$1
+  [ -d "$base" ] || return 0
+  if [ -d "$base/voices" ]; then
+    prune_children "$base/voices" voice
+    if [ -d "$base/voices/!v" ] && [ ! -L "$base/voices/!v" ]; then
+      prune_children "$base/voices/!v" lang
+    fi
+    if [ -d "$base/voices/mbrola" ] && [ ! -L "$base/voices/mbrola" ]; then
+      prune_children "$base/voices/mbrola" lang
+    fi
+  fi
+  if [ -d "$base/lang" ]; then
+    prune_children "$base/lang" lang
+  fi
+  # Language-specific dictionaries: en_dict, ar_dict stay; fr_dict etc. go.
+  for dict in "$base"/*_dict; do
+    [ -e "$dict" ] || continue
+    name=$(basename "$dict")
+    lang=${name%_dict}
+    kept_lang "$lang" || rm_tree "$dict"
+  done
+}
+
+prune_espeak "$ROOT/usr/share/espeak-ng-data"
+prune_espeak "$ROOT/usr/share/espeak-data"
+for arch in "$ROOT"/usr/lib/*/espeak-ng-data "$ROOT"/usr/lib/*/espeak-data; do
+  prune_espeak "$arch"
+done
+
+if [ "$GENERATE_LOCALES" -eq 1 ]; then
+  mkdir -p "$ROOT/usr/lib/locale" "$ROOT/etc"
+  # Rebuild a small locale archive when we are inside the image build.
+  if command -v localedef >/dev/null 2>&1 && [ "$ROOT" = "/" ]; then
+    localedef -i C -f UTF-8 C.UTF-8 2>/dev/null || true
+    localedef -i en_US -f UTF-8 en_US.UTF-8 2>/dev/null || true
+    localedef -i ar_AE -f UTF-8 ar_AE.UTF-8 2>/dev/null || true
+    if [ -f /etc/locale.gen ]; then
+      printf 'C.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\nar_AE.UTF-8 UTF-8\n' > /etc/locale.gen
+    fi
+    if [ -f /etc/locale.alias ] || [ -d /etc ]; then
+      :
+    fi
+    printf 'LANG=C.UTF-8\n' > /etc/default/locale
+  fi
+fi
+
+mkdir -p "$(dirname "$MARKER")"
+printf '%s\n' "$PRUNE_VERSION" > "$MARKER"

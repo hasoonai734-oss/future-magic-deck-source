@@ -259,6 +259,145 @@ SWITCH_JS = r"""
 })()
 """.replace("__BINDING__", SWITCH_BINDING)
 SESSION_SELECT = "/usr/bin/steamos-session-select"
+
+A11Y_JS = r"""
+(() => {
+  if (window.__fmdUiA11y) return window.__fmdUiA11y;
+  const LEGEND = /actionlegend|action_legend|actionhints|action_hints|buttonhint|button_hint|buttonlegend|controllerhint|controller_hint|controllerbutton|gamepadfooter|gamepad_footer|footerlegend|footer_legend|glyphrow|glyphs_row|basicfooter|gamepaddialog_footer|gamepadtabbedpage_footer|contextmenu_footer|dialogbuttonlegend|allcontrols_legend|actionglyph/i;
+  const GLYPH = /^(?:\s*(?:xbox|playstation|steam|generic|nintendo)?\s*(?:button\s*)?(?:[abxy]|lb|rb|lt|rt|l[123]|r[123]|ls|rs|start|select|back|menu|guide|steam|d-?pad(?:\s+(?:up|down|left|right|back|select))?|left bumper|right bumper|left trigger|right trigger|left stick|right stick)\s*(?:button)?\s*)$/i;
+  const hide = (el) => {
+    if (!el || !el.setAttribute || el.dataset && el.dataset.fmdLegendHidden === "1") return;
+    if (el.dataset) el.dataset.fmdLegendHidden = "1";
+    el.setAttribute("aria-hidden", "true");
+    if (el.getAttribute && el.getAttribute("aria-live")) el.setAttribute("aria-live", "off");
+    const tag = (el.tagName || "").toUpperCase();
+    if (tag === "IMG" || tag === "SVG" || tag === "IMAGE" || (el.getAttribute && el.getAttribute("role") === "img")) {
+      el.setAttribute("alt", "");
+      el.setAttribute("aria-label", "");
+      el.setAttribute("role", "presentation");
+      el.setAttribute("title", "");
+    }
+  };
+  const classOf = (el) => {
+    const cn = el.className;
+    if (typeof cn === "string") return cn;
+    if (cn && typeof cn.baseVal === "string") return cn.baseVal;
+    return (el.getAttribute && el.getAttribute("class")) || "";
+  };
+  const isLegend = (el) => {
+    if (!el) return false;
+    if (LEGEND.test(classOf(el)) || LEGEND.test(el.id || "")) return true;
+    const testId = el.getAttribute && (el.getAttribute("data-testid") || "");
+    return !!(testId && LEGEND.test(testId));
+  };
+  const scan = (root) => {
+    if (!root) return;
+    if (isLegend(root)) hide(root);
+    const list = root.querySelectorAll ? root.querySelectorAll("div,footer,nav,section,span,img,svg,image,button,a,p") : [];
+    for (const el of list) {
+      if (isLegend(el)) { hide(el); continue; }
+      const tag = (el.tagName || "").toUpperCase();
+      if (tag === "IMG" || tag === "SVG" || tag === "IMAGE") {
+        const alt = ((el.getAttribute && (el.getAttribute("alt") || el.getAttribute("aria-label") || el.getAttribute("title"))) || "").trim();
+        if (alt && GLYPH.test(alt)) hide(el);
+      }
+    }
+  };
+  const SOUND_BASES = [
+    "/steamui/sounds/",
+    "https://steamloopback.host/sounds/",
+    "https://steamloopback.host/steamui/sounds/",
+    "/sounds/",
+    "sounds/",
+  ];
+  const SOUND_FILES = {
+    move: "deck_ui_default_keypress.wav",
+    back: "deck_ui_hide_modal.wav",
+    select: "deck_ui_into_game_detail.wav",
+    menu: "deck_ui_side_menu_fly_in.wav",
+    toast: "deck_ui_message_toast.wav",
+  };
+  const enableSteamSounds = () => {
+    const state = window.__fmdSteamSounds = window.__fmdSteamSounds || { files: false, base: "", setting: "unknown" };
+    try {
+      const store = window.settingsStore;
+      const cs = store && (store.m_ClientSettings || store.clientSettings || store.m_Settings || store.settings);
+      if (cs && typeof cs === "object") {
+        for (const key of Object.keys(cs)) {
+          if (!/sound|audio/i.test(key) || !/ui|interface|gamepad|deck|nav/i.test(key)) continue;
+          if (cs[key] === false || cs[key] === 0) {
+            try { cs[key] = (typeof cs[key] === "number") ? 1 : true; state.setting = "enabled:" + key; } catch (e) {}
+          } else if (cs[key] === true || cs[key] === 1) {
+            if (state.setting === "unknown") state.setting = "already-on:" + key;
+          }
+        }
+      }
+    } catch (e) {}
+    const tryBase = (i) => {
+      if (i >= SOUND_BASES.length) return;
+      const url = SOUND_BASES[i] + SOUND_FILES.move;
+      fetch(url, { method: "GET", cache: "force-cache" }).then((res) => {
+        if (res && res.ok) { state.files = true; state.base = SOUND_BASES[i]; return; }
+        tryBase(i + 1);
+      }).catch(() => tryBase(i + 1));
+    };
+    tryBase(0);
+    return state;
+  };
+  const originalToast = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const beep = (freq, at, dur, vol) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(at); o.stop(at + dur + 0.02);
+      };
+      beep(698, now, 0.05, 0.08);
+      beep(880, now + 0.07, 0.08, 0.07);
+    } catch (e) {}
+  };
+  const playToast = () => {
+    const st = window.__fmdSteamSounds;
+    if (st && st.files && st.base) {
+      try { const a = new Audio(st.base + SOUND_FILES.toast); a.volume = 0.5; a.play().catch(() => originalToast()); return; } catch (e) {}
+    }
+    originalToast();
+  };
+  const watchToasts = (root) => {
+    if (!root || !root.querySelectorAll) return;
+    let nodes = [];
+    try { nodes = root.querySelectorAll("[class*='toast'], [class*='Toast'], [class*='notification'], [class*='Notification']"); }
+    catch (e) { nodes = []; }
+    for (const el of nodes) {
+      if (el.dataset && el.dataset.fmdToastHeard === "1") continue;
+      if (el.dataset) el.dataset.fmdToastHeard = "1";
+      playToast();
+    }
+  };
+  const tick = () => {
+    try { scan(document); watchToasts(document); } catch (e) {}
+  };
+  if (document && document.documentElement) {
+    tick();
+    try {
+      const obs = new MutationObserver(tick);
+      obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["alt", "aria-label", "class", "id"] });
+    } catch (e) { tick(); }
+  }
+  enableSteamSounds();
+  window.__fmdUiA11y = "installed";
+  window.__fmdHideLegend = { scan, hide, isLegend, LEGEND, GLYPH, enableSteamSounds, playToast };
+  return "installed";
+})()
+"""
+
 TOUR_JS = r"""
 (() => {
   let key = 140014 * 8;
@@ -1154,6 +1293,10 @@ class Helper:
             page.call("Runtime.addBinding", {"name": FILE_BINDING})
             page.evaluate(FILE_JS)
             page.evaluate(LIBRARY_ART_JS)
+            try:
+                page.evaluate(A11Y_JS)
+            except RuntimeError:
+                pass
             try:
                 page.evaluate(TOUR_JS)
             except RuntimeError:

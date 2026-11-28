@@ -898,6 +898,8 @@ public class FakeInputWriter {
             }
         }
         forceResend = false;
+        // Future Magic Deck: Steam Deck style menu sounds for the first pad's presses.
+        if (slot == 0) com.droiddeck.launcher.a11y.PadSoundCues.onPadState(state);
     }
 
     public boolean isOpen() {

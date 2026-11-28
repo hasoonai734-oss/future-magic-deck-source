@@ -243,6 +243,16 @@ def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None,
     general.setdefault("enableSpeech", True)
     if enabled is not None:
         general["enableSpeech"] = bool(enabled)
+    # Do not echo keys, characters or "B button" / "D-pad" names when a gamepad or
+    # keyboard is used. Orca should only speak the newly focused Steam item.
+    # These are assigned every write so an older user-settings.conf cannot keep echo on.
+    for key in (
+        "enableKeyEcho", "enablePrintableKeys", "enableModifierKeys", "enableLockingKeys",
+        "enableFunctionKeys", "enableActionKeys", "enableNavigationKeys",
+        "enableEchoByCharacter", "enableEchoByWord", "enableEchoBySentence",
+        "enableMnemonicSpeaking",
+    ):
+        general[key] = False
     profile = data.setdefault("profiles", {}).setdefault("default", {})
     profile.setdefault("profile", ["Default", "default"])
     default_voice = profile.setdefault("voices", {}).setdefault("default", {})
@@ -521,13 +531,13 @@ class Service:
             update_orca_settings(orca_settings_path(), enabled=on)
         except OSError as error:
             log("orca settings: %s" % error)
+        self.enabled = on  # before the gate check below, which skips while the reader is off
         if on:
             self.speech.start(self.locale)
             self.gate_allow = True  # force re-evaluation so a game start pauses a freshly started Orca
             self.poll_game_focus()
         else:
             self.speech.stop()
-        self.enabled = on
 
     def set_value(self, name, value, source):
         changed = []
@@ -680,6 +690,10 @@ class Service:
     def poll_game_focus(self):
         if os.environ.get("FMD_SR_NO_GAME_GATE") == "1":
             return True
+        # Each check forks xprop, which is slow under proot. With the reader off there is nothing to
+        # gate; watch_orca and the Enabled property re-check as soon as it is turned back on.
+        if not self.enabled:
+            return True
         allow = self.reading_allowed()
         if allow == self.gate_allow:
             return True
@@ -799,7 +813,7 @@ def main():
     Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE, bus_ready, acquired, lost)
     GLib.timeout_add(700, service.poll_request)
     GLib.timeout_add_seconds(3, service.watch_orca)
-    GLib.timeout_add(int(os.environ.get("FMD_SR_GATE_POLL_MS", "500")), service.poll_game_focus)
+    GLib.timeout_add(int(os.environ.get("FMD_SR_GATE_POLL_MS", "1000")), service.poll_game_focus)
 
     def stop(*_):
         service.speech.stop()

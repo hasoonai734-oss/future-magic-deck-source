@@ -96,6 +96,27 @@ object GameEnvironment {
 
     const val CUSTOM_FEX_PRESET = "__custom__"
 
+    // Future Magic Deck: per-game x86-64 emulator. Auto starts with FEX and switches to Box64 (remembered per
+    // game by droiddeck-fex) when the game dies in its first seconds; FEX or Box64 pins one.
+    const val EMU = "DROIDDECK_EMU"
+    const val EMU_AUTO = "auto"
+    const val EMU_FEX = "fex"
+    const val EMU_BOX64 = "box64"
+    private val emuChoices = listOf(EMU_AUTO, EMU_FEX, EMU_BOX64)
+
+    /** null when the game has no choice saved; an unknown saved value reads as Auto. */
+    fun gameEmu(config: Config, scope: String): String? {
+        require(scope.isNotEmpty() && validScope(scope))
+        val value = config.games[scope]?.get(EMU)?.lowercase(java.util.Locale.ROOT) ?: return null
+        return value.takeIf { it in emuChoices } ?: EMU_AUTO
+    }
+
+    fun withGameEmu(config: Config, scope: String, emu: String?): Config {
+        require(scope.isNotEmpty() && validScope(scope))
+        require(emu == null || emu in emuChoices)
+        return withScopeValue(config, scope, EMU, emu?.takeIf { it != EMU_AUTO })
+    }
+
     val syncBackends = listOf(SessionPrefs.SYNC_NTSYNC, SessionPrefs.SYNC_FSYNC, SessionPrefs.SYNC_ESYNC, SessionPrefs.SYNC_WINESERVER)
 
     val syncKeys = listOf("DD_SYNC", "DD_FSYNC_FIRST", "DD_SYNC_FALLBACK", "PROTON_NO_ESYNC", "PROTON_NO_FSYNC", "PROTON_NO_NTSYNC", "WINEESYNC")

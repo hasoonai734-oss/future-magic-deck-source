@@ -450,6 +450,12 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         return true
     }
     private val uiHandler = Handler(Looper.getMainLooper())
+
+    // Future Magic Deck: heat and battery caps (Steam menu rate, thermal status, Power saving, Smart thermal).
+    private var steamUiFocused = true
+    private val thermal by lazy {
+        com.droiddeck.launcher.session.ThermalMonitor(this, onChange = { applyHeatCaps() }, onNotice = { announceThrottle() })
+    }
     private var pendingBackAction: Runnable? = null
     private val backQamInput = com.droiddeck.launcher.input.BackQamInput(
         setPressed = { padBridge?.setBackQamPressed(it) },
@@ -811,6 +817,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             if (!penSeen && InputDevice.getDevice(deviceId)?.let { PenStream.isPenDevice(it.sources) } == true) notePenSeen()
             joyConVr?.refresh()
             padBridge?.syncConnectedControllers()
+            releaseOnScreenLatchesIfController(deviceId)
             refreshControls()
             updatePointerCapture()
             requestRelativeMouse()
@@ -835,7 +842,16 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             refreshSecondScreenDisplays()
         }
         override fun onInputDeviceChanged(deviceId: Int) {
+            val device = InputDevice.getDevice(deviceId)
+            if (device == null || !PadBridge.isFromController(device)) {
+                physicalInputBindings?.disconnected(deviceId)
+                padBridge?.onDeviceRemoved(deviceId)
+            } else {
+                padBridge?.onDeviceChanged(deviceId)
+                releaseOnScreenLatchesIfController(deviceId)
+            }
             joyConVr?.refresh()
+            padBridge?.syncConnectedControllers()
             refreshControls()
             requestRelativeMouse()
             refreshSecondScreenDisplays()
@@ -844,8 +860,18 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     private var runtimeRemovalBlocked = false
 
+    /** Future Magic Deck: when a real pad connects, nothing stays held on the on-screen pad. */
+    private fun releaseOnScreenLatchesIfController(deviceId: Int) {
+        val device = InputDevice.getDevice(deviceId) ?: return
+        if (!PadBridge.isFromController(device)) return
+        onScreenControls?.releaseAll()
+        bottomInputControls?.releaseAll()
+        steamTouchControls?.releaseAll()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.droiddeck.launcher.a11y.PadSoundCues.install(this)
         AgentGuest.readyListener = agentReadyListener
         com.droiddeck.launcher.agent.AgentAttachments.gameFrame = gameFrame
         if (com.droiddeck.launcher.runtime.LinuxRuntimeInstaller.isRemoving() ||
@@ -1221,6 +1247,20 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
                 }
             }
             androidx.compose.runtime.LaunchedEffect(picturePosition, integerScaling, SessionState.running, pipUi, cardboard.enabled) { applyGameAlignment() }
+            androidx.compose.runtime.LaunchedEffect(AgentGuest.focusRevision, SessionState.running) {
+                val menus = if (SessionState.running && SessionState.mode == "steam" && SessionState.steamUi != "desktop" && !SessionState.steamVr) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val focus = AgentGuest.focus(this@SessionActivity)
+                        com.droiddeck.launcher.session.ThermalPolicy.steamUiFocused(
+                            focus?.takeIf { it.has("focusedApp") }?.optLong("focusedApp"),
+                        )
+                    }
+                } else false
+                if (menus != steamUiFocused) {
+                    steamUiFocused = menus
+                    applyHeatCaps()
+                }
+            }
             DroidDeckTheme {
             if (pipUi) {
                 if (SessionState.suspended) androidx.compose.foundation.layout.Box(
@@ -2967,7 +3007,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         CompositorHost.startOrAttach(
             this, holder.surface, runtimeDir.path,
             driverId?.let { turnip.driverPath(it) }, driverId?.let { turnip.libraryName(it) },
-            applicationInfo.nativeLibraryDir, size.first, size.second, refreshHz(holder), outputFpsLimit(),
+            applicationInfo.nativeLibraryDir, size.first, size.second, refreshHz(holder), pacingFpsLimit(refreshHz(holder)),
         )
         onOutputAttached(holder)
         if (SessionState.running && size != previous) {
@@ -3163,6 +3203,29 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     private fun outputFpsLimit(): Int = outputFpsLimit(pipUi)
 
+    private fun heatCap(): Int = com.droiddeck.launcher.session.ThermalPolicy.extraCap(
+        steamUiFocused, SessionPrefs.steamUiFpsCap(this), thermal.status, SessionPrefs.powerSaving(this), thermal.smartCap(),
+    )
+
+    private fun pacingFpsLimit(hz: Float): Int = com.droiddeck.launcher.session.ThermalPolicy.pacingLimit(outputFpsLimit(), heatCap(), hz)
+
+    private fun applyHeatCaps() {
+        com.droiddeck.launcher.session.GameThreadHints.boostAllowed = com.droiddeck.launcher.session.ThermalPolicy.boostAllowed(
+            steamUiFocused, thermal.status, SessionPrefs.powerSaving(this), thermal.smartLevel(),
+        )
+        if (!CompositorHost.isStarted) return
+        val hz = refreshHz()
+        val limit = pacingFpsLimit(hz)
+        CompositorHost.updatePacing(hz, limit)
+        Log.i(TAG, "heat: pacing ${if (limit > 0) "$limit fps" else "unpaced"} on a ${Math.round(hz)} Hz screen (Steam menus " +
+            "${if (steamUiFocused) "in front" else "not in front"}, thermal status ${thermal.status}, smart cap ${thermal.smartCap()}, " +
+            "power saving ${SessionPrefs.powerSaving(this)})")
+    }
+
+    private fun announceThrottle() {
+        window.decorView.announceForAccessibility(getString(R.string.smart_thermal_notice))
+    }
+
     private fun outputFpsLimit(pip: Boolean): Int =
         SessionPrefs.compositorFpsLimit(mirrorRefreshLimit(), if (noSteamSession()) SessionState.fpsLimit else 0, pip)
 
@@ -3200,7 +3263,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             )
             val hz = refreshHz()
             val changed = kotlin.math.abs(SessionState.refreshHz - hz) > 0.1f
-            CompositorHost.updatePacing(hz, outputFpsLimit())
+            CompositorHost.updatePacing(hz, pacingFpsLimit(hz))
             pushCardboard(activeCardboard)
             if (changed && ::surfaceView.isInitialized) applyFrameGen()
         }
@@ -6154,9 +6217,14 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         if (::pip.isInitialized) pip.resumed()
         if (CompositorHost.isStarted) applyFrameGen()
         SessionPrefs.sessionPrefs(this).registerOnSharedPreferenceChangeListener(cardboardPrefListener)
+        thermal.start()
+        thermal.refreshSmart()
+        applyHeatCaps()
+        applyLowLatency()
     }
 
     override fun onPause() {
+        thermal.stop()
         departureCleanup()
         super.onPause()
     }
@@ -6765,7 +6833,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         if (lowLatency) UNBUFFERED_SOURCES or InputDevice.SOURCE_CLASS_POINTER else UNBUFFERED_SOURCES
 
     private fun applyLowLatency() {
-        com.droiddeck.launcher.input.FakeInputWriter.setLowLatency(lowLatency)
+        com.droiddeck.launcher.input.FakeInputWriter.setLowLatency(lowLatency && !SessionPrefs.powerSaving(this))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) window.decorView.requestUnbufferedDispatch(unbufferedSources())
     }
 

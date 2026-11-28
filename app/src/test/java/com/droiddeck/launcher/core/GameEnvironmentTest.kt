@@ -146,3 +146,17 @@ class GameEnvironmentTest {
         assertTrue(GameEnvironment.withGameSync(GameEnvironment.Config(), "42", null).games.isEmpty())
     }
 }
+
+class GameEnvironmentEmuTest {
+    @org.junit.Test fun emuChoiceIsSavedPerGameAndAutoClears() {
+        val start = GameEnvironment.Config()
+        org.junit.Assert.assertNull(GameEnvironment.gameEmu(start, "220"))
+        val box = GameEnvironment.withGameEmu(start, "220", GameEnvironment.EMU_BOX64)
+        org.junit.Assert.assertEquals("box64", box.games["220"]?.get(GameEnvironment.EMU))
+        org.junit.Assert.assertEquals("box64", GameEnvironment.gameEmu(box, "220"))
+        val auto = GameEnvironment.withGameEmu(box, "220", GameEnvironment.EMU_AUTO)
+        org.junit.Assert.assertNull(GameEnvironment.gameEmu(auto, "220"))
+        val odd = GameEnvironment.Config(games = mapOf("220" to mapOf(GameEnvironment.EMU to "qemu")))
+        org.junit.Assert.assertEquals(GameEnvironment.EMU_AUTO, GameEnvironment.gameEmu(odd, "220"))
+    }
+}

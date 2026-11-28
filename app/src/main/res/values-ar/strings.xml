@@ -4298,7 +4298,7 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 10</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 11</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
     <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>
@@ -4586,4 +4586,25 @@
     <string name="a11y_pad_shown">ذراع التحكم على الشاشة. انقر مرتين للضغط، واستخدم «تثبيت» لإبقاء الزر مضغوطًا، و«إفلات الكل» لترك كل الأزرار.</string>
     <string name="a11y_pad_stick_click">ضغط %1$s</string>
     <string name="a11y_pad_surface">ذراع التحكم على الشاشة</string>
+    <string name="game_emu_announced">هاللعبة بتستخدم Box64 لأن FEX وقف بدري.</string>
+    <string name="game_emu_auto">تلقائي</string>
+    <string name="game_emu_auto_detail">يجرّب FEX أولاً، ويستخدم Box64 إذا اللعبة ما تشتغل أو تقفل بدري.</string>
+    <string name="game_emu_box64">Box64</string>
+    <string name="game_emu_box64_detail">استخدم Box64 دائمًا.</string>
+    <string name="game_emu_fex">FEX</string>
+    <string name="game_emu_fex_detail">استخدم FEX دائمًا.</string>
+    <string name="game_emu_title">طبقة التوافق</string>
+    <string name="nav_sounds_hint">تشغيل صوت قصير عند التنقل أو الرجوع أو التحديد أو فتح قائمة ستيم أو قائمة الوصول السريع في وضع الألعاب. هذه أصوات Future Magic Deck، وليست ملفات ستيم نفسها. التشغيل هو الافتراضي.</string>
+    <string name="nav_sounds_toggle">أصوات قائمة ستيم</string>
+    <string name="power_saving_hint">يحدّ القوائم والألعاب على 30 إطار في الثانية، ويوقف رفع سرعة المعالج، ويفحص الذراع وقارئ الشاشة بشكل أقل. مطفي افتراضيًا.</string>
+    <string name="power_saving_toggle">وضع توفير الطاقة</string>
+    <string name="smart_thermal_hint">إذا تعدّت حرارة الجوال 40 درجة، ينزّل سرعة الإطارات خطوة خطوة، 60 ثم 45 ثم 30، ويرجّعها لما تنزل الحرارة تحت 37 درجة. مطفي افتراضيًا.</string>
+    <string name="smart_thermal_notice">الجوال حار، بنزّل سرعة الإطارات.</string>
+    <string name="smart_thermal_toggle">الوضع الذكي للحرارة</string>
+    <string name="steam_menu_fps">سرعة إطارات قوائم Steam</string>
+    <string name="steam_menu_fps_30">30 إطار</string>
+    <string name="steam_menu_fps_60">60 إطار (ننصح فيه)</string>
+    <string name="steam_menu_fps_hint">قوائم Steam Big Picture ما تحتاج 120 إطار في الثانية. السرعة الأقل تخلي الجوال أبرد، والألعاب ما تتأثر.</string>
+    <string name="steam_menu_fps_off">السرعة الكاملة للشاشة</string>
+    <string name="thermal_group">الحرارة والأداء</string>
 </resources>

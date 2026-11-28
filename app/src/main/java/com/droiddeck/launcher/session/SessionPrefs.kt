@@ -126,6 +126,19 @@ object SessionPrefs {
     fun setSteamStartupSound(context: Context, on: Boolean) =
         prefs(context).edit().putBoolean("steamStartupSound", on).apply()
 
+    // Future Magic Deck: menu sounds for pad presses (on by default) and heat/battery controls (off by default).
+    fun steamNavSounds(context: Context): Boolean = prefs(context).getBoolean("steamNavSounds", true)
+    fun setSteamNavSounds(context: Context, on: Boolean) = prefs(context).edit().putBoolean("steamNavSounds", on).apply()
+    fun powerSaving(context: Context): Boolean = prefs(context).getBoolean("powerSaving", false)
+    fun setPowerSaving(context: Context, on: Boolean) = prefs(context).edit().putBoolean("powerSaving", on).apply()
+    fun smartThermal(context: Context): Boolean = prefs(context).getBoolean("smartThermal", false)
+    fun setSmartThermal(context: Context, on: Boolean) = prefs(context).edit().putBoolean("smartThermal", on).apply()
+    fun steamUiFpsCap(context: Context): Int =
+        prefs(context).getInt("steamUiFpsCap", ThermalPolicy.STEAM_UI_FPS_DEFAULT).takeIf { it in ThermalPolicy.STEAM_UI_FPS_CHOICES }
+            ?: ThermalPolicy.STEAM_UI_FPS_DEFAULT
+    fun setSteamUiFpsCap(context: Context, fps: Int) = prefs(context).edit()
+        .putInt("steamUiFpsCap", fps.takeIf { it in ThermalPolicy.STEAM_UI_FPS_CHOICES } ?: ThermalPolicy.STEAM_UI_FPS_DEFAULT).apply()
+
     // Background saver: stop the Steam session automatically when the app is sent to the background
     // (Home, Recents, switching apps), after a short grace delay so returning quickly keeps it alive.
     // This stops Big Picture/gamescope/FEX heating the phone while the app is not in front. Default on.

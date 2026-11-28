@@ -31,9 +31,14 @@ object GameThreadHints {
 
     private var worker: Thread? = null
 
+    /** Future Magic Deck: false while Steam's menus are in front, Power saving or Smart thermal is holding back, or the phone is warm. */
+    @Volatile
+    var boostAllowed = true
+
     @Synchronized
     fun start(context: Context): String {
         if (!SessionPrefs.gameThreadHints(context)) return "game thread hints: off"
+        if (SessionPrefs.powerSaving(context)) return "game thread hints: off (power saving mode)"
         if (Build.VERSION.SDK_INT < 31 || !supported(Build.SOC_MODEL)) return "game thread hints: Snapdragon 8 Elite only"
         val hm = context.getSystemService(PerformanceHintManager::class.java)
             ?: return "game thread hints: no PerformanceHintManager"
@@ -65,7 +70,7 @@ object GameThreadHints {
                     val fps = (frames.last() - frames.first()).toDouble() / (frames.size - 1).coerceAtLeast(1)
                     val paced = frames.size > PACE_WINDOW_S && holdsPace(fps, SessionState.refreshHz.toDouble())
                     pacedFor = if (paced) pacedFor + 1 else 0
-                    val spare = pm.isPowerSaveMode || pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_CRITICAL
+                    val spare = !boostAllowed || pm.isPowerSaveMode || pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
                     val next = when {
                         spare || pacedFor >= PACE_LEAVE_S -> emptySet()
                         paced -> pick(boosted, busy.filterKeys { it in boosted })

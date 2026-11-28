@@ -76,6 +76,11 @@ SCAN_DEPTH = 4
 SCAN_LIMIT = 4000
 MODES = ("auto", "on", "off")
 STEAM_VERBS = ("run", "waitforexitandrun")
+
+EMU_AUTO, EMU_FEX, EMU_BOX64 = "auto", "fex", "box64"
+EMU_CHOICES = (EMU_AUTO, EMU_FEX, EMU_BOX64)
+EARLY_CRASH_SECONDS = 12
+EMU_MEMORY = os.path.join(HOME, ".local", "share", "droiddeck", "emu-choice.json")
 ESCAPE = re.compile(rb"\\([0-7]{3})")
 DEVICE_FONTS = "/usr/local/share/fonts/android"
 FONT_RULES = "/etc/fonts/conf.d/66-droiddeck-device-fonts.conf"
@@ -748,14 +753,171 @@ def resolve(program, env):
     return shutil.which(program, path=env.get("PATH")) or program
 
 
+
+def emu_override(env):
+    value = (env.get("DROIDDECK_EMU") or EMU_AUTO).strip().lower()
+    return value if value in EMU_CHOICES else EMU_AUTO
+
+
+def emu_app_id(env):
+    for key in ("SteamAppId", "SteamGameId", "DROIDDECK_APPID"):
+        value = (env.get(key) or "").strip()
+        if value.isdigit() and int(value) > 0:
+            return value
+    return None
+
+
+def load_emu_memory():
+    try:
+        with open(EMU_MEMORY, encoding="utf-8") as source:
+            data = json.load(source)
+        if data.get("version") != 1 or not isinstance(data.get("apps"), dict):
+            return {"version": 1, "apps": {}}
+        return data
+    except (OSError, ValueError, TypeError):
+        return {"version": 1, "apps": {}}
+
+
+def remembered_emu(app):
+    if not app:
+        return None
+    emu = (load_emu_memory().get("apps") or {}).get(app, {}).get("emu")
+    return emu if emu in (EMU_FEX, EMU_BOX64) else None
+
+
+def save_emu_memory(data):
+    folder = os.path.dirname(EMU_MEMORY)
+    os.makedirs(folder, exist_ok=True)
+    tmp = EMU_MEMORY + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as out:
+        json.dump(data, out, indent=2, sort_keys=True)
+        out.write("\n")
+    os.replace(tmp, EMU_MEMORY)
+
+
+def remember_emu(app, emu, reason, announced=False):
+    if not app or emu not in (EMU_FEX, EMU_BOX64):
+        return
+    data = load_emu_memory()
+    previous = data["apps"].get(app) or {}
+    data["apps"][app] = {
+        "emu": emu,
+        "reason": reason,
+        "announced": bool(previous.get("announced") or announced),
+    }
+    save_emu_memory(data)
+
+
+def choose_emu(env):
+    override = emu_override(env)
+    if override in (EMU_FEX, EMU_BOX64):
+        return override, override
+    remembered = remembered_emu(emu_app_id(env))
+    return (remembered or EMU_FEX), EMU_AUTO
+
+
+def is_early_failure(returncode, early):
+    if not early:
+        return False
+    if returncode is None:
+        return True
+    if returncode < 0:
+        return True
+    return returncode != 0
+
+
+def box64_candidates():
+    return [path for path in (
+        os.environ.get("DROIDDECK_BOX64"),
+        os.path.join(HOME, ".local", "share", "droiddeck-components", "box64", "box64"),
+        "/usr/local/bin/box64",
+        "/usr/bin/box64",
+    ) if path]
+
+
+def box64_bin():
+    for path in box64_candidates():
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return None
+
+
+def ensure_box64():
+    found = box64_bin()
+    if found:
+        return found
+    installer = os.path.join(BIN_DIR, "droiddeck-box64-install")
+    if os.path.isfile(installer):
+        command = [installer] if os.access(installer, os.X_OK) else [sys.executable, installer]
+        subprocess.run(command, check=False)
+    return box64_bin()
+
+
+def fallback_announcement(lang):
+    if (lang or "").lower().replace("-", "_").startswith("ar"):
+        return "هاللعبة بتستخدم Box64 لأن FEX وقف بدري."
+    return "This game will use Box64 because FEX closed early."
+
+
+def announce_box64_fallback(env, app, reason):
+    if app:
+        entry = (load_emu_memory().get("apps") or {}).get(app) or {}
+        if entry.get("announced"):
+            return
+    text = fallback_announcement(env.get("LANG") or env.get("LC_ALL") or "")
+    say(text)
+    for command in (["spd-say", "-e", text], ["espeak-ng", text]):
+        try:
+            if subprocess.run(command, timeout=5, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode == 0:
+                break
+        except (OSError, subprocess.SubprocessError):
+            continue
+    if app:
+        remember_emu(app, EMU_BOX64, reason, announced=True)
+
+
+def wait_early(proc, seconds=EARLY_CRASH_SECONDS):
+    try:
+        return proc.wait(timeout=seconds), True
+    except subprocess.TimeoutExpired:
+        return proc.wait(), False
+
+
+def spawn_emu(binary, args, env):
+    return subprocess.Popen([binary] + list(args), env=env)
+
+
+def launch_box64(command, env, program, replace=True):
+    box = ensure_box64()
+    if not box:
+        say("Box64 is not installed")
+        return 126
+    say("running %s with Box64 (%s)" % (program, box))
+    argv = [program] + command[1:]
+    if replace:
+        return os.execve(box, [box] + argv, env)
+    return spawn_emu(box, argv, env).wait()
+
+
 def launch(command, env, mode, decide=None):
     program = resolve(command[0], env)
     use = mode == "on" or (mode == "auto" and needs_fex(decide or program))
     if not use:
         return os.execvpe(command[0], command, env)
+    chosen, override = choose_emu(env)
+    app = emu_app_id(env)
+    if chosen == EMU_BOX64:
+        return launch_box64(command, env, program)
     fex = prepare(required_runtime(program))
     if fex is None:
-        return 126
+        if override == EMU_FEX:
+            return 126
+        say("FEX is not ready; trying Box64")
+        if app:
+            remember_emu(app, EMU_BOX64, "fex-start-failed")
+            announce_box64_fallback(env, app, "fex-start-failed")
+        return launch_box64(command, env, program)
     guest = guest_environment(fex, env)
     x86_64 = elf_arch(program) != "i386"
     thunks = "on" if "FEX_THUNKCONFIG" in guest else "off"
@@ -765,7 +927,22 @@ def launch(command, env, mode, decide=None):
         guest["LD_LIBRARY_PATH"] = ":".join(["/usr/" + VULKAN_PIN_DIR] + split_paths(guest.get("LD_LIBRARY_PATH")))
         thunks = "on, its own Vulkan loader too"
     say("running %s with %s (runtime %s, thunks %s)" % (program, fex["bin"], guest.get("FEX_ROOTFS", "none"), thunks))
-    return os.execve(fex["bin"], [fex["bin"], program] + command[1:], guest)
+    argv = [program] + command[1:]
+    # Forced FEX, and one-off launches with no app id, replace this process as before.
+    # Steam games (and other scoped launches) are watched so an early crash can fall back.
+    if override == EMU_FEX or not app:
+        return os.execve(fex["bin"], [fex["bin"]] + argv, guest)
+    proc = spawn_emu(fex["bin"], argv, guest)
+    code, early = wait_early(proc)
+    if is_early_failure(code, early):
+        say("FEX closed early; trying Box64")
+        if app:
+            remember_emu(app, EMU_BOX64, "fex-early-crash")
+            announce_box64_fallback(env, app, "fex-early-crash")
+        return launch_box64(command, env, program)
+    if app and not early:
+        remember_emu(app, EMU_FEX, "fex-ok")
+    return code
 
 
 def game_environment(env, command):

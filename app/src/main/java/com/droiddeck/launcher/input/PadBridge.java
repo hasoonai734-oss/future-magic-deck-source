@@ -820,6 +820,19 @@ public final class PadBridge {
         }
     }
 
+    /** Future Magic Deck: a Bluetooth/USB pad that reconnects or changes keeps its slot with a clean state. */
+    public synchronized void onDeviceChanged(int deviceId) {
+        for (int slot = 0; slot < SLOTS; slot++) {
+            if (owners[slot] != deviceId && partners[slot] != deviceId) continue;
+            if (InputDevice.getDevice(deviceId) == null) {
+                leave(slot, deviceId);
+            } else {
+                clearPlayerState(slot);
+                publish(slot);
+            }
+        }
+    }
+
     private static boolean nativeQam() {
         return SessionState.getDeckPad() && FakeInputWriter.padHasQam();
     }

@@ -414,6 +414,12 @@ public final class LinuxRuntimeInstaller {
                 RuntimeFileTree.delete(staging, null);
                 return fail("Cannot unpack the runtime", null);
             }
+            // Future Magic Deck: drop other languages' locales, docs and voices (~1 GB) before the swap.
+            try {
+                RootfsPrune.INSTANCE.apply(staging);
+            } catch (Exception e) {
+                Log.w(TAG, "rootfs prune", e);
+            }
             FileUtils.writeString(new File(staging, VERSION_FILE), release.version);
 
             if (!discard(old, null)) {

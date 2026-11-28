@@ -102,6 +102,9 @@ object SessionFiles {
     private fun stageNow(context: Context, root: File, startsSession: Boolean) {
         if (DesktopCatalog.desktopInstalled(root) && !DesktopCatalog.desktopFromPack(root)) try { DesktopCatalog.cleanLegacy(context) }
         catch (e: Exception) { Log.w(TAG, "LXQt cleanup will retry next session", e) }
+        // Future Magic Deck: one-time rootfs trim and the Box64 fallback pack.
+        runCatching { com.droiddeck.launcher.runtime.RootfsPrune.apply(root) }.onFailure { Log.w(TAG, "rootfs prune", it) }
+        runCatching { com.droiddeck.launcher.runtime.Box64Component.ensure(context, root) }.onFailure { Log.w(TAG, "Box64 component", it) }
         GameEnvironmentStore.publish(context)
         WinComponents.publish(context)
         val files = arrayOf(

@@ -22,6 +22,35 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 11 (versionName `0.1-test11`, versionCode 29)
+
+Recovered 2026-11-28 (rewritten from the published Test 11/13 builds; scripts restored verbatim from Test 11).
+
+### Quieter reader, Steam menu sounds
+- Pad presses no longer speak button names over Orca; Steam Deck style sounds (move, back, select, Guide, QAM)
+  play for the first pad instead (`a11y/PadSoundCues.kt`, `res/raw/nav_*.wav`; Settings → Power & startup, on by default).
+- Orca no longer echoes keys or "B button"/"D-pad" names (`droiddeck-screenreader`); Steam's button legends are hidden
+  from the reader and Steam UI sounds are enabled (`droiddeck-steam-compat`).
+
+### Heat and battery (Settings → Heat & battery)
+- Steam menu frame rate 60 / 30 / off (default 60) while Big Picture is in front.
+- Power saving (off): 30 fps cap, no game-thread boost, no low-latency Wi-Fi/input, slower Orca focus polling.
+- Smart thermal (off): steps the cap 60 → 45 → 30 above 40 °C (or high thermal headroom), back up below 37 °C,
+  announced once. Android's moderate/severe thermal status caps at 60/30.
+- Code: `ThermalPolicy`, `SmartThermalController`, `ThermalMonitor`, `ThermalSettings`.
+
+### Controllers
+- Bluetooth/USB reconnect keeps the slot with a clean state; a real pad connecting releases every on-screen hold.
+
+### Box64 fallback
+- FEX stays primary; a game that fails or dies in its first 12 s is relaunched with Box64 and remembered per game,
+  announced once (Arabic/English). Per-game Auto / FEX / Box64 in game settings (`DROIDDECK_EMU`).
+  `droiddeck-box64-install` installs Box64 on demand.
+
+### Storage prune
+- One-time prune after runtime extract and at session staging (`RootfsPrune.kt`, `droiddeck-rootfs-prune`):
+  other locales, docs/man pages, catalogs and eSpeak voices. Orca, speech-dispatcher, eSpeak and fonts stay.
+
 ## Future Magic Deck 0.1 Test 10 (versionName `0.1-test10`, versionCode 28)
 
 Recovered 2026-11-28 (rewritten from the published Test 10/13 builds).
