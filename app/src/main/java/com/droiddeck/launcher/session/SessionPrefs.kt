@@ -132,6 +132,9 @@ object SessionPrefs {
     fun powerSaving(context: Context): Boolean = prefs(context).getBoolean("powerSaving", false)
     fun setPowerSaving(context: Context, on: Boolean) = prefs(context).edit().putBoolean("powerSaving", on).apply()
     fun smartThermal(context: Context): Boolean = prefs(context).getBoolean("smartThermal", false)
+    /** Test 14: SteamOS-style Steam Gaming Mode; off by default (Steam starts as before). */
+    fun steamGamingMode(context: Context): Boolean = prefs(context).getBoolean("steamGamingMode", false)
+    fun setSteamGamingMode(context: Context, on: Boolean) = prefs(context).edit().putBoolean("steamGamingMode", on).apply()
     fun setSmartThermal(context: Context, on: Boolean) = prefs(context).edit().putBoolean("smartThermal", on).apply()
     /** Test 12: remove old Proton/runtime versions nothing uses any more, when the launcher opens (off by default). */
     fun autoCleanupCompatTools(context: Context): Boolean = prefs(context).getBoolean("autoCleanupCompatTools", false)

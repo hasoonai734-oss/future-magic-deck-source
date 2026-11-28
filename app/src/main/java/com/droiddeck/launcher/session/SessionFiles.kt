@@ -147,6 +147,8 @@ object SessionFiles {
             "usr/local/bin/droiddeck-netmanager" to "usr/local/bin/droiddeck-netmanager",
             "usr/local/bin/droiddeck-screenreader" to "usr/local/bin/droiddeck-screenreader",
             "usr/local/bin/droiddeck-screenreader-setup" to "usr/local/bin/droiddeck-screenreader-setup",
+            "usr/local/bin/droiddeck-desktop-reader" to "usr/local/bin/droiddeck-desktop-reader",
+            "usr/local/bin/droiddeck-unsupported-note" to "usr/local/bin/droiddeck-unsupported-note",
             "usr/local/bin/droiddeck-login1" to "usr/local/bin/droiddeck-login1",
             "usr/local/bin/droiddeck-documents" to "usr/local/bin/droiddeck-documents",
             "usr/local/bin/droiddeck-steam-launch" to "usr/local/bin/droiddeck-steam-launch",

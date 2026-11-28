@@ -1,0 +1,56 @@
+package com.droiddeck.launcher.session
+
+import android.content.Context
+import com.droiddeck.launcher.gpu.DeviceMode
+
+/**
+ * Future Magic Deck Test 14: optional Steam Gaming Mode (SteamOS-style, off by default).
+ *
+ * Off, the session starts Steam exactly as before. On, droiddeck-session adds the SteamOS Gaming Mode
+ * switches (-steampal and the gamescope-session environment) and the SteamOS helper stubs speak a short
+ * note once when Steam asks for something a phone does not have (OS/BIOS/dock updates, fan/TDP).
+ *
+ * In the experimental Tensor device mode (Mali or PowerVR GPUs) Gaming Mode also holds 60 fps, turns
+ * HDR off, draws the Steam UI without GPU compositing and keeps Smart thermal on. Snapdragon is unchanged.
+ */
+object GamingMode {
+    const val TENSOR_FPS_CAP = 60
+
+    data class Plan(
+        val enabled: Boolean,
+        val tensorTuning: Boolean,
+        val env: List<String>,
+        val hdrAllowed: Boolean,
+        val forceSmartThermal: Boolean,
+        val fpsCap: Int,
+    ) {
+        companion object {
+            val OFF = Plan(enabled = false, tensorTuning = false, env = emptyList(), hdrAllowed = true, forceSmartThermal = false, fpsCap = 0)
+        }
+    }
+
+    fun plan(enabled: Boolean, mode: DeviceMode): Plan {
+        if (!enabled) return Plan.OFF
+        val tensor = mode == DeviceMode.TENSOR
+        val env = buildList {
+            add("DD_STEAM_GAMING_MODE=1")
+            if (tensor) add("DD_STEAM_GAMING_TENSOR=1")
+        }
+        return Plan(
+            enabled = true,
+            tensorTuning = tensor,
+            env = env,
+            hdrAllowed = !tensor,
+            forceSmartThermal = tensor,
+            fpsCap = if (tensor) TENSOR_FPS_CAP else 0,
+        )
+    }
+
+    fun plan(context: Context): Plan = plan(SessionPrefs.steamGamingMode(context), SessionPrefs.deviceMode(context))
+
+    /** Smart thermal as the session should run it: the player's switch, or forced by Tensor Gaming Mode. */
+    fun smartThermal(context: Context): Boolean = SessionPrefs.smartThermal(context) || plan(context).forceSmartThermal
+
+    /** The game fps cap for [ThermalPolicy.extraCap]: the tighter of the Tensor plan's cap and Gaming Mode's. */
+    fun tensorCap(planCap: Int, gaming: Plan): Int = listOf(planCap, gaming.fpsCap).filter { it > 0 }.minOrNull() ?: 0
+}

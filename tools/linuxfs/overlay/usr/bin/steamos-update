@@ -1,5 +1,8 @@
 #!/bin/sh
+# Future Magic Deck: the OS is the app's Linux runtime, updated by the app. 7 = no update available.
 case "${1:-}" in
   --supports-duplicate-detection) exit 0 ;;
+  check|--check|-c) exit 7 ;;
 esac
+[ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] && /usr/local/bin/droiddeck-unsupported-note os-update
 exit 7

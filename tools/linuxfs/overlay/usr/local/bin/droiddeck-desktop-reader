@@ -1,0 +1,9 @@
+#!/bin/sh
+# Future Magic Deck Test 14: Orca on the KDE Plasma desktop.
+# Plasma's autostart runs this inside the desktop's D-Bus session. It runs the same screen reader
+# service as Steam's Gaming Mode (droiddeck-screenreader), which starts Orca only while the app's
+# screen reader switch is on and follows the switch live. It ends with the desktop session.
+[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] || { echo "droiddeck-desktop-reader: no session bus" >&2; exit 0; }
+reader=${FMD_DESKTOP_READER:-/usr/local/bin/droiddeck-screenreader}
+[ -x "$reader" ] || { echo "droiddeck-desktop-reader: $reader is missing" >&2; exit 0; }
+FMD_SR_DESKTOP=1 exec "$reader"

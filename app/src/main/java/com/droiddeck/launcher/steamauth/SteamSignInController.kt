@@ -78,6 +78,9 @@ class SteamSignInController(private val scope: CoroutineScope) {
             } catch (e: SteamAuthApi.SteamAuthException) {
                 password.fill('\u0000')
                 ui = ui.copy(busy = false, error = friendlyError(app, e))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                password.fill('\u0000')
+                throw e   // a cancelled sign-in is not a network error
             } catch (e: Exception) {
                 password.fill('\u0000')
                 ui = ui.copy(busy = false, error = app.getString(com.droiddeck.launcher.R.string.sr_signin_network_error))
@@ -97,6 +100,8 @@ class SteamSignInController(private val scope: CoroutineScope) {
                 startPolling(app)
             } catch (e: SteamAuthApi.SteamAuthException) {
                 ui = ui.copy(busy = false, error = app.getString(com.droiddeck.launcher.R.string.sr_signin_bad_code))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 ui = ui.copy(busy = false, error = app.getString(com.droiddeck.launcher.R.string.sr_signin_network_error))
             }

@@ -1,2 +1,7 @@
 #!/bin/sh
+# Future Magic Deck: Steam writes fan, power-limit and similar sysfs files through this helper. A phone
+# exposes none of them to the app, so nothing is written; fan and power-limit requests say so once.
+case "${1:-}" in
+  *hwmon*|*fan*|*power*_cap*|*tdp*|*gpu_clk*|*pp_od_clk*) [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] && /usr/local/bin/droiddeck-unsupported-note fan-power ;;
+esac
 exit 0

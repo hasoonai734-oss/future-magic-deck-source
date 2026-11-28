@@ -79,7 +79,7 @@ class ThermalMonitor(
 
     /** Re-reads the Smart thermal setting; call after the toggle changes. */
     fun refreshSmart() {
-        val on = SessionPrefs.smartThermal(context)
+        val on = GamingMode.smartThermal(context)
         if (on == smartOn) return
         smartOn = on
         main.removeCallbacks(tick)

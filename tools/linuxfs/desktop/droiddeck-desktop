@@ -180,6 +180,12 @@ if [ -x /usr/lib/snapd/snap-confine ] && [ ! -d /var/lib/pacman ]; then
   export XDG_DATA_DIRS=/var/lib/snapd/desktop:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
   export PATH=$PATH:/snap/bin
 fi
+# Future Magic Deck Test 14: Orca on the desktop while the app's screen reader switch is on.
+if [ -x /usr/local/bin/droiddeck-desktop-reader ]; then
+  mkdir -p "$HOME/.config/autostart"
+  printf '[Desktop Entry]\nType=Application\nName=Future Magic Deck screen reader\nExec=/usr/local/bin/droiddeck-desktop-reader\nNoDisplay=true\nX-KDE-autostart-phase=1\n' \
+    > "$HOME/.config/autostart/droiddeck-desktop-reader.desktop"
+fi
 update-mime-database /usr/share/mime >/dev/null 2>&1 &
 [ -f /usr/share/icons/hicolor/icon-theme.cache ] || gtk-update-icon-cache -q -t /usr/share/icons/hicolor 2>/dev/null &
 [ -f /usr/share/glib-2.0/schemas/gschemas.compiled ] || glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null

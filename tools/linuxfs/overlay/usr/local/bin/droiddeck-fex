@@ -196,7 +196,8 @@ def update_own_fex():
         return
     failed = os.path.join(STATE, "update-failed")
     try:
-        if (read_text(failed) or "").strip() == wanted and time.time() - os.path.getmtime(failed) < 3600:
+        # A failure stamped in the future (clock moved back) must not lock the update out for good.
+        if (read_text(failed) or "").strip() == wanted and 0 <= time.time() - os.path.getmtime(failed) < 3600:
             return
     except OSError:
         pass
@@ -773,7 +774,7 @@ def load_emu_memory():
     try:
         with open(EMU_MEMORY, encoding="utf-8") as source:
             data = json.load(source)
-        if data.get("version") != 1 or not isinstance(data.get("apps"), dict):
+        if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("apps"), dict):
             return {"version": 1, "apps": {}}
         return data
     except (OSError, ValueError, TypeError):
@@ -783,7 +784,8 @@ def load_emu_memory():
 def remembered_emu(app):
     if not app:
         return None
-    emu = (load_emu_memory().get("apps") or {}).get(app, {}).get("emu")
+    entry = (load_emu_memory().get("apps") or {}).get(app)
+    emu = entry.get("emu") if isinstance(entry, dict) else None   # a damaged entry is forgotten, not a crash
     return emu if emu in (EMU_FEX, EMU_BOX64) else None
 
 
@@ -801,7 +803,8 @@ def remember_emu(app, emu, reason, announced=False):
     if not app or emu not in (EMU_FEX, EMU_BOX64):
         return
     data = load_emu_memory()
-    previous = data["apps"].get(app) or {}
+    previous = data["apps"].get(app)
+    previous = previous if isinstance(previous, dict) else {}
     data["apps"][app] = {
         "emu": emu,
         "reason": reason,
@@ -876,8 +879,8 @@ def fallback_announcement(lang):
 
 def announce_box64_fallback(env, app, reason):
     if app:
-        entry = (load_emu_memory().get("apps") or {}).get(app) or {}
-        if entry.get("announced"):
+        entry = (load_emu_memory().get("apps") or {}).get(app)
+        if isinstance(entry, dict) and entry.get("announced"):
             return
     text = fallback_announcement(env.get("LANG") or env.get("LC_ALL") or "")
     say(text)

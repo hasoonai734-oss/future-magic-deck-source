@@ -22,6 +22,61 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 14 (versionName `0.1-test14`, versionCode 32)
+
+Recovered 2026-11-29. Test 14 was never published, so it was re-implemented from its release notes, the progress log
+and the audit ledger. It is merged onto upstream DroidDeck 0.7.11 (merge commit, history kept).
+
+### Upstream DroidDeck 0.7.11
+- Merged with a three-way merge against the imported base (9db80ce); conflicts in build.gradle (FMD version kept),
+  GameThreadHints (FMD power saving kept, upstream SocNames.model()) and FrontEndActivity (FMD compat-layer check
+  wrapped around upstream's launch coordinator).
+
+### Review of Future Magic additions against 0.7.11
+- Compatibility layers: DroidDeck-Bionic is known (offered only with no-proot, never needs sniper); clearer,
+  translatable messages (busy, cancelled, not installed, offline, try again).
+- Thermal monitoring keeps running in picture-in-picture (stops in onStop, not onPause).
+- Tensor probe reads the SoC the way upstream does (SocNames.model()).
+- Box64: a missing Box64 never locks a game onto Box64 (back to FEX); stop signals from Steam reach the game and are not
+  treated as FEX crashes; the Box64 install checks a sha256 when one is given and is atomic; the staged pack is
+  refreshed when an app update ships a new one.
+
+### Audit fixes (see docs in /workspace/audit-full-report.md)
+- A01 VR layer extension list allocated once and checked. A02–A04 AAudio sink retries a failed reopen without stalling,
+  leaking or dereferencing a missing stream. A05 DirectAudio relay restart cannot respawn after stop.
+- A06 battery/background savers wait while a Steam download keeps the session awake (re-checked every minute).
+- A07/A08 Steam UI accessibility script: rescans coalesced to one per 150 ms, one shared AudioContext, toast chimes at
+  most every 1.5 s and none for toasts already on screen. A09 stop signals are not early failures.
+- A10 rootfs prune keeps locale-archive and the localedef sources for en/ar; never follows links out of a deleted folder.
+- A11 cleanup log bounded (256 KiB). A12 typed text is never cut inside a surrogate pair. A13 keeping the Steam token is
+  opt-in, and "Steam is not running" is said honestly. A14 protobuf length and response size bounds, password bytes
+  wiped. A16 files/datastore hidden from the Files app. A18 one cleanup pass at a time. A21 Box64 build stamp.
+- A20 (public test signing key) is not changed: that is the owner's decision.
+
+### New: Steam Gaming Mode (Settings → Overview, off by default)
+- Off: Steam starts exactly as in Test 13. On: SteamOS Gaming Mode switches (-steampal and the gamescope-session
+  environment); Orca, the reader pad and sound cues keep working.
+- SteamOS helpers for things a phone does not have (OS/BIOS/dock updates, fan/power limits) do nothing and say once,
+  through Orca, "Your phone does not have this feature." Checks stay silent.
+- Restart-loop guard: three Steam restarts within two minutes drop Gaming Mode for the rest of the session.
+- Tensor mode + Gaming Mode: 60 fps cap, HDR off, Steam UI without GPU compositing, Smart thermal forced on.
+  Snapdragon unchanged. Not tested on a Pixel.
+
+### New: Switch to Desktop
+- From Steam's power menu (upstream steamos-session-select) or the new Settings button. If the KDE Plasma pack is not
+  installed the app asks first and shows the download size.
+- Orca runs on the desktop while the app's screen reader switch is on (droiddeck-desktop-reader via Plasma autostart).
+- "Return to Gaming Mode" has an Arabic name.
+
+### Second review
+- shellcheck (warning level) and pyflakes clean on the Future Magic scripts; reports in /workspace/fmd/static.
+- Fixes: Steam config VDF tokenizer no longer overflows the stack on long strings; a cancelled Steam sign-in is not
+  reported as a network error; a FEX update failure stamped in the future no longer locks updates out; the screen
+  reader ignores a request file that is not a JSON object and survives a damaged Orca settings file; a damaged Box64
+  choice file is forgotten instead of crashing the launch (found by the new fuzz test).
+- New tests: FmdParserFuzzTest, GamingModeTest, ProtoTest, CompatToolCleanupTest, Box64ComponentTest,
+  test_fmd_fuzz.py, test_gaming_mode.py, test_fmd_test14.py, test_aaudio_sink_reopen.py.
+
 ## Future Magic Deck 0.1 Test 13 (versionName `0.1-test13`, versionCode 31)
 
 Recovered 2026-11-29 (real sources for TensorMitigations and DeviceMode/DeviceModeProbe; the rest rewritten from the

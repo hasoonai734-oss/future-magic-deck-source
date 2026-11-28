@@ -1084,7 +1084,13 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             val protonUser = (intent.getStringExtra(SessionService.EXTRA_MODE) ?: SessionService.MODE_STEAM) == SessionService.MODE_STEAM ||
                 program == com.droiddeck.launcher.runtime.BattleNet.PROGRAM || program == com.droiddeck.launcher.session.NoSteamLaunch.PROTON_RUN
             val needProton = protonUser && com.droiddeck.launcher.runtime.DesktopCatalog.protonSeedNeeded(this)
-            if (needRuntime || needResume || needDesktop || needProton) installThenStart(needRuntime, needDesktop, needProton, needResume)
+            val confirmed = intent.getBooleanExtra(EXTRA_DESKTOP_CONFIRMED, false)
+            if (com.droiddeck.launcher.runtime.DesktopSwitch.needsPrompt(needDesktop, repair, confirmed)) {
+                // Test 14: ask before downloading the desktop, and say how big it is. Held as "installing"
+                // meanwhile so the session does not start without the desktop.
+                localInstalling = true
+                window.decorView.post { askToDownloadDesktop { installThenStart(needRuntime, true, needProton, needResume) } }
+            } else if (needRuntime || needResume || needDesktop || needProton) installThenStart(needRuntime, needDesktop, needProton, needResume)
         }
         hud = DroidDeckHudHost(this)
         hud.onConfigChanged = { hudConfig = DroidDeckHudConfig.load(this) }
@@ -2760,6 +2766,20 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private val installingRuntime get() = localInstalling || SessionState.installing != null
     private var repairOffered by mutableStateOf(false)
 
+    private fun askToDownloadDesktop(download: () -> Unit) {
+        if (isFinishing || isDestroyed) return
+        val bytes = com.droiddeck.launcher.runtime.DesktopSwitch.downloadBytes(this)
+        val message = if (bytes > 0) getString(R.string.desktop_download_message, android.text.format.Formatter.formatShortFileSize(this, bytes))
+        else getString(R.string.desktop_download_message_unknown)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.desktop_download_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.desktop_download_yes) { _, _ -> download() }
+            .setNegativeButton(R.string.desktop_download_no) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
     private fun installThenStart(runtime: Boolean, desktop: Boolean, proton: Boolean = false, resume: Boolean = false) {
         if (SessionState.stopRequested) return
         val worker = Any()
@@ -3201,7 +3221,11 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     private fun heatCap(): Int = com.droiddeck.launcher.session.ThermalPolicy.extraCap(
         steamUiFocused, SessionPrefs.steamUiFpsCap(this), thermal.status, SessionPrefs.powerSaving(this), thermal.smartCap(),
-        SessionPrefs.tensorPlan(this).thermalGameCap,
+        com.droiddeck.launcher.session.GamingMode.tensorCap(
+            SessionPrefs.tensorPlan(this).thermalGameCap,
+            if (SessionState.mode == SessionService.MODE_STEAM) com.droiddeck.launcher.session.GamingMode.plan(this)
+            else com.droiddeck.launcher.session.GamingMode.Plan.OFF,
+        ),
     )
 
     private fun pacingFpsLimit(hz: Float): Int = com.droiddeck.launcher.session.ThermalPolicy.pacingLimit(outputFpsLimit(), heatCap(), hz)
@@ -7033,6 +7057,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         const val EXTRA_STEAMVR = "steamVr"
         const val EXTRA_PLAYED_GAME = "com.droiddeck.launcher.PLAYED_GAME"
         const val EXTRA_REPAIR_RUNTIME = "repairRuntime"
+        const val EXTRA_DESKTOP_CONFIRMED = "desktopConfirmed"
         private const val PANEL_HELD_CHECK_MS = 2_500L
         private const val PANEL_HELD_RETRY_MS = 60_000L
         private const val LEAVE_TIMEOUT_MS = 1_500L

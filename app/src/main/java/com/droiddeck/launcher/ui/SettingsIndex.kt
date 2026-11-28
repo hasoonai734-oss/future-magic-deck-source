@@ -66,6 +66,8 @@ internal object SettingsIndex {
     val entries: List<SettingsEntry> = listOf(
         s(SettingsSection.OVERVIEW, R.string.setup_runtime, "ubuntu", "linux", "repair", "update"),
         s(SettingsSection.OVERVIEW, R.string.device_mode_title, "tensor", "pixel", "snapdragon", "adreno", "mali", "powervr", "device mode"),
+        s(SettingsSection.OVERVIEW, R.string.gaming_mode_title, "gaming mode", "steamos", "steam deck", "steampal", "وضع الألعاب"),
+        s(SettingsSection.OVERVIEW, R.string.desktop_switch_title, "desktop", "kde", "plasma", "firefox", "discover", "سطح المكتب"),
         s(SettingsSection.OVERVIEW, R.string.setup_limit, "phantom", "process", "killed", "background"),
         s(SettingsSection.OVERVIEW, R.string.setup_account, "steam", "login", "sign in"),
         s(SettingsSection.OVERVIEW, R.string.sr_steam_toggle, "screen reader", "accessibility", "orca", "speech", "blind", "talkback", "jieshuo", "voice"),

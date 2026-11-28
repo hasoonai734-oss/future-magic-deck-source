@@ -30,7 +30,8 @@ object SteamStorage {
     private val LAST_PLAYED = Regex("^\\s*\"LastPlayed\"\\s*\"(\\d+)\"", RegexOption.MULTILINE)
     private val MAPPING = Regex("\"(\\d+)\"\\s*\\{\\s*\"name\"\\s*\"([^\"]*)\"")
     private val COMPAT_NAME = Regex("\"compat_tools\"\\s*\\{\\s*\"([^\"]+)\"")
-    private val VDF_TOKEN = Regex("\"((?:\\\\.|[^\"\\\\])*)\"|[{}]|//[^\n]*")
+    // Unrolled and possessive: `(?:\\.|[^"\\])*` recursed once per character and overflowed the stack on long strings.
+    private val VDF_TOKEN = Regex("\"([^\"\\\\]*+(?:\\\\.[^\"\\\\]*+)*+)\"|[{}]|//[^\n]*")
     private val SHADER_CACHE_OFF = listOf("InstallConfigStore", "Software", "Valve", "Steam", "ShaderCacheManager", "DisableShaderCache")
 
     data class Manifest(

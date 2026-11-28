@@ -13,6 +13,20 @@ fi
 export HOME=${HOME:-/root}
 mode=${1:-desktop}
 shift || true
+# Future Magic Deck Test 14: Gaming Mode restart-loop guard. Steam in Gaming Mode can ask for a restart
+# (reboot sentinel) over and over; after 3 within 2 minutes the next start goes without Gaming Mode.
+dd_gaming_restart_log() { printf '%s' "${HOME:-/root}/.cache/droiddeck/gaming-restarts"; }
+dd_note_gaming_restart() {
+  [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] || return 0
+  _f=$(dd_gaming_restart_log); mkdir -p "${_f%/*}" 2>/dev/null
+  date +%s >> "$_f" 2>/dev/null
+}
+dd_gaming_restarts() {
+  _f=$(dd_gaming_restart_log); _now=$(date +%s)
+  [ -f "$_f" ] || { echo 0; return; }
+  awk -v now="$_now" '$1 ~ /^[0-9]+$/ && now - $1 <= 120 && now >= $1 { n++ } END { print n + 0 }' "$_f" 2>/dev/null || echo 0
+}
+
 step() { echo "== STEP $(date -u +%H:%M:%S.%3N) $*"; }
 steam_setup_failed() {
   echo "== steam: the Steam client could not be set up (status $1)"
@@ -1552,6 +1566,25 @@ case $mode in
         export STEAM_GAMESCOPE_NIS_SUPPORTED=1
         export STEAM_GAMESCOPE_FANCY_SCALING_SUPPORT=1
         echo "== steam: Deck mode on (-steamdeck -steamos3)"
+        # Future Magic Deck Test 14: optional Steam Gaming Mode (app setting, off by default). Adds what
+        # SteamOS's gamescope-session passes; the SteamOS helper stubs speak a note for Deck-only features.
+        if [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ]; then
+          if [ "$(dd_gaming_restarts)" -ge 3 ]; then
+            echo "== steam: Gaming Mode restarted Steam 3 times in 2 minutes; starting without it this time"
+          else
+            _dd_ui+=(-steampal)
+            export SRT_URLOPEN_PREFER_STEAM=1 STEAM_ENABLE_VOLUME_HANDLER=1 STEAM_DISABLE_AUDIO_DEVICE_SWITCHING=1
+            export STEAM_GAMESCOPE_VRR_SUPPORTED=0 STEAM_GAMESCOPE_TEARING_SUPPORTED=0 STEAM_ALLOW_DRIVE_UNMOUNT=0
+            export STEAM_GAMESCOPE_COLOR_MANAGED=0
+            echo "== steam: Gaming Mode on (-steampal)"
+            if [ "${DD_STEAM_GAMING_TENSOR:-0}" = 1 ]; then
+              # Tensor (Mali/PowerVR): no HDR in the Steam UI and no GPU compositing for its browser.
+              export STEAM_GAMESCOPE_HDR_SUPPORTED=0
+              case " ${_dd_cef[*]} " in *" -cef-disable-gpu-compositing "*) ;; *) _dd_cef+=(-cef-disable-gpu-compositing) ;; esac
+              echo "== steam: Gaming Mode Tensor tuning: no HDR, software UI compositing (60 fps and Smart thermal come from the app)"
+            fi
+          fi
+        fi
         # Steam Deck startup movie + its sound. We ship no Valve media; this only lets Steam's own
         # Gaming Mode boot movie (the assets Steam itself downloads) play, with its audio going
         # through the session's existing PulseAudio/AAudio sink which is already up by now. The app's
@@ -1980,6 +2013,13 @@ case $mode in
       fi
       if [ -e "$STEAMOS_STEAM_REBOOT_SENTINEL" ]; then
         rm -f "$STEAMOS_STEAM_REBOOT_SENTINEL"
+        dd_note_gaming_restart
+        if [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] && [ "$(dd_gaming_restarts)" -ge 3 ]; then
+          _dd_keep=()
+          for _a in "${_dd_ui[@]}"; do [ "$_a" = -steampal ] || _dd_keep+=("$_a"); done
+          _dd_ui=("${_dd_keep[@]}")
+          echo "== steam: Gaming Mode restarted Steam 3 times in 2 minutes; going on without it"
+        fi
         echo "== steam: Restart from the power menu; starting the client again"
         set --
         continue

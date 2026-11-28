@@ -4448,7 +4448,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 13</string>
+    <string name="about_version">Future Magic Deck 0.1 Test 14</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>
@@ -4567,4 +4567,17 @@
     <string name="device_mode_tensor_note">Experimental. The developer has not tested this mode on Google Pixel phones, and it is still under development.</string>
     <string name="device_mode_tensor_pvr_note">On Pixel 10 and 11, if a game fails to start Proton, leave “Run without proot” off. Some Direct3D 11 games still show a flat or flashing colour until a PowerVR driver fix is included.</string>
     <string name="device_mode_title">Device mode</string>
+    <string name="gaming_mode_group">Steam Gaming Mode</string>
+    <string name="gaming_mode_title">Steam Gaming Mode (SteamOS style)</string>
+    <string name="gaming_mode_hint">Off by default. When off, Steam starts as before. When on, Steam starts like a Steam Deck in Gaming Mode; Orca, the reader pad and sound cues keep working. Takes effect the next time Steam starts.</string>
+    <string name="gaming_mode_limits">Works: quick access menu, frame limit, brightness, volume, battery, Wi-Fi and Bluetooth status, sleep and exit. Not on a phone: system, BIOS and dock updates, fan and power limits, speaker settings; Steam says once that your phone does not have them. Pair Bluetooth devices in Android settings. Steam\'s controller calibration page cannot be hidden.</string>
+    <string name="gaming_mode_tensor_note">Tensor mode: Gaming Mode also holds 60 fps, turns HDR off, draws the Steam interface without GPU compositing and keeps Smart thermal on. Not tested on a Pixel yet.</string>
+    <string name="desktop_switch_title">Switch to Desktop</string>
+    <string name="desktop_switch_hint">Opens the KDE Plasma desktop with Firefox, Discover (Flathub apps) and Orca. The Return to Gaming Mode icon brings you back to Steam. Steam\'s power menu has the same option.</string>
+    <string name="desktop_switch_button">Open desktop</string>
+    <string name="desktop_download_title">Download the desktop?</string>
+    <string name="desktop_download_message">The KDE Plasma desktop is not installed yet. Download it now? It is about %1$s.</string>
+    <string name="desktop_download_message_unknown">The KDE Plasma desktop is not installed yet. Download it now?</string>
+    <string name="desktop_download_yes">Download</string>
+    <string name="desktop_download_no">Not now</string>
 </resources>

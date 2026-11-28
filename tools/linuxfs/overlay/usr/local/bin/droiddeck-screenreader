@@ -227,6 +227,14 @@ def default_map():
     return {}
 
 
+def _section(parent, key):
+    """parent[key] as a dict; a damaged settings file (a list or a string there) is replaced, not crashed on."""
+    value = parent.get(key)
+    if not isinstance(value, dict):
+        value = parent[key] = {}
+    return value
+
+
 def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None, locale=None, voice=None):
     """Same keys steamos-manager edits: general.enableSpeech and profiles.default.voices.default."""
     try:
@@ -235,7 +243,7 @@ def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None,
             data = {}
     except (OSError, ValueError):
         data = {}
-    general = data.setdefault("general", {})
+    general = _section(data, "general")
     # Speak a part of a page in the voice of its own language when it says which (lang attributes).
     general.setdefault("enableAutoLanguageSwitching", True)
     general.setdefault("speechServerFactory", "orca.speechdispatcherfactory")
@@ -253,9 +261,9 @@ def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None,
         "enableMnemonicSpeaking",
     ):
         general[key] = False
-    profile = data.setdefault("profiles", {}).setdefault("default", {})
+    profile = _section(_section(data, "profiles"), "default")
     profile.setdefault("profile", ["Default", "default"])
-    default_voice = profile.setdefault("voices", {}).setdefault("default", {})
+    default_voice = _section(_section(profile, "voices"), "default")
     default_voice["established"] = True
     if rate is not None:
         default_voice["rate"] = rate
@@ -264,7 +272,7 @@ def update_orca_settings(path, enabled=None, rate=None, pitch=None, volume=None,
     if volume is not None:
         default_voice["gain"] = volume
     if locale is not None or voice is not None:
-        family = default_voice.setdefault("family", {})
+        family = _section(default_voice, "family")
         if locale is not None:
             lang, _, dialect = locale.partition("-")
             family["lang"] = lang
@@ -281,15 +289,20 @@ def read_orca_values(path):
         voice = data["profiles"]["default"]["voices"]["default"]
     except (OSError, ValueError, KeyError, TypeError):
         return {}
+    if not isinstance(voice, dict):
+        return {}
     out = {}
     for key, name in (("rate", "rate"), ("average-pitch", "pitch"), ("gain", "volume")):
         if isinstance(voice.get(key), (int, float)):
             out[name] = float(voice[key])
-    family = voice.get("family") or {}
+    family = voice.get("family")
+    if not isinstance(family, dict):
+        family = {}
     if isinstance(family.get("name"), str):
         out["voice"] = family["name"]
     if isinstance(family.get("lang"), str) and family["lang"]:
-        out["locale"] = family["lang"] + ("-" + family["dialect"] if family.get("dialect") else "")
+        dialect = family.get("dialect") if isinstance(family.get("dialect"), str) else ""
+        out["locale"] = family["lang"] + ("-" + dialect if dialect else "")
     return out
 
 
@@ -630,6 +643,9 @@ class Service:
             req = json.loads(path.read_text())
         except (OSError, ValueError) as error:
             log("ignoring unreadable request: %s" % error)
+            return True
+        if not isinstance(req, dict):
+            log("ignoring a request that is not a JSON object")
             return True
         for key, prop in (("locale", "VoiceLocale"), ("rate", "Rate"), ("pitch", "Pitch"), ("volume", "Volume")):
             if key in req:

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Future Magic Deck Test 14: the SteamOS helpers Steam's Gaming Mode calls for things a phone does not
+# have (OS/BIOS/dock updates, fan and power limits) call this. It speaks a short note once per feature
+# per session through the screen reader service, logs it, and exits 0 so Steam does not retry in a loop.
+feature=${1:-feature}
+case $feature in *[!a-z0-9-]*|'') feature=feature ;; esac
+state=${XDG_RUNTIME_DIR:-/tmp}/droiddeck-unsupported
+mkdir -p "$state" 2>/dev/null
+echo "droiddeck-unsupported-note: Steam asked for '$feature', which this phone does not have" >&2
+[ -e "$state/$feature" ] && exit 0
+: > "$state/$feature" 2>/dev/null
+case ${LANG:-}${DD_LANGUAGE:-} in
+  ar*|*ar_*|*ar) text="جوالك ما فيه هالميزة." ;;
+  *) text="Your phone does not have this feature." ;;
+esac
+# Spoken through Orca when the screen reader runs (the same call droiddeck-screenreader uses); otherwise only logged.
+if command -v gdbus >/dev/null 2>&1; then
+  gdbus call --session --dest org.gnome.Orca.Service --object-path /org/gnome/Orca/Service \
+    --method org.gnome.Orca.Service.PresentMessage "$text" >/dev/null 2>&1 || true
+fi
+exit 0

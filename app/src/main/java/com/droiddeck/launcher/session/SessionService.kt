@@ -737,7 +737,7 @@ class SessionService : Service() {
         if (SessionState.followScreen || size.first < size.second ||
             SessionPrefs.orientation(this) == android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER)
             guest.add("DD_FOLLOW_OUTPUT=1")
-        if (SessionState.hdr) {
+        if (SessionState.hdr && !(SessionState.mode == MODE_STEAM && !GamingMode.plan(this).hdrAllowed)) {
             guest.add("DD_HDR=1")
             guest.add("DXVK_HDR=1")
             Log.i(TAG, "hdr: gamescope --hdr-enabled, DXVK_HDR=1")
@@ -781,6 +781,10 @@ class SessionService : Service() {
         guest.add("BL_LAUNCH_DIR=" + sessionRoot.path)
         GameStorage.effective(this)?.let { guest.add("DD_LIBRARY_LABEL=" + it.label.replace('"', ' ')) }
         if (SessionState.mode == MODE_STEAM && SessionState.steamUi == "desktop") guest.add("DD_STEAM_UI=desktop")
+        if (SessionState.mode == MODE_STEAM) GamingMode.plan(this).takeIf { it.enabled }?.let {
+            guest.addAll(it.env)
+            Log.i(TAG, "Steam Gaming Mode on" + if (it.tensorTuning) " (Tensor tuning: 60 fps, no HDR, software UI compositing, Smart thermal)" else "")
+        }
         // Detailed graphics logs: per-game logs and the guest's Vulkan summary (a GPU that is not
         // an Adreno, or Setup's switch), and graphics-report.txt for every session.
         if (GraphicsReport.detailed(this)) guest.add("DD_GAME_LOGS=1")
