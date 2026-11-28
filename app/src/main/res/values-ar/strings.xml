@@ -1716,6 +1716,7 @@
     <string name="main_pick_game_storage">اختر مجلد تخزين الألعاب</string>
     <string name="main_pick_decky_zip">اختر ملف ZIP لإضافة Decky</string>
     <string name="main_storage_not_usable">غير صالح للاستخدام: %1$s</string>
+    <string name="main_storage_fat32">نظام FAT32 لا يقبل ملفات أكبر من 4 غيغابايت، لذلك قد يفشل تثبيت بعض الألعاب. أعد تهيئة البطاقة بنظام exFAT.</string>
     <string name="main_running_program">برنامج</string>
     <string name="main_removing_runtime">جارٍ إزالة بيئة تشغيل Linux</string>
     <string name="main_settings_main_screen">تعذّر فتح الإعدادات على الشاشة السفلية، لذا فُتحت على الشاشة الأساسية.</string>
