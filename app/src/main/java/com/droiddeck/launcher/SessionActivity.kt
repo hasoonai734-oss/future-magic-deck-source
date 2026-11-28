@@ -6114,6 +6114,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onStop() {
+        thermal.stop()
         if (runtimeRemovalBlocked) { super.onStop(); return }
         started = false
         if (::hud.isInitialized) hud.setBackgrounded(true)
@@ -6230,7 +6231,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onPause() {
-        thermal.stop()
+        // Thermal monitoring keeps running in picture-in-picture (the game still heats the phone); it stops in onStop.
         departureCleanup()
         super.onPause()
     }

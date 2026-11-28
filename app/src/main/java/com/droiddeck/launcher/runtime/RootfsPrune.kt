@@ -21,9 +21,11 @@ object RootfsPrune {
         if (!root.isDirectory) return false
         val marker = File(root, MARKER)
         if (marker.isFile && marker.readText().trim() == VERSION.toString()) return false
-        pruneChildren(File(root, "usr/lib/locale"), ::keptLocale)
-        deleteSafely(File(root, "usr/lib/locale/locale-archive"), root)
-        pruneChildren(File(root, "usr/share/i18n/locales"), ::keptLocale)
+        // A10: locales-all keeps en_US.UTF-8 / ar_AE.UTF-8 only inside locale-archive, so it stays unless both
+        // are compiled as directories; the localedef sources stay too so --generate-locales can rebuild them.
+        val archiveNeeded = !compiledLocales(File(root, "usr/lib/locale"))
+        pruneChildren(File(root, "usr/lib/locale")) { keptLocale(it) || (it == "locale-archive" && archiveNeeded) }
+        pruneChildren(File(root, "usr/share/i18n/locales"), ::keptLocaleSource)
         pruneChildren(File(root, "usr/share/locale-langpack"), ::keptLocale)
         pruneChildren(File(root, "usr/share/locale"), ::keptLang)
         for (path in EMPTIED) {
@@ -44,6 +46,18 @@ object RootfsPrune {
 
     internal fun keptLocale(name: String): Boolean =
         name in KEPT_LOCALES || name.startsWith("en_US.") || name.startsWith("ar_AE.")
+
+    /** localedef inputs: the en/ar locales plus the shared i18n, transliteration and collation files they include. */
+    internal fun keptLocaleSource(name: String): Boolean =
+        keptLocale(name) || name.startsWith("i18n") || name.startsWith("translit_") || name.startsWith("iso14651_t1") ||
+            name.startsWith("en_") || name.startsWith("ar_")
+
+    /** True when both kept locales exist as compiled directories (then locale-archive is not needed). */
+    internal fun compiledLocales(dir: File): Boolean {
+        val names = dir.list()?.toSet().orEmpty()
+        fun has(prefix: String) = names.any { (it == prefix || it.startsWith("$prefix.")) && File(dir, it).isDirectory }
+        return has("en_US") && has("ar_AE")
+    }
 
     internal fun keptLang(name: String): Boolean =
         name == "ar" || name == "en" || listOf("ar_", "en_", "ar.", "en.", "ar-", "en-").any { name.startsWith(it) }
@@ -75,11 +89,13 @@ object RootfsPrune {
         else runCatching { file.canonicalFile.path }.getOrElse { file.absolutePath }
         if (path != rootPath && !path.startsWith(rootPath + File.separator)) return
         if (protectedPath(path)) return
-        when {
-            isSymlink(file) -> file.delete()
-            file.isDirectory -> file.deleteRecursively()
-            else -> file.delete()
-        }
+        deleteTree(file)
+    }
+
+    /** Deletes [file]; directories are walked without following symlinks, so a link inside never reaches its target. */
+    internal fun deleteTree(file: File) {
+        if (!isSymlink(file) && file.isDirectory) file.listFiles()?.forEach { deleteTree(it) }
+        file.delete()
     }
 
     private fun protectedPath(path: String): Boolean {

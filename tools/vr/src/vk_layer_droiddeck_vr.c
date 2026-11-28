@@ -175,7 +175,10 @@ static VkResult VKAPI_CALL CreateInstance(const VkInstanceCreateInfo *ci, const 
 
     const int vr = steamvr_running();
     VkInstanceCreateInfo mine = *ci;
-    const char **names = calloc(ci->enabledExtensionCount + 1, sizeof(*names));
+    /* Room for every requested name plus the two surface extensions added below (A01): one
+       allocation, checked, so there is no realloc to fail and no NULL to write through. */
+    const char **names = calloc((size_t)ci->enabledExtensionCount + 3, sizeof(*names));
+    if (!names) return VK_ERROR_OUT_OF_HOST_MEMORY;
     uint32_t n = 0;
     int stripped = 0;
     for (uint32_t i = 0; i < ci->enabledExtensionCount; i++) {
@@ -186,7 +189,6 @@ static VkResult VKAPI_CALL CreateInstance(const VkInstanceCreateInfo *ci, const 
         int have = 0;
         for (uint32_t i = 0; i < n; i++) have |= !strcmp(names[i], "VK_EXT_headless_surface");
         const char *more[] = {"VK_EXT_headless_surface", "VK_KHR_surface"};
-        names = realloc(names, (n + 3) * sizeof(*names));
         if (!have) names[n++] = more[0];
         int surf = 0;
         for (uint32_t i = 0; i < n; i++) surf |= !strcmp(names[i], "VK_KHR_surface");

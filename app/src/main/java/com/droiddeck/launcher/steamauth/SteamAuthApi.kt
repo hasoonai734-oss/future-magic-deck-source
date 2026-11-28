@@ -24,6 +24,7 @@ import javax.crypto.Cipher
  */
 object SteamAuthApi {
     private const val BASE = "https://api.steampowered.com/IAuthenticationService"
+    internal const val MAX_RESPONSE_BYTES = 1024 * 1024
     private const val UA = "Mozilla/5.0 (Linux; Android) FutureMagicDeck"
     private const val PLATFORM_STEAMCLIENT = 1
     private const val PERSISTENCE_PERSISTENT = 1
@@ -94,7 +95,7 @@ object SteamAuthApi {
             if (eresult != null && eresult != 1) {
                 throw SteamAuthException("Steam rejected the request (EResult $eresult)", eresult)
             }
-            val bytes = conn.inputStream.use { it.readBytes() }
+            val bytes = conn.inputStream.use { readBounded(it) }
             return ProtoMessage.parse(bytes)
         } finally {
             conn.disconnect()
@@ -122,7 +123,21 @@ object SteamAuthApi {
             Base64.encodeToString(cipher.doFinal(raw), Base64.NO_WRAP)
         } finally {
             raw.fill(0)
+            if (bytes.hasArray()) bytes.array().fill(0)   // A14: the encoder's backing array held the password too
         }
+    }
+
+    /** A14: reads a response in 8 KiB chunks and refuses one past [MAX_RESPONSE_BYTES]. */
+    internal fun readBounded(input: java.io.InputStream, max: Int = MAX_RESPONSE_BYTES): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            if (out.size() + n > max) throw java.io.IOException("Steam response is larger than $max bytes")
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     /**

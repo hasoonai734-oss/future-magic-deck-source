@@ -82,7 +82,7 @@ object CompatLayersState {
                 toolName = CompatToolPrune.officialToolName(tool.appId ?: -1) ?: tool.name,
             )
         }
-        rows = CompatLayers.catalog(installed, CompatLayers.extrasOffered(ProtonExtras.tools.map { it.id }))
+        rows = CompatLayers.catalog(installed, CompatLayers.extrasOffered(ProtonExtras.offered(context).map { it.id }))
         pruneBytes = CompatToolPrune.decide(tools).freedBytes
         val pending = CompatLayersInstall.pending(CompatLayers.pendingFile(context)).toSet()
         if (pending.isNotEmpty()) {
@@ -96,6 +96,7 @@ object CompatLayersState {
             n.startsWith("ge-proton") -> "ge"
             n.startsWith("proton-cachyos") -> "cachyos"
             n.startsWith("droiddeck-proton") -> ProtonExtras.OWN
+            CompatToolPrune.isBionic(n) -> ProtonExtras.BIONIC
             else -> null
         }
     }
@@ -208,13 +209,25 @@ object CompatLayersState {
         val layer = name ?: context.getString(com.droiddeck.launcher.R.string.compat_layers_title)
         if (problem != null) {
             return when (problem) {
+                "busy" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_busy)
                 "session running" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_session_running)
                 "in use" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_in_use, layer)
-                else -> context.getString(
-                    if (action == Action.REMOVE || action == Action.PRUNE) com.droiddeck.launcher.R.string.compat_layers_remove_failed
-                    else com.droiddeck.launcher.R.string.compat_layers_failed,
-                    layer, problem,
-                )
+                "cancelled" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_cancelled)
+                "not installed" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_not_installed, layer)
+                else -> {
+                    val detail = when {
+                        problem == "catalog unreachable" -> context.getString(com.droiddeck.launcher.R.string.compat_layers_offline)
+                        // Internal sentences ("could not remove X", "unknown extra") are not shown as they are.
+                        problem.startsWith("could not") || problem.startsWith("cannot") || problem.startsWith("unknown") ->
+                            context.getString(com.droiddeck.launcher.R.string.compat_layers_try_again)
+                        else -> problem
+                    }
+                    context.getString(
+                        if (action == Action.REMOVE || action == Action.PRUNE) com.droiddeck.launcher.R.string.compat_layers_remove_failed
+                        else com.droiddeck.launcher.R.string.compat_layers_failed,
+                        layer, detail,
+                    )
+                }
             }
         }
         if (result == null) return null

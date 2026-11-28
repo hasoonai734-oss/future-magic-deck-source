@@ -20,6 +20,17 @@ class GuestTextTest {
     }
 
     @Test
+    fun longTextIsNeverCutInsideASurrogatePair() {
+        val text = "a".repeat(1023) + "😀" + "b".repeat(5)
+        val parts = GuestText.chunks(text)
+        assertEquals(text, parts.joinToString(""))
+        assertEquals(1023, parts[0].length)
+        assertTrue(parts.all { it.isEmpty() || !Character.isLowSurrogate(it[0]) })
+        assertEquals(listOf("ab", "c"), GuestText.chunks("abc", 2))
+        assertEquals(listOf("a", "😀", "b"), GuestText.chunks("a😀b", 2))
+    }
+
+    @Test
     fun arabicLettersAreBatchedIntoOneRequest() {
         val sent = mutableListOf<String>()
         val scheduler = ManualScheduler()

@@ -44,7 +44,7 @@ internal fun SteamSignInDialog(onClose: () -> Unit) {
 
     var username by remember { mutableStateOf(TextFieldValue("")) }
     var password by remember { mutableStateOf(TextFieldValue("")) }
-    var storeToken by remember { mutableStateOf(true) }
+    var storeToken by remember { mutableStateOf(false) }   // A13: keeping the token is opt-in
     var code by remember { mutableStateOf(TextFieldValue("")) }
 
     val liveMessage = ui.error ?: ui.status ?: ""

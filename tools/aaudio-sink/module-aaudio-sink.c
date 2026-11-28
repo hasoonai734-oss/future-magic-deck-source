@@ -209,6 +209,8 @@ static int start_stream(struct userdata *u) {
 
     if (u->started)
         return 0;
+    if (!u->stream)   /* A03: a suspended sink can resume after a failed reopen with no stream */
+        return -1;
     if ((r = AAudioStream_requestStart(u->stream)) != AAUDIO_OK) {
         pa_log("AAudioStream_requestStart: %s", AAudio_convertResultToText(r));
         return -1;
@@ -218,7 +220,7 @@ static int start_stream(struct userdata *u) {
 }
 
 static void stop_stream(struct userdata *u) {
-    if (!u->started)
+    if (!u->started || !u->stream)
         return;
     AAudioStream_requestStop(u->stream);
     u->started = false;
@@ -275,13 +277,15 @@ static void resync_latency(struct userdata *u) {
 
 /* AUD-1: try to reopen the stream a few times; keep the sink alive and retry on a timer rather
  * than returning -1 (which unloads the module permanently and leaves the session silent). */
-static int reopen_stream(struct userdata *u) {
+static int reopen_stream(struct userdata *u, int attempts) {
     pa_sample_spec before = u->ss;
     int32_t keep_buffer = u->buffer_frames;
 
     close_stream(u);
     u->rate_requested = true;
-    for (int attempt = 0; attempt < 10; attempt++) {
+    for (int attempt = 0; attempt < attempts; attempt++) {
+        if (attempt > 0)
+            pa_msleep(200);
         if (open_stream(u) == 0) {
             if (!pa_sample_spec_equal(&before, &u->ss)) {
                 pa_log("aaudio-sink: the reopened stream changed format; unloading");
@@ -289,13 +293,14 @@ static int reopen_stream(struct userdata *u) {
             }
             if (keep_buffer > u->buffer_frames && keep_buffer <= u->max_buffer_frames)
                 apply_buffer_size(u, keep_buffer);   /* don't reintroduce underruns the adaptive logic fixed */
-            if (start_stream(u) < 0)
+            if (start_stream(u) < 0) {
+                close_stream(u);   /* A04: an opened but unstarted stream would leak on the next try */
                 continue;
+            }
             resync_latency(u);
             u->reopen_at = 0;
             return 0;
         }
-        pa_msleep(200);
     }
     /* Keep the sink: render and discard so clients don't stall, and retry shortly on the timer. */
     pa_log("aaudio-sink: reopen failed; keeping the sink and retrying");
@@ -309,7 +314,8 @@ static int write_one_burst(struct userdata *u) {
 
     if (!u->stream) {
         /* Still waiting on a reopen: drop what we render so the graph keeps running. */
-        if (pa_rtclock_now() >= u->reopen_at && reopen_stream(u) < 0)
+        /* A04: one attempt per timer retry, so the IO thread is not blocked 2 s every 500 ms. */
+        if (pa_rtclock_now() >= u->reopen_at && reopen_stream(u, 1) < 0)
             return -1;
         if (!u->stream) {
             if (u->pending.memblock)
@@ -349,7 +355,7 @@ static int write_one_burst(struct userdata *u) {
     }
 
     pa_log("aaudio-sink: AAudioStream_write: %s; reopening the stream", AAudio_convertResultToText(written));
-    return reopen_stream(u);
+    return reopen_stream(u, 10);
 }
 
 static int sink_process_msg(pa_msgobject *o, int code, void *data, int64_t offset, pa_memchunk *chunk) {
@@ -370,7 +376,7 @@ static int sink_set_state_in_io_thread_cb(pa_sink *s, pa_sink_state_t new_state,
         /* AUD-2: after a suspend the old stream can be stale or disconnected (e.g. a headphone
          * or Bluetooth route change happened while suspended). Don't give up after one failed
          * requestStart: reopen the stream the way DirectAudio does, keeping the sink alive. */
-        if (start_stream(u) < 0 && reopen_stream(u) < 0)
+        if (start_stream(u) < 0 && reopen_stream(u, 10) < 0)
             return -1;
         pa_rtpoll_set_timer_relative(u->rtpoll, 0);
     } else if (new_state == PA_SINK_SUSPENDED) {
@@ -394,12 +400,17 @@ static void thread_func(void *userdata) {
     for (;;) {
         int ret;
 
-        if (PA_SINK_IS_OPENED(u->sink->thread_info.state) && u->started) {
+        /* A02: keep running while a reopen is pending too, or the retry in write_one_burst never runs
+         * and the sink stays silent for good. */
+        if (PA_SINK_IS_OPENED(u->sink->thread_info.state) && (u->started || u->reopen_at)) {
             if (u->sink->thread_info.rewind_requested)
                 pa_sink_process_rewind(u->sink, 0);
             if (write_one_burst(u) < 0)
                 goto fail;
-            pa_rtpoll_set_timer_relative(u->rtpoll, PA_MAX(frames_to_usec(u, u->burst_frames) / 2, PA_USEC_PER_MSEC));
+            if (u->stream)
+                pa_rtpoll_set_timer_relative(u->rtpoll, PA_MAX(frames_to_usec(u, u->burst_frames) / 2, PA_USEC_PER_MSEC));
+            else   /* no stream: render one chunk's worth per chunk duration while waiting to retry */
+                pa_rtpoll_set_timer_relative(u->rtpoll, PA_MAX(frames_to_usec(u, u->chunk_frames), PA_USEC_PER_MSEC));
         }
         if ((ret = pa_rtpoll_run(u->rtpoll)) < 0)
             goto fail;

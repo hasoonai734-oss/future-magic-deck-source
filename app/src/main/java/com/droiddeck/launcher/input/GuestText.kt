@@ -44,7 +44,7 @@ class GuestText(
             pending.toString().also { pending.setLength(0) }
         }
         if (text.isEmpty()) return
-        for (chunk in text.chunked(MAX_CHARS)) {
+        for (chunk in chunks(text)) {
             runCatching { send(chunk) }.onFailure { Log.w(TAG, "typed text not delivered", it) }
         }
     }
@@ -53,6 +53,20 @@ class GuestText(
         private const val TAG = "GuestText"
         const val BATCH_MS = 40L
         private const val MAX_CHARS = 1024
+
+        /** A12: splits [text] into requests of at most [max] units without cutting a surrogate pair. */
+        fun chunks(text: String, max: Int = MAX_CHARS): List<String> {
+            require(max >= 2)
+            val out = ArrayList<String>()
+            var start = 0
+            while (start < text.length) {
+                var end = minOf(start + max, text.length)
+                if (end < text.length && Character.isHighSurrogate(text[end - 1])) end--
+                out.add(text.substring(start, end))
+                start = end
+            }
+            return out
+        }
 
         @Volatile
         private var shared: GuestText? = null

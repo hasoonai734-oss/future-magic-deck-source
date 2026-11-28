@@ -150,8 +150,9 @@ object DeviceModeProbe {
     }
 
     fun fromBuild(gpuName: String = ""): Probe {
-        val soc = buildString {
-            if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != Build.UNKNOWN) append(Build.SOC_MODEL)
+        // 0.7.11: SocNames.model() also reads ro.soc.model and the vendor props, not only Build.SOC_MODEL.
+        val soc = runCatching { com.droiddeck.launcher.gpu.SocNames.model() }.getOrDefault("").ifEmpty {
+            if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != Build.UNKNOWN) Build.SOC_MODEL else ""
         }
         return Probe(
             recommended = recommended(

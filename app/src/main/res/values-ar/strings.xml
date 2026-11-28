@@ -47,7 +47,7 @@
     <string name="sr_signin_timed_out">انتهت مهلة تسجيل الدخول بانتظار التأكيد.</string>
     <string name="sr_signin_handoff_failed">تم تسجيل الدخول، لكن تعذّر تمرير الجلسة إلى عميل ستيم. ابدأ جلسة ستيم وحاول مرة ثانية.</string>
     <string name="sr_signin_done">تم تسجيل الدخول باسم %1$s.</string>
-    <string name="sr_signin_saved_no_session">تم تسجيل الدخول. سيُطبّق عند تشغيل ستيم في المرة القادمة.</string>
+    <string name="sr_signin_saved_no_session">ستيم لا يعمل، لذلك لم يُطبَّق تسجيل الدخول. شغّل ستيم ثم سجّل الدخول مرة أخرى.</string>
     <string name="sr_signin_cancel">إلغاء</string>
     <string name="sr_signin_close">إغلاق</string>
     <string-array name="loading_hints">
@@ -4628,6 +4628,11 @@
     <string name="compat_layers_recommended_tag">موصى بها</string>
     <string name="compat_layers_remove">حذف</string>
     <string name="compat_layers_remove_failed">تعذّر حذف %1$s: %2$s</string>
+    <string name="compat_layers_busy">مهمة أخرى لطبقات التوافق ما زالت تعمل. حاول مرة أخرى عند انتهائها.</string>
+    <string name="compat_layers_cancelled">أُلغي.</string>
+    <string name="compat_layers_not_installed">%1$s غير مثبّت.</string>
+    <string name="compat_layers_offline">تعذّر الوصول إلى خادم التنزيل. تحقّق من الاتصال بالإنترنت.</string>
+    <string name="compat_layers_try_again">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="compat_layers_removed_ok">تم حذف %1$s.</string>
     <string name="compat_layers_runtime_group">بيئة Steam Linux Runtime</string>
     <string name="compat_layers_session_running">انتظر حتى تغادر جلسة Steam قبل حذف طبقة.</string>

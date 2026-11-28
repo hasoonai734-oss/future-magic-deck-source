@@ -52,6 +52,25 @@ class RootfsPruneTest {
         assertFalse(Files.exists(File(root, "usr/share/locale/fr").toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
     }
 
+    @Test fun localeArchiveAndLocaledefSourcesStayUntilBothLocalesAreCompiled() {
+        val root = tmp.newFolder("locales")
+        listOf("usr/lib/locale/locale-archive", "usr/share/i18n/locales/i18n", "usr/share/i18n/locales/translit_combining",
+            "usr/share/i18n/locales/iso14651_t1_common", "usr/share/i18n/locales/en_US", "usr/share/i18n/locales/ar_AE",
+            "usr/share/i18n/locales/fr_FR").forEach { touch(root, it) }
+        RootfsPrune.apply(root)
+        assertTrue(File(root, "usr/lib/locale/locale-archive").isFile)
+        listOf("i18n", "translit_combining", "iso14651_t1_common", "en_US", "ar_AE").forEach {
+            assertTrue(it, File(root, "usr/share/i18n/locales/$it").isFile)
+        }
+        assertFalse(File(root, "usr/share/i18n/locales/fr_FR").exists())
+
+        val compiled = tmp.newFolder("compiled")
+        listOf("usr/lib/locale/locale-archive", "usr/lib/locale/en_US.utf8/LC_CTYPE", "usr/lib/locale/ar_AE.utf8/LC_CTYPE").forEach { touch(compiled, it) }
+        RootfsPrune.apply(compiled)
+        assertFalse(File(compiled, "usr/lib/locale/locale-archive").exists())
+        assertTrue(File(compiled, "usr/lib/locale/ar_AE.utf8/LC_CTYPE").isFile)
+    }
+
     @Test fun localeRules() {
         assertTrue(RootfsPrune.keptLocale("en_US.UTF-8"))
         assertTrue(RootfsPrune.keptLocale("ar_AE.utf8"))

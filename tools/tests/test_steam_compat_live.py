@@ -1,4 +1,5 @@
 import json
+import json
 import os
 from pathlib import Path
 import runpy
@@ -863,25 +864,36 @@ class ToolDownloadTest(unittest.TestCase):
     def manifest(self, app, flags):
         (self.steam / ("steamapps/appmanifest_%s.acf" % app)).write_text('"AppState" { "StateFlags" "%s" }' % flags)
 
-    def test_missing_tools_are_installed_and_deferred_ones_queued(self):
+    def queue(self, *apps):
+        path = Path(COMPAT["pending_installs_path"](str(self.steam)))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"version": 1, "apps": [int(a) for a in apps]}))
+
+    def test_only_fex_and_queued_layers_are_fetched(self):
+        # Test 12: Proton and the Steam Linux Runtimes are installed only when the player queued them.
         self.manifest("4427310", "6")
-        self.manifest("3127680", "4")
         self.manifest("1628350", "1026")
         self.helper.page = page = ToolPage()
         self.helper.ensure_tools()
-        self.assertEqual(page.calls, ["update(4427310)", "update(1628350)", "install(4183110)"])
+        self.assertEqual(page.calls, ["install(3127680)"])
         self.now[0] += 30
         self.helper.ensure_tools()
         self.now[0] += 60
         self.helper.ensure_tools()
-        self.assertEqual(len(page.calls), 3)
+        self.assertEqual(len(page.calls), 1)
+        self.now[0] += 300
+        self.manifest("3127680", "4")
+        self.queue("4427310", "1628350", "4183110")
+        self.helper.ensure_tools()
+        self.assertEqual(page.calls[1:], ["update(4427310)", "update(1628350)", "install(4183110)"])
         self.now[0] += 300
         self.manifest("4427310", "4")
         self.helper.ensure_tools()
-        self.assertEqual(page.calls[3:], ["update(1628350)", "install(4183110)"])
+        self.assertEqual(page.calls[4:], ["update(1628350)", "install(4183110)"])
         self.assertEqual(self.requested, [])
 
     def test_nothing_is_queued_while_a_game_runs(self):
+        self.queue("4427310", "1628350", "4183110")
         self.running[0] = True
         self.helper.page = page = ToolPage()
         self.helper.ensure_tools()

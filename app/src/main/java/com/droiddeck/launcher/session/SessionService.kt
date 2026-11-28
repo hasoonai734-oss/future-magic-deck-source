@@ -188,8 +188,11 @@ class SessionService : Service() {
 
     // Battery saver: when the screen is off during a running session, stop it after the configured
     // grace delay so the device isn't kept awake running Steam/gamescope/FEX with the screen off.
-    private val batterySaverStop = Runnable {
+    private val batterySaverStop: Runnable = Runnable { stopForBatterySaver() }
+
+    private fun stopForBatterySaver() {
         if (SessionState.running && !screenOn && SessionPrefs.batterySaver(this)) {
+            if (saverDeferredForDownload(batterySaverStop, "battery saver")) return
             Log.i(TAG, "battery saver: screen stayed off; stopping the session to save battery")
             SessionPrefs.setBatterySaverStoppedPending(this, true)
             runCatching {
@@ -217,8 +220,11 @@ class SessionService : Service() {
         get() = !SessionState.pipActive && !xrActivityVisible && !signInHold &&
             !browserHandoff.active(SystemClock.elapsedRealtime())
 
-    private val backgroundStopRun = Runnable {
+    private val backgroundStopRun: Runnable = Runnable { stopForBackgroundSaver() }
+
+    private fun stopForBackgroundSaver() {
         if (SessionState.running && !activityVisible && SessionPrefs.backgroundStop(this) && canBackgroundStop) {
+            if (saverDeferredForDownload(backgroundStopRun, "background saver")) return
             Log.i(TAG, "background saver: app stayed in the background; stopping the session to save battery")
             SessionPrefs.setBatterySaverStoppedPending(this, true)
             runCatching {
@@ -227,6 +233,16 @@ class SessionService : Service() {
             }
             stopSession(0)
         }
+    }
+
+    // A06: a Steam download that the session keeps awake (downloadsKeepAwake) is not cut off by
+    // either saver; the stop is re-checked every minute until the download finishes.
+    private fun saverDeferredForDownload(retry: Runnable, which: String): Boolean {
+        if (!downloadsKeepAwake()) return false
+        Log.i(TAG, "$which: a Steam download is running; checking again in ${SAVER_DOWNLOAD_RECHECK_MS}ms")
+        mainHandler.removeCallbacks(retry)
+        mainHandler.postDelayed(retry, SAVER_DOWNLOAD_RECHECK_MS)
+        return true
     }
 
     private fun updateBackgroundStop() {
@@ -2707,6 +2723,7 @@ class SessionService : Service() {
     }
 
     companion object {
+        const val SAVER_DOWNLOAD_RECHECK_MS = 60_000L
         private const val TAG = "SessionService"
         // LIFE-4: which service instance currently owns the wake/wifi locks. An overlapping older
         // instance whose stop finishes after a new instance started must release its OWN locks,

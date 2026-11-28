@@ -90,7 +90,8 @@ object CompatToolPrune {
 
         val required = HashSet<Int>()
         for (tool in tools) {
-            if (tool.key in protected && tool.requireToolAppId != null) required.add(tool.requireToolAppId)
+            // DroidDeck-Bionic runs on the Android (bionic) runtime and needs no Steam Linux Runtime.
+            if (tool.key in protected && tool.requireToolAppId != null && !isBionic(tool.name)) required.add(tool.requireToolAppId)
         }
         for (id in required) {
             val newest = tools.filter { it.appId == id }
@@ -129,11 +130,17 @@ object CompatToolPrune {
         else -> RemoveWhy.OLD_RUNTIME
     }
 
+    /** DroidDeck-Bionic (0.7.11): a Proton build for the bionic native guest. */
+    fun isBionic(name: String): Boolean {
+        val n = name.lowercase()
+        return n.startsWith("droiddeck-bionic") || n.startsWith("droiddeck bionic")
+    }
+
     fun shippedArmOrCustom(name: String, appId: Int? = null, customDir: Boolean = false): Boolean {
         if (appId == PROTON_ARM || appId == PROTON_11_ARM || appId == ARM_RUNTIME) return true
         val n = name.lowercase()
         if (n.contains("arm64") || n.contains("aarch64") || n.contains("(arm)")) return true
-        if (n.startsWith("droiddeck-proton") || n.startsWith("droiddeck proton")) return true
+        if (n.startsWith("droiddeck-proton") || n.startsWith("droiddeck proton") || isBionic(n)) return true
         return customDir
     }
 

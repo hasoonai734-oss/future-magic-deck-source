@@ -135,7 +135,8 @@ class SteamSignInController(private val scope: CoroutineScope) {
             is SteamTokenHandoff.Result.Applied ->
                 ui.copy(busy = false, step = Step.DONE, finished = true, status = context.getString(com.droiddeck.launcher.R.string.sr_signin_done, account), error = null)
             is SteamTokenHandoff.Result.NoSession ->
-                ui.copy(busy = false, step = Step.DONE, finished = true, status = context.getString(com.droiddeck.launcher.R.string.sr_signin_saved_no_session), error = null)
+                // A13: the token was not applied; say so instead of claiming a later sign-in.
+                ui.copy(busy = false, error = context.getString(com.droiddeck.launcher.R.string.sr_signin_saved_no_session))
             is SteamTokenHandoff.Result.Failed ->
                 ui.copy(busy = false, error = context.getString(com.droiddeck.launcher.R.string.sr_signin_handoff_failed))
         }

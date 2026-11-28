@@ -77,7 +77,8 @@ class AppFilesProviderTest {
         val key = file("no_backup/adbkey")
         val prefs = file("shared_prefs/settings.xml")
         val login = File(SessionPrefs.steamRoot(app, "x86_64"), "config/loginusers.vdf").apply { parentFile!!.mkdirs(); writeText("x") }
-        listOf(key, prefs, login).forEach { f ->
+        val token = file("files/datastore/steam_credentials.preferences_pb")
+        listOf(key, prefs, login, token).forEach { f ->
             assertThrows(FileNotFoundException::class.java) { provider.openDocument(f.absolutePath, "r", null) }
             assertThrows(FileNotFoundException::class.java) { provider.queryDocument(f.absolutePath, null) }
             assertThrows(FileNotFoundException::class.java) { provider.deleteDocument(f.absolutePath) }

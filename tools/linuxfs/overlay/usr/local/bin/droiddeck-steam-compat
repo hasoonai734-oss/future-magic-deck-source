@@ -344,9 +344,13 @@ A11Y_JS = r"""
     tryBase(0);
     return state;
   };
+  // One shared AudioContext (A08): Chromium caps how many a page may create, and each one keeps an audio thread.
+  let toastCtx = null;
   const originalToast = () => {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!toastCtx) toastCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = toastCtx;
+      if (ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {});
       const now = ctx.currentTime;
       const beep = (freq, at, dur, vol) => {
         const o = ctx.createOscillator();
@@ -363,14 +367,20 @@ A11Y_JS = r"""
       beep(880, now + 0.07, 0.08, 0.07);
     } catch (e) {}
   };
+  // At most one chime per 1.5 s (A08), however many toasts arrive together.
+  const TOAST_GAP_MS = 1500;
+  let lastToastAt = 0;
   const playToast = () => {
+    const at = Date.now();
+    if (at - lastToastAt < TOAST_GAP_MS) return;
+    lastToastAt = at;
     const st = window.__fmdSteamSounds;
     if (st && st.files && st.base) {
       try { const a = new Audio(st.base + SOUND_FILES.toast); a.volume = 0.5; a.play().catch(() => originalToast()); return; } catch (e) {}
     }
     originalToast();
   };
-  const watchToasts = (root) => {
+  const watchToasts = (root, silent) => {
     if (!root || !root.querySelectorAll) return;
     let nodes = [];
     try { nodes = root.querySelectorAll("[class*='toast'], [class*='Toast'], [class*='notification'], [class*='Notification']"); }
@@ -378,18 +388,27 @@ A11Y_JS = r"""
     for (const el of nodes) {
       if (el.dataset && el.dataset.fmdToastHeard === "1") continue;
       if (el.dataset) el.dataset.fmdToastHeard = "1";
-      playToast();
+      if (!silent) playToast();
     }
   };
-  const tick = () => {
-    try { scan(document); watchToasts(document); } catch (e) {}
+  const tick = (silent) => {
+    try { scan(document); watchToasts(document, silent === true); } catch (e) {}
+  };
+  // A07: one rescan per 150 ms however many mutations Steam makes, instead of a full DOM scan for each.
+  const RESCAN_MS = 150;
+  let queued = false;
+  const queueTick = () => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => { queued = false; tick(false); }, RESCAN_MS);
   };
   if (document && document.documentElement) {
-    tick();
+    // Toasts already on screen when this installs are marked without a chime.
+    tick(true);
     try {
-      const obs = new MutationObserver(tick);
+      const obs = new MutationObserver(queueTick);
       obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["alt", "aria-label", "class", "id"] });
-    } catch (e) { tick(); }
+    } catch (e) { tick(false); }
   }
   enableSteamSounds();
   window.__fmdUiA11y = "installed";

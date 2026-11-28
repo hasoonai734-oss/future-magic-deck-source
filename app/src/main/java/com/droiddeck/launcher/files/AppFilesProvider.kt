@@ -39,6 +39,7 @@ class AppFilesProvider : DocumentsProvider() {
             File(base, "shared_prefs"),
             context.getDatabasePath("x").parentFile!!,
             File(context.filesDir, "stores"),
+            File(context.filesDir, "datastore"),   // A16: the sealed Steam refresh token and account name
             File(SessionPrefs.steamRoot(context, "arm64"), "config"),
             File(SessionPrefs.steamRoot(context, "x86_64"), "config"),
         ).flatMap { listOf(it.absoluteFile.normalize().path, runCatching { it.canonicalPath }.getOrDefault(it.path)) }.distinct()

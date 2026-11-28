@@ -39,6 +39,24 @@ kept_locale() {
   esac
 }
 
+# localedef inputs: en/ar plus the shared i18n, transliteration and collation files they include (A10).
+kept_locale_source() {
+  kept_locale "$1" && return 0
+  case "$1" in
+    i18n*|translit_*|iso14651_t1*|en_*|ar_*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# True when en_US and ar_AE both exist as compiled locale directories.
+compiled_locales() {
+  dir=$ROOT/usr/lib/locale
+  en=1; ar=1
+  for d in "$dir"/en_US "$dir"/en_US.* ; do [ -d "$d" ] && [ ! -L "$d" ] && en=0; done
+  for d in "$dir"/ar_AE "$dir"/ar_AE.* ; do [ -d "$d" ] && [ ! -L "$d" ] && ar=0; done
+  [ "$en" -eq 0 ] && [ "$ar" -eq 0 ]
+}
+
 kept_lang() {
   case "$1" in
     ar|en|ar_*|en_*|ar.*|en.*|ar-*|en-*) return 0 ;;
@@ -89,6 +107,8 @@ prune_children() {
     keep=1
     case "$mode" in
       locale) kept_locale "$name" && keep=0 ;;
+      compiled) { kept_locale "$name" || [ "$name" = locale-archive ]; } && keep=0 ;;
+      source) kept_locale_source "$name" && keep=0 ;;
       lang) kept_lang "$name" && keep=0 ;;
       voice)
         case "$name" in
@@ -101,15 +121,18 @@ prune_children() {
   done
 }
 
-# Compiled locales (locales-all lives in locale-archive).
+# Compiled locales. locales-all keeps en_US.UTF-8/ar_AE.UTF-8 only in locale-archive, so the archive
+# stays unless both are compiled as directories or --generate-locales rebuilds them (A10).
 if [ -d "$ROOT/usr/lib/locale" ]; then
-  prune_children "$ROOT/usr/lib/locale" locale
+  prune_children "$ROOT/usr/lib/locale" compiled
 fi
-rm_tree "$ROOT/usr/lib/locale/locale-archive"
+if compiled_locales || [ "$GENERATE_LOCALES" -eq 1 ]; then
+  rm_tree "$ROOT/usr/lib/locale/locale-archive"
+fi
 
-# Locale sources and langpacks.
+# Locale sources (kept so localedef can rebuild en/ar) and langpacks.
 if [ -d "$ROOT/usr/share/i18n/locales" ]; then
-  prune_children "$ROOT/usr/share/i18n/locales" locale
+  prune_children "$ROOT/usr/share/i18n/locales" source
 fi
 if [ -d "$ROOT/usr/share/locale-langpack" ]; then
   prune_children "$ROOT/usr/share/locale-langpack" locale

@@ -106,6 +106,7 @@ public class DirectAudioRelayComponent extends SessionPart {
                 app().getFilesDir(),
                 status -> {
                     if (gen != generation) return;   // a newer start (or stop) owns the helper now
+                    pid = -1;   // A05: the helper is gone; a later stop() must not kill a reused pid
                     Log.w(TAG, "relay helper exited: " + status);
                     if (log != null) synchronized (log) { log.println("== relay helper exited: " + status); log.flush(); }
                     synchronized (micLock) { micHot = false; micLock.notifyAll(); }   // release awaitMicReleased()
@@ -120,7 +121,8 @@ public class DirectAudioRelayComponent extends SessionPart {
                         return;
                     }
                     long delay = Math.min(250L << fastFailures, 8000L);
-                    try { restarter.schedule(this::start, delay, java.util.concurrent.TimeUnit.MILLISECONDS); }
+                    // A05: a restart queued before the session stopped must not respawn an orphan helper.
+                    try { restarter.schedule(() -> { if (gen == generation) start(); }, delay, java.util.concurrent.TimeUnit.MILLISECONDS); }
                     catch (java.util.concurrent.RejectedExecutionException ignored) { }
                 },
                 line -> {

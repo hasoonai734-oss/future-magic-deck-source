@@ -8,6 +8,7 @@ import os
 import re
 import runpy
 import shutil
+import signal
 import stat
 import struct
 import subprocess
@@ -817,11 +818,24 @@ def choose_emu(env):
     return (remembered or EMU_FEX), EMU_AUTO
 
 
+# A game the player or Steam stopped is not an FEX crash (A09): exit by TERM/INT/HUP/KILL, as a
+# negative Popen code or as a shell-style 128+signal status, never triggers the Box64 fallback.
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP, signal.SIGKILL)
+
+
+def stopped_by_signal(returncode):
+    if returncode is None:
+        return False
+    return any(returncode in (-int(sig), 128 + int(sig)) for sig in STOP_SIGNALS)
+
+
 def is_early_failure(returncode, early):
     if not early:
         return False
     if returncode is None:
         return True
+    if stopped_by_signal(returncode):
+        return False
     if returncode < 0:
         return True
     return returncode != 0
@@ -885,6 +899,37 @@ def wait_early(proc, seconds=EARLY_CRASH_SECONDS):
         return proc.wait(), False
 
 
+def watch_emu(proc, seconds=EARLY_CRASH_SECONDS):
+    """Waits for the watched emulator while passing Steam's stop signals on to it.
+
+    Returns (code, early): early is False when a stop was forwarded, so quitting a game from
+    Steam in its first seconds is never taken for an FEX crash (A09)."""
+    previous = {"forwarded": False}
+    handlers = {}
+
+    def forward(signum, _frame):
+        previous["forwarded"] = True
+        try:
+            proc.send_signal(signum)
+        except (OSError, ProcessLookupError):
+            pass
+
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        try:
+            handlers[sig] = signal.signal(sig, forward)
+        except (OSError, ValueError):
+            continue
+    try:
+        code, early = wait_early(proc, seconds)
+    finally:
+        for sig, handler in handlers.items():
+            try:
+                signal.signal(sig, handler)
+            except (OSError, ValueError, TypeError):
+                pass
+    return code, early and not previous["forwarded"]
+
+
 def spawn_emu(binary, args, env):
     return subprocess.Popen([binary] + list(args), env=env)
 
@@ -909,10 +954,19 @@ def launch(command, env, mode, decide=None):
     chosen, override = choose_emu(env)
     app = emu_app_id(env)
     if chosen == EMU_BOX64:
-        return launch_box64(command, env, program)
+        if override == EMU_BOX64 or ensure_box64():
+            return launch_box64(command, env, program)
+        # A remembered Box64 choice whose Box64 is gone goes back to FEX instead of failing for good.
+        say("Box64 is not installed; using FEX again")
+        if app:
+            remember_emu(app, EMU_FEX, "box64-missing")
     fex = prepare(required_runtime(program))
     if fex is None:
         if override == EMU_FEX:
+            return 126
+        # Only remember Box64 when it is really there; otherwise the game stays on FEX next time.
+        if not ensure_box64():
+            say("FEX is not ready and Box64 is not installed")
             return 126
         say("FEX is not ready; trying Box64")
         if app:
@@ -934,8 +988,11 @@ def launch(command, env, mode, decide=None):
     if override == EMU_FEX or not app:
         return os.execve(fex["bin"], [fex["bin"]] + argv, guest)
     proc = spawn_emu(fex["bin"], argv, guest)
-    code, early = wait_early(proc)
+    code, early = watch_emu(proc)
     if is_early_failure(code, early):
+        if not ensure_box64():
+            say("FEX closed early but Box64 is not installed; staying on FEX")
+            return code
         say("FEX closed early; trying Box64")
         if app:
             remember_emu(app, EMU_BOX64, "fex-early-crash")

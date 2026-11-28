@@ -44,9 +44,22 @@ if [ -z "$pack" ] || [ ! -f "$pack" ]; then
   exit 1
 fi
 
+# Verify the pack when a checksum is known (DROIDDECK_BOX64_SHA256 or <pack>.sha256 next to it).
+want=${DROIDDECK_BOX64_SHA256:-}
+if [ -z "$want" ] && [ -f "$pack.sha256" ]; then
+  want=$(cut -d' ' -f1 < "$pack.sha256")
+fi
+if [ -n "$want" ]; then
+  got=$(sha256sum "$pack" | cut -d' ' -f1)
+  if [ "$got" != "$want" ]; then
+    echo "droiddeck-box64-install: $pack sha256 $got does not match $want" >&2
+    exit 1
+  fi
+fi
+
 mkdir -p "$DEST"
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'rm -rf "$work" "$DEST/.box64.partial"' EXIT
 case "$pack" in
   *.tar.zst|*.tzst)
     if command -v zstd >/dev/null 2>&1; then
@@ -79,6 +92,9 @@ if [ -z "$found" ] || [ ! -f "$found" ]; then
   echo "droiddeck-box64-install: pack has no box64 binary" >&2
   exit 1
 fi
-cp "$found" "$DEST/box64"
-chmod 755 "$DEST/box64"
+# Copy under a temporary name and rename, so an interrupted install never leaves a half-written box64
+# that box64_bin() would later run.
+cp "$found" "$DEST/.box64.partial"
+chmod 755 "$DEST/.box64.partial"
+mv -f "$DEST/.box64.partial" "$DEST/box64"
 echo "$DEST/box64"

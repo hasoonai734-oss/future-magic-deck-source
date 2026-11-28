@@ -49,6 +49,7 @@ object CompatToolCleanup {
      * Deletes the tools [CompatToolPrune] marked for removal. Refuses the whole pass if a Steam session
      * is running unless [allowDuringSession] is set, and never deletes a tool a running game is using.
      */
+    @Synchronized   // A18: the auto pass and the Clean up button never delete the same trees at once
     fun run(context: Context, allowDuringSession: Boolean = false, now: Long = System.currentTimeMillis()): Result {
         if (SessionState.running && !allowDuringSession) {
             return Result(CompatToolPrune.Plan(emptyList()), emptyList(), skippedRunning = true, error = "session running")
@@ -73,18 +74,17 @@ object CompatToolCleanup {
         return Result(decided, removed, skippedRunning = false)
     }
 
-    @Volatile private var pendingAfterUpdate = false
+    private val pendingAfterUpdate = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun noteSteamToolsSettled() {
-        pendingAfterUpdate = true
+        pendingAfterUpdate.set(true)
     }
 
     /** Runs only when the auto toggle is on, no session is up, and a Steam tool update has settled. */
     fun maybeAuto(context: Context): Result? {
         if (!SessionPrefs.autoCleanupCompatTools(context)) return null
         if (SessionState.running) return null
-        if (!pendingAfterUpdate) return null
-        pendingAfterUpdate = false
+        if (!pendingAfterUpdate.compareAndSet(true, false)) return null   // A18: one claimant per update
         val result = run(context)
         Log.i(TAG, "auto cleanup: removed ${result.removed.size}, freed ${result.freedBytes}, error=${result.error}")
         return result
@@ -97,7 +97,23 @@ object CompatToolCleanup {
         runCatching {
             val file = CompatLayers.cleanupLog(context)
             file.parentFile?.mkdirs()
+            trimLog(file)
             file.appendText(text + "\n")
         }.onFailure { Log.w(TAG, "could not write the cleanup log", it) }
+    }
+
+    /** A11: once the log passes [limit] bytes keep only its newest lines, up to half of [limit]. */
+    fun trimLog(file: File, limit: Long = 256L * 1024) {
+        if (!file.isFile || file.length() <= limit) return
+        val lines = file.readLines()
+        val kept = ArrayDeque<String>()
+        var size = 0L
+        for (line in lines.asReversed()) {
+            val n = line.toByteArray().size + 1L
+            if (size + n > limit / 2) break
+            kept.addFirst(line)
+            size += n
+        }
+        file.writeText(if (kept.isEmpty()) "" else kept.joinToString("\n", postfix = "\n"))
     }
 }

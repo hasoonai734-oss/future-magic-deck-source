@@ -61,7 +61,13 @@ internal class ProtoMessage(private val fields: Map<Int, List<Any>>) {
                 val value: Any = when ((key and 7).toInt()) {
                     0 -> varint()
                     1 -> { require(i + 8 <= data.size); var v = 0L; for (k in 0 until 8) v = v or ((data[i + k].toLong() and 0xFF) shl (8 * k)); i += 8; v }
-                    2 -> { val n = varint().toInt(); require(n >= 0 && i + n <= data.size) { "bad length" }; data.copyOfRange(i, i + n).also { i += n } }
+                    2 -> {
+                        // A14: check the 64-bit length against what is left before narrowing it.
+                        val len = varint()
+                        require(len >= 0 && len <= (data.size - i).toLong()) { "bad length" }
+                        val n = len.toInt()
+                        data.copyOfRange(i, i + n).also { i += n }
+                    }
                     5 -> { require(i + 4 <= data.size); var v = 0; for (k in 0 until 4) v = v or ((data[i + k].toInt() and 0xFF) shl (8 * k)); i += 4; v }
                     else -> throw IllegalArgumentException("unsupported wire type")
                 }
