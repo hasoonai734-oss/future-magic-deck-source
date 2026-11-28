@@ -133,6 +133,9 @@ object SessionPrefs {
     fun setPowerSaving(context: Context, on: Boolean) = prefs(context).edit().putBoolean("powerSaving", on).apply()
     fun smartThermal(context: Context): Boolean = prefs(context).getBoolean("smartThermal", false)
     fun setSmartThermal(context: Context, on: Boolean) = prefs(context).edit().putBoolean("smartThermal", on).apply()
+    /** Test 12: remove old Proton/runtime versions nothing uses any more, when the launcher opens (off by default). */
+    fun autoCleanupCompatTools(context: Context): Boolean = prefs(context).getBoolean("autoCleanupCompatTools", false)
+    fun setAutoCleanupCompatTools(context: Context, on: Boolean) = prefs(context).edit().putBoolean("autoCleanupCompatTools", on).apply()
     fun steamUiFpsCap(context: Context): Int =
         prefs(context).getInt("steamUiFpsCap", ThermalPolicy.STEAM_UI_FPS_DEFAULT).takeIf { it in ThermalPolicy.STEAM_UI_FPS_CHOICES }
             ?: ThermalPolicy.STEAM_UI_FPS_DEFAULT

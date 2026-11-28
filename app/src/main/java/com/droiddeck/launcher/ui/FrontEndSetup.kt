@@ -416,6 +416,7 @@ internal fun SetupPanel(
                         // Future Magic Deck: accessibility-first additions, kept next to the account check.
                         ScreenReaderSettingsGroup()
                         PowerStartupSettingsGroup()
+                        ThermalSettingsGroup()
                         AboutSettingsGroup()
                         SettingsGroup(stringResource(R.string.sr_signin_open)) {
                             ActionRow(
@@ -1359,6 +1360,9 @@ internal fun OnboardingCard(limitBlocks: Boolean = false, onSetUpLimit: () -> Un
                         else LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(3.dp))
                     }
                 }
+            }
+            if (row.step == com.droiddeck.launcher.session.Onboarding.Step.PROTON && row.state == com.droiddeck.launcher.session.Onboarding.State.WAITING) {
+                OnboardingRecommendedActions()
             }
         }
         if (limitBlocks) {

@@ -22,6 +22,28 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 12 (versionName `0.1-test12`, versionCode 30)
+
+Recovered 2026-11-29 (rewritten from the published Test 12/13 builds; real sources for CompatToolPrune,
+CompatToolCleanup, CompatToolInventory and CompatLayersState; `steam-compatibility` restored verbatim from Test 12).
+
+### Compatibility layers, chosen by the player (Settings → Storage → Compatibility layers)
+- No Proton or Steam Linux Runtime is bundled or fetched silently any more: first run offers "Install recommended"
+  (ARM64 Proton + sniper) or "Skip for now"; DroidDeck-Proton is no longer prefetched or auto-installed when missing.
+- The manager lists Proton and Steam Linux Runtime versions with size, Default and Recommended tags; Install,
+  Remove (not during a session) and Set as default, with progress in a polite live region and spoken results.
+- Starting a Steam/added game whose Proton (or the runtime that Proton needs) is missing asks "Install and play" / "Not now".
+- `steam-compatibility` downloads only FEX by itself; other layers come from `droiddeck-compat/pending-installs.json`,
+  queued by the app and cleared once Steam reports them installed.
+
+### Safe cleanup
+- "Remove old Proton & runtimes" keeps the newest numbered Proton, Experimental/Hotfix, ARM64/custom Proton, anything a game
+  maps, the default, a running session's tool and the runtime each kept Proton requires (`CompatToolPrune`).
+- Optional automatic cleanup when the launcher opens (off by default); Storage → Clean up uses the same rules.
+
+### Also
+- Settings → Heat & battery group is now shown in Settings (Test 11 wiring).
+
 ## Future Magic Deck 0.1 Test 11 (versionName `0.1-test11`, versionCode 29)
 
 Recovered 2026-11-28 (rewritten from the published Test 11/13 builds; scripts restored verbatim from Test 11).

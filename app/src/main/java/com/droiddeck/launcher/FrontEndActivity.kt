@@ -2144,6 +2144,9 @@ class FrontEndActivity : ComponentActivity(), com.droiddeck.launcher.ui.AgentPet
         refreshPhantomStatus()
         syncLossless()
         updates.onResume()
+        if (!SessionState.running) {
+            Thread({ com.droiddeck.launcher.storage.CompatToolCleanup.maybeAuto(this) }, "compat-auto-cleanup").start()
+        }
         drivers.checkOnOpen()
         resumeInterruptedPackages()
         protons.checkUpdates()
@@ -2231,13 +2234,22 @@ class FrontEndActivity : ComponentActivity(), com.droiddeck.launcher.ui.AgentPet
     private fun prepareAndLaunch(g: Library.SteamGame, key: String) {
         val request = gameLaunchRequest.incrementAndGet()
         val done = { preparingGames = preparingGames - key }
-        com.droiddeck.launcher.frontend.AutoComponents.beforeLaunch(this, g, onBlocked = done) {
-            if (request != gameLaunchRequest.get() || isFinishing || isDestroyed) { done(); return@beforeLaunch }
-            com.droiddeck.launcher.stores.StoreLaunch.prepare(this, g) {
-                if (request == gameLaunchRequest.get() && !isFinishing && !isDestroyed) launchGame(g, onHandled = done)
-                else done()
+        val go = {
+            com.droiddeck.launcher.frontend.AutoComponents.beforeLaunch(this, g, onBlocked = done) {
+                if (request != gameLaunchRequest.get() || isFinishing || isDestroyed) { done(); return@beforeLaunch }
+                com.droiddeck.launcher.stores.StoreLaunch.prepare(this, g) {
+                    if (request == gameLaunchRequest.get() && !isFinishing && !isDestroyed) launchGame(g, onHandled = done)
+                    else done()
+                }
             }
         }
+        // Test 12: a Steam (or added) game whose Proton/runtime is missing asks first instead of failing in the session.
+        if ((g.source == "steam" || g.library == Library.ADDED) &&
+            !com.droiddeck.launcher.storage.CompatLayersState.confirmLaunch(this, g, resume = {
+                if (request == gameLaunchRequest.get() && !isFinishing && !isDestroyed) go() else done()
+            }, cancel = done)
+        ) return
+        go()
     }
 
     override fun onDestroy() {

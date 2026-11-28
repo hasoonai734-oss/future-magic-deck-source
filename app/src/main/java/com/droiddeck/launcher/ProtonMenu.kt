@@ -183,22 +183,12 @@ internal class ProtonMenu(
         }, "proton-updates").start()
     }
 
-    /** Downloads the DroidDeck Proton archive while the runtime installs; the install step later finds it whole. */
-    fun prefetchOwn() {
-        val tool = ProtonExtras.tools.first { it.id == ProtonExtras.OWN }
-        if (ProtonExtras.declined(activity) || ProtonExtras.installedAll(activity, tool).isNotEmpty() ||
-            ProtonExtras.installInProgress || !AutoComponents.online(activity) || AutoComponents.firstRunHeldBack(activity)) return
-        Thread({
-            val problem = runCatching {
-                ProtonExtras.prefetch(activity, tool) { label, value -> Onboarding.report(Onboarding.Step.PROTON, label, value) }
-            }.getOrElse { it.message ?: it.javaClass.simpleName }
-            if (problem == null) Onboarding.finish(Onboarding.Step.PROTON) else Onboarding.fail(Onboarding.Step.PROTON, problem)
-            Onboarding.recheck(activity)
-            ui.post { ensureAutoUpdates() }
-        }, "proton-prefetch").start()
-    }
+    /**
+     * Test 12: Proton is no longer bundled or fetched silently on first run; the player picks
+     * "Install recommended" (or a version in Storage → Compatibility layers). Kept as a no-op for callers.
+     */
+    fun prefetchOwn() {}
 
-    /** Fetches Steam's client in the background once the runtime exists, so the first Play does not wait for it. */
     fun ensureSteamClient() {
         if (activity.isFinishing || activity.isDestroyed || !idle() || SessionState.running || LinuxRuntimeInstaller.isBusy() ||
             SessionState.phase !in setOf(SessionPhase.IDLE, SessionPhase.FAILED) || !LinuxRuntime.isInstalled(activity) ||
@@ -215,8 +205,9 @@ internal class ProtonMenu(
             ProtonExtras.installInProgress || ProtonExtras.prefetching || SessionState.running || LinuxRuntimeInstaller.isBusy() ||
             SessionState.phase !in setOf(SessionPhase.IDLE, SessionPhase.FAILED) ||
             !LinuxRuntime.isInstalled(activity) || !AutoComponents.online(activity)) return
-        val firstInstall = !ProtonExtras.declined(activity) && ProtonExtras.installedAll(activity, ProtonExtras.tools.first { it.id == ProtonExtras.OWN }).isEmpty()
-        if (if (firstInstall) AutoComponents.firstRunHeldBack(activity) else AutoComponents.unfavourable(activity)) return
+        // Test 12: updates only refresh what the player installed; a missing DroidDeck Proton is never fetched by itself.
+        if (!ProtonExtras.declined(activity) && ProtonExtras.installedAll(activity, ProtonExtras.tools.first { it.id == ProtonExtras.OWN }).isEmpty()) return
+        if (AutoComponents.unfavourable(activity)) return
         if (ProtonExtras.installedAll(activity, ProtonExtras.tools.first { it.id == ProtonExtras.OWN }).size > 1) {
             protonBusyId = ProtonExtras.OWN
             protonProblem = null

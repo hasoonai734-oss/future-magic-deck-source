@@ -6896,6 +6896,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onDestroy() {
+        com.droiddeck.launcher.storage.CompatToolCleanup.noteSteamToolsSettled()
         uiHandler.removeCallbacks(panelHeldCheck)
         uiHandler.removeCallbacks(panelHeldRetry)
         synchronized(frameGenGlobalLock) {

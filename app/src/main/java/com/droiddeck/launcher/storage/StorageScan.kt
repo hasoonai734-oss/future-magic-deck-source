@@ -237,6 +237,38 @@ object StorageScan {
         }
 
         phase("compat tools")
+        // Test 12: the same safe rules as "Remove old Proton & runtimes" decide which versions count as old here,
+        // so the Storage page never offers a Proton a game, the default or a running session still needs.
+        val toolMappings = HashMap<String, String>().also { m -> uses.forEach { m.putAll(it.mappings) } }
+        val runningApps = CompatToolCleanup.runningAppIds(context)
+        val pruneTools = tools.mapNotNull { (key, usage) ->
+            val appId = key.substringAfter("app:", "").toIntOrNull()
+            val customDir = key.startsWith("dir:")
+            val family = CompatToolPrune.familyOf(usage.name, appId, customDir)
+            if (family == CompatToolPrune.Family.OTHER) return@mapNotNull null
+            CompatToolPrune.Tool(
+                key, usage.name, appId, family, CompatToolPrune.kindOf(family), CompatToolPrune.parseVersion(usage.name, appId),
+                usage.bytes,
+                usage.dirs.firstNotNullOfOrNull { CompatToolPrune.readRequireToolAppId(it) }
+                    ?: CompatToolPrune.impliedRequireToolAppId(usage.name, appId, family),
+                usage.isDefault, if (usage.games > 0) setOf("mapped") else emptySet(),
+                CompatToolPrune.usedByRunning(usage.name, usage.dirs.firstOrNull()?.name, appId, toolMappings, runningApps),
+                CompatToolPrune.shippedArmOrCustom(usage.name, appId, customDir),
+                key.startsWith("x64:") || usage.reason == ToolReason.X64_CLIENT, usage.dirs, usage.manifests,
+            )
+        }
+        if (pruneTools.isNotEmpty()) for (d in CompatToolPrune.decide(pruneTools).decisions) {
+            val u = tools[d.tool.key] ?: continue
+            if (u.reason == ToolReason.CUSTOM || u.reason == ToolReason.CUSTOM_UNKNOWN) continue
+            tools[d.tool.key] = if (d.keep) ToolUsage(
+                u.key, u.name, u.bytes, if (u.state == ToolState.REQUIRED) ToolState.REQUIRED else ToolState.IN_USE,
+                u.reason, u.games, u.isDefault, u.manifests, u.dirs,
+            ) else ToolUsage(
+                u.key, u.name, u.bytes, ToolState.UNUSED,
+                if (d.removeWhy == CompatToolPrune.RemoveWhy.OLD_PROTON) ToolReason.X86_PROTON else ToolReason.OLD_RUNTIME,
+                u.games, u.isDefault, u.manifests, u.dirs,
+            )
+        }
         val leftovers = ArrayList<Leftover>()
         for (lib in libs) {
             if (!everyLibraryRead) break

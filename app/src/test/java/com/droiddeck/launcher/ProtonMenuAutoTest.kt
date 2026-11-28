@@ -275,14 +275,20 @@ class ProtonMenuAutoTest {
         assertEquals("DroidDeck-Proton-11-12", ProtonExtras.installed(activity, ProtonExtras.tools.first { it.id == "droiddeck" }))
     }
 
-    @Test fun droidDeckProtonIsInstalledWhenMissingUnlessTheUserRemovedIt() {
+    @Test fun aMissingDroidDeckProtonIsNeverInstalledByItselfButThePlayerCanInstallIt() {
         menu.installer = { tool, _ -> attempts.add(tool.id); install("${tool.prefix}-11-12"); null }
         ProtonExtras.setDeclined(activity, true)
         menu.ensureAutoUpdates()
         assertNull(menu.protonBusyId)
         assertTrue(attempts.isEmpty())
+        // Test 12: not declined but not installed is still left to the player ("Install recommended").
         ProtonExtras.setDeclined(activity, false)
         menu.ensureAutoUpdates()
+        assertNull(menu.protonBusyId)
+        assertTrue(attempts.isEmpty())
+        menu.prefetchOwn()
+        assertTrue(attempts.isEmpty())
+        menu.installProton("droiddeck")
         waitUntil { menu.protonBusyId == null }
         assertEquals(listOf("droiddeck"), attempts)
         assertEquals("DroidDeck-Proton-11-12", ProtonExtras.installed(activity, ProtonExtras.tools.first { it.id == "droiddeck" }))

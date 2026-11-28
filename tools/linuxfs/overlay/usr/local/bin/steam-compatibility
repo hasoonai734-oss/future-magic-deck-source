@@ -988,9 +988,66 @@ def manifest_flags(tokens):
     return 0
 
 
+def pending_installs_path(steam_root):
+    return os.path.join(os.path.dirname(os.path.abspath(steam_root)), "droiddeck-compat", "pending-installs.json")
+
+
+def pending_layer_apps(steam_root):
+    try:
+        with open(pending_installs_path(steam_root), encoding="utf-8") as f:
+            value = json.load(f)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(value, dict) or value.get("version") != 1 or not isinstance(value.get("apps"), list):
+        return []
+    apps = []
+    for app in value["apps"]:
+        if isinstance(app, int) and app > 0:
+            apps.append(str(app))
+        elif isinstance(app, str) and app.isdigit() and int(app) > 0:
+            apps.append(app)
+    return apps
+
+
+def write_pending_layer_apps(steam_root, apps):
+    path = pending_installs_path(steam_root)
+    if not apps:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    staged = path + ".staged"
+    with open(staged, "w", encoding="utf-8") as f:
+        json.dump({"version": 1, "apps": apps}, f)
+        f.write("\n")
+    os.replace(staged, path)
+
+
+def settle_pending_layer_apps(steam_root):
+    pending = pending_layer_apps(steam_root)
+    if not pending:
+        return pending
+    still = []
+    for app in pending:
+        tokens = app_manifest(steam_root, app)
+        if tokens is None or not manifest_flags(tokens) & FULLY_INSTALLED or manifest_flags(tokens) & UPDATE_REQUIRED:
+            still.append(app)
+    if still != pending:
+        write_pending_layer_apps(steam_root, still)
+    return still
+
+
 def tool_downloads(steam_root):
     wanted = []
-    for app in REQUIRED_TOOLS:
+    seen = set()
+    # FEX is the emulator, not a Proton/runtime layer the player manages. Official Proton and
+    # Steam Linux Runtime versions are installed only when the player queued them.
+    for app in [FEX_APPID] + settle_pending_layer_apps(steam_root):
+        if app in seen:
+            continue
+        seen.add(app)
         tokens = app_manifest(steam_root, app)
         if tokens is None:
             wanted.append((app, "install"))

@@ -163,6 +163,7 @@ internal fun StoragePanel(s: FrontEndState, a: FrontEndActions) {
         "stores" -> StoreGamesView(report, s.sessionRunning) { view = "overview" }
         "tools" -> ToolsView(report, s.sessionRunning) { view = "overview" }
         "system" -> SystemView(report, s.sessionRunning) { view = "overview" }
+        "compat" -> CompatLayersView(s.sessionRunning) { view = "overview" }
         else -> Overview(summary, s.sessionRunning, onCleanUp = { cleanup = true }, onOpen = { view = it })
     }
 }
@@ -335,6 +336,7 @@ private fun OverviewContent(report: StorageSummary, sessionRunning: Boolean, wid
         Note(stringResource(R.string.storage_session_running))
     }
     DefaultStorageGroup()
+    CompatLayersOverview(sessionRunning, onOpen = { onOpen("compat") })
     SectionTitle(stringResource(R.string.storage_where), null)
     val unused = report.unusedTools
     val tiles = listOf<@Composable (Modifier) -> Unit>(
@@ -495,6 +497,7 @@ private fun CleanUpDialog(report: StorageReport, sessionRunning: Boolean, onDism
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.storage_clean_up_lede), fontSize = 13.sp, color = colors.onSurfaceVariant)
+                CompatOldToolsAction(sessionRunning)
                 if (available.isEmpty()) Text(stringResource(R.string.storage_nothing_to_clean), fontSize = 14.sp, color = colors.onBackground)
                 available.forEachIndexed { i, item ->
                     val on = item in picked
@@ -821,6 +824,7 @@ internal fun LowSpaceDialog(free: Long, warn: Boolean, onWarnChange: (Boolean) -
 
 @Composable
 private fun ActionStatus() {
+    AnnounceCompatResults()
     val pal = LocalPalette.current
     val colors = MaterialTheme.colorScheme
     when {

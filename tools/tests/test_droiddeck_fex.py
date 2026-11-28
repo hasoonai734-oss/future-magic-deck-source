@@ -1360,20 +1360,24 @@ class AppInfoTest(unittest.TestCase):
                              {"0": tool, "10": tool, "20": tool, "30": fex, "40": fex})
 
     def test_tools_are_fetched_until_fully_installed_and_up_to_date(self):
+        # Test 12: only FEX is fetched by itself; Proton and Steam Linux Runtime wait until the player queues them.
         with tempfile.TemporaryDirectory() as tmp:
-            steam = Path(tmp)
-            (steam / "steamapps").mkdir()
+            steam = Path(tmp) / "Steam"
+            (steam / "steamapps").mkdir(parents=True)
             downloads = self.COMPAT["tool_downloads"]
+            self.assertEqual(downloads(str(steam)), [("3127680", "install")])
+            self.COMPAT["write_pending_layer_apps"](str(steam), ["4427310", "1628350", "4183110"])
             self.assertEqual(downloads(str(steam)), [
-                ("4427310", "install"), ("3127680", "install"), ("1628350", "install"), ("4183110", "install")])
+                ("3127680", "install"), ("4427310", "install"), ("1628350", "install"), ("4183110", "install")])
             self.manifest(steam, "4427310", flags="6")
             self.manifest(steam, "3127680", flags="1026")
             self.manifest(steam, "1628350", flags="4")
             (steam / "steamapps/appmanifest_4183110.acf").write_text('"AppState" { "appid" "4183110" }')
-            self.assertEqual(downloads(str(steam)), [("4427310", "update"), ("3127680", "update"), ("4183110", "update")])
+            self.assertEqual(downloads(str(steam)), [("3127680", "update"), ("4427310", "update"), ("4183110", "update")])
             for app in ("4427310", "3127680", "4183110"):
                 self.manifest(steam, app)
             self.assertEqual(downloads(str(steam)), [])
+            self.assertEqual(self.COMPAT["pending_layer_apps"](str(steam)), [])
 
     def test_titles_with_a_valve_pick_are_found_installed_or_not(self):
         def deck(oslist, runtime, kind="game"):
