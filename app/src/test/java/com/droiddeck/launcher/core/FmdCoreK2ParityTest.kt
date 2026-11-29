@@ -21,6 +21,15 @@ class FmdCoreK2ParityTest {
     private val random = Random(2222)
     private val mismatches = ArrayList<String>()
 
+    // Audit round 2: parity tests switch the Rust core on; put the JVM-wide switch back afterwards so a
+    // run with -Dfmd.core.kotlin=true really tests the Kotlin fallback in every later test of this JVM.
+    private val forceKotlinBefore = FmdCore.forceKotlin
+
+    @org.junit.After
+    fun restoreForceKotlin() {
+        FmdCore.forceKotlin = forceKotlinBefore
+    }
+
     private fun requireRust() {
         assumeTrue("host libfmd_core not configured", System.getProperty("fmd.core.lib") != null)
         FmdCore.forceKotlin = false

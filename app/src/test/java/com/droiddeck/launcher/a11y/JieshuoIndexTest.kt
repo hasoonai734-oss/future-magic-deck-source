@@ -212,6 +212,11 @@ class JieshuoIndexTest {
     @Test fun machineCodes() {
         for (code in listOf("1-0-0-1-2", "1-0-1-0-2", "\u200E1-0-0-1-2", " 3.2.1 ", "12_4_0", "0/1/2")) assertTrue(code, A11yScrub.isMachineCode(code))
         for (ok in listOf("12:30", "3/5", "0.1", "2.5 GB", "Steam", "الخطوة 1 من 5", "0.1-test19", "", "42%", "1-2")) assertFalse(ok, A11yScrub.isMachineCode(ok))
+        // Dates and IP addresses shown on their own are content, not tree positions (audit round 2).
+        for (ok in listOf("2026-11-30", "30/11/2026", "30.11.2026", "\u200F30\u200F/11\u200F/2026", "192.168.1.20", "10.0.0.2")) {
+            assertFalse(ok, A11yScrub.isMachineCode(ok))
+        }
+        for (code in listOf("0.1.0.2", "1-0-0-1-2-3", "300.1.1.1")) assertTrue(code, A11yScrub.isMachineCode(code))
     }
 
     @Test fun scrubNode_rules() {

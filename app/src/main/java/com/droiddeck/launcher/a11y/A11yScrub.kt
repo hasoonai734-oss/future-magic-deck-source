@@ -44,7 +44,17 @@ object A11yScrub {
     fun isMachineCode(text: CharSequence?): Boolean {
         if (text.isNullOrBlank()) return false
         val clean = SteamFocusLabel.clean(text.toString())
-        return clean.isNotEmpty() && TREE_PATH.matches(clean)
+        return clean.isNotEmpty() && TREE_PATH.matches(clean) && !DATE.matches(clean) && !isIpv4(clean)
+    }
+
+    /** A date shown on its own ("2026-11-30", "30/11/2026", "30.11.2026"): real content, keep it. */
+    private val DATE = Regex("^(?:[0-9]{4}[-/.][0-9]{1,2}[-/.][0-9]{1,2}|[0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4})$")
+
+    /** An IPv4 address ("192.168.1.20") on a network screen: real content. "0.1.0.2"-style codes stay codes. */
+    private fun isIpv4(s: String): Boolean {
+        val g = s.split('.')
+        return g.size == 4 && g.all { it.isNotEmpty() && it.all(Char::isDigit) && it.length <= 3 && it.toInt() <= 255 } &&
+            g.any { it.length >= 2 }
     }
 
     /** [text] unless it is blank or a machine code. */
