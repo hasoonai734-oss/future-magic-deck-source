@@ -1208,6 +1208,10 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private fun createSessionOverlay(): ComposeView = ComposeView(this).apply {
         isFocusable = true
         isFocusableInTouchMode = true
+        // Test 19: focusable for keys, but this full-screen host has no name of its own; as an accessibility node
+        // Jieshuo's fast navigation stopped on it over Steam's screen and read its tree index ("1-0-0-1-2").
+        // Its Compose content (menus, loading screen) is still exposed.
+        importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
         defaultFocusHighlightEnabled = false
         setContent {
             val activeEffectsProfileId = currentScreenEffectsProfileId()

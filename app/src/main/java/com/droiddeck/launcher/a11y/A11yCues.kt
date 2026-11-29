@@ -65,7 +65,7 @@ object A11yCues {
      * this path is for View-based screens and events that have no on-screen text.
      */
     fun announce(view: View?, text: CharSequence) {
-        if (view == null || text.isEmpty()) return
+        if (view == null || text.isEmpty() || A11yScrub.isMachineCode(text)) return
         val context = view.context
         val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return
         if (!am.isEnabled) return

@@ -183,6 +183,7 @@ internal fun Modifier.focusGlide(
 internal fun FocusGlideHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val view = LocalView.current
     val glide = remember(view) { FocusGlide(view) }
+    com.droiddeck.launcher.a11y.A11yScrubWindow()
     Box(modifier.focusGlideOverlay(glide)) {
         CompositionLocalProvider(LocalFocusGlide provides glide) { content() }
     }
@@ -191,6 +192,7 @@ internal fun FocusGlideHost(modifier: Modifier = Modifier, content: @Composable 
 @Composable
 internal fun FocusGlideWindow(content: @Composable (Modifier) -> Unit) {
     val glide = remember { FocusGlide(null) }
+    com.droiddeck.launcher.a11y.A11yScrubWindow()
     val overlay = Modifier.focusGlideOverlay(glide)
     CompositionLocalProvider(LocalFocusGlide provides glide) { content(overlay) }
 }

@@ -931,21 +931,48 @@ STEAM_FOCUS_JS = r"""(() => {
     const checked = el.getAttribute?.("aria-checked") || (el.type === "checkbox" ? String(!!el.checked) : "");
     const selected = el.getAttribute?.("aria-selected") === "true";
     return {name: name.slice(0, 300), role: role.slice(0, 40), value: value.slice(0, 120),
-            checked: checked === "true" ? true : checked === "false" ? false : null, selected: selected};
+            checked: checked === "true" ? true : checked === "false" ? false : null, selected: selected,
+            focused: !!(document.hasFocus && document.hasFocus())};
 })()"""
+
+# Test 19: Big Picture's Steam menu and Quick Access menu are their own CEF windows; while one is open and has
+# focus, its focused item is what the user is on, not the main window's.
+STEAM_FOCUS_POPUPS = ("QuickAccess", "MainMenu")
+# Tree positions and other machine codes ("1-0-0-1-2") are never a name (the app drops them too).
+STEAM_FOCUS_CODE = re.compile(r"^\s*[0-9]+(?:[-_.:/ ][0-9]+)+\s*$")
+
+
+def steam_focus_popups(agent_dir):
+    try:
+        titles = [t.get("title") or "" for t in cdp_targets(agent_dir) if t.get("webSocketDebuggerUrl")]
+    except Exception:
+        return []
+    return [p for p in STEAM_FOCUS_POPUPS if any(p in title for title in titles)]
 
 
 def steam_focus(agent_dir, timeout=3):
     """Future Magic Deck (Test 16): the accessible name, role and value of the Big Picture item that has focus,
     so the Android screen reader (Jieshuo, TalkBack) can read it. None when nothing in Steam's UI has focus."""
-    result = cdp_eval(agent_dir, STEAM_FOCUS_JS, target="Steam Big Picture Mode", await_promise=False, timeout=timeout)
-    value = result.get("value")
+    value = None
+    for popup in steam_focus_popups(agent_dir):
+        try:
+            answer = cdp_eval(agent_dir, STEAM_FOCUS_JS, target=popup, await_promise=False, timeout=timeout).get("value")
+        except AgentError:
+            continue
+        if isinstance(answer, dict) and answer.get("focused") is True:
+            value = answer
+            break
+    if value is None:
+        result = cdp_eval(agent_dir, STEAM_FOCUS_JS, target="Steam Big Picture Mode", await_promise=False, timeout=timeout)
+        value = result.get("value")
     if not isinstance(value, dict):
         return {"focus": None}
     out = {}
     for key, limit in (("name", 300), ("role", 40), ("value", 120)):
         item = value.get(key)
         out[key] = item[:limit] if isinstance(item, str) else ""
+        if key != "role" and STEAM_FOCUS_CODE.match(out[key]):
+            out[key] = ""
     out["checked"] = value.get("checked") if isinstance(value.get("checked"), bool) else None
     out["selected"] = value.get("selected") is True
     return {"focus": out}

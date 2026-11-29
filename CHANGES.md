@@ -22,6 +22,40 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 19 (versionName `0.1-test19`, versionCode 37)
+
+Jieshuo fast navigation read numbers like "1-0-0-1-2" instead of names on the Steam launch and session screens.
+
+- **Root cause.** A dump of the real AccessibilityNodeInfo tree showed it. Compose does not put a button's words on
+  the button's own node; they sit on child nodes, and Compose also adds an extra role node ("Button") that has no
+  name. TalkBack builds a name from the children. Jieshuo's "read the index when a control has no label" reads the
+  node's tree position instead. On the "Starting Steam" screen the Cancel (B) control was such a node.
+  - Other unnamed stops found by the audit:
+    - the session menu's double-tap corner (a node with only a test tag);
+    - the full-screen session overlay host (focusable, no name);
+    - pad elements with blank names from imported layouts.
+- **Fix: `a11y/A11yScrub`.** A forwarding accessibility delegate and node-provider wrapper, installed on every
+  activity window (app lifecycle) and on Compose dialogs/popups (FocusGlideHost/FocusGlideWindow). Every node handed
+  to a screen reader is cleaned up as follows:
+  - Machine codes are removed from name fields.
+  - An unnamed control is named from the words it contains (merged Compose semantics, or child views). Its role
+    class is carried over. It falls back to its role name ("Button", "Slider", "Progress").
+  - Unnamed scroll containers and inactive containers are marked not important.
+  - Unnamed inactive leaves (decoration, touch-only zones, Compose's role nodes) are hidden.
+  - Announcement and event text that is only a code is dropped.
+- **Source fixes:**
+  - DrawerCornerTap is a named button with a click action.
+  - The session overlay ComposeView is not important (its content still is).
+  - Pad element names fall back to the control's name.
+  - `A11yCues.announce` ignores codes.
+- **Agent:**
+  - `steam-focus` reads a focused Steam main menu / Quick Access window first.
+  - It drops code-only names and values.
+- **Tests:**
+  - `JieshuoIndexTest` (Robolectric): walks the real node tree for LoadingOverlay, the drawer corner, Compose
+    buttons and plain views. It shows the raw tree had unnamed nodes and the scrubbed tree has none.
+  - `tools/tests/test_fmd_test19.py`.
+
 ## Future Magic Deck 0.1 Test 18 (versionName `0.1-test18`, versionCode 36)
 
 First Rust in Future Magic Deck: `native/fmd-core` builds `libfmd_core.so` (arm64-v8a, cargo-ndk, 16 KB aligned).

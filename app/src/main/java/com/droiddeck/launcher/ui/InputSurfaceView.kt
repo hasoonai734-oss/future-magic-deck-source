@@ -230,7 +230,7 @@ class InputSurfaceView(
                     stock = element.id == "legacy:${element.control.id}", source = source)
                 InputElementKind.DPAD -> DirectionPad(context, element, source)
                 else -> HoldButton(context, element, source)
-            }.apply { tag = element; contentDescription = element.name; styleElement(this); source?.onStateChanged = { postInvalidate() } })
+            }.apply { tag = element; contentDescription = spokenName(element); styleElement(this); source?.onStateChanged = { postInvalidate() } })
         }
         content.addView(canvas, FrameLayout.LayoutParams(-1, -1))
         customCanvas = canvas
@@ -238,6 +238,9 @@ class InputSurfaceView(
     }
 
     private var explorationListener: android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener? = null
+
+    /** Test 19: a blank or numeric element name (imported layouts) is never read as Jieshuo's tree index. */
+    private fun spokenName(element: InputSurfaceElement): String = spokenElementName(element.name, element.control.label)
 
     /** Future Magic Deck: binds the pad's views for screen-reader users (see [PadA11y]). */
     internal fun applyPadA11y() {
@@ -247,12 +250,13 @@ class InputSurfaceView(
         for (i in customLayout.indices) {
             val element = customLayout[i]
             when (val child = canvas.getChildAt(i) ?: continue) {
-                is HoldButton -> PadA11y.bindButton(child, element.name) { child.a11ySet(it) }
-                is StickView -> PadA11y.bindStick(child, element.name,
+                is HoldButton -> PadA11y.bindButton(child, spokenName(element)) { child.a11ySet(it) }
+                is StickView -> PadA11y.bindStick(child, spokenName(element),
                     (if (element.control == InputControl.RS) InputControl.R3 else InputControl.L3).label,
                     { x, y -> child.a11yTilt(x, y) }, { child.a11yClick(it) })
                 is DirectionPad -> PadA11y.bindDpad(child) { child.a11yBits(it) }
                 else -> if (exploring) {
+                    child.contentDescription = spokenName(element)
                     child.isFocusable = true
                     if (child.id == View.NO_ID) child.id = View.generateViewId()
                 }
@@ -962,3 +966,8 @@ class InputSurfaceView(
 
     }
 }
+
+
+/** Test 19: the name a screen reader reads for a pad element: its own name unless blank or a code, else the control's. */
+internal fun spokenElementName(name: String, controlLabel: String): String =
+    com.droiddeck.launcher.a11y.A11yScrub.spoken(name.trim())?.toString() ?: controlLabel

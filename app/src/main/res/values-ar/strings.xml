@@ -4693,4 +4693,6 @@
     <string name="onboarding_button_stalled">متوقف · %1$d%% · %2$s · اضغط للبدء على أي حال</string>
     <string name="onboarding_stalled_announce">لم يتقدم التجهيز منذ ٣ دقائق: %1$s. تحقق من اتصال الإنترنت، أو اضغط تشغيل للبدء على أي حال.</string>
     <string name="onboarding_steam_gave_up">توقف تنزيل عميل Steam عن التقدم. سيكمل التنزيل عند تشغيل Steam.</string>
+    <string name="a11y_fallback_control">عنصر تحكم</string>
+    <string name="a11y_fallback_progress">التقدّم</string>
 </resources>

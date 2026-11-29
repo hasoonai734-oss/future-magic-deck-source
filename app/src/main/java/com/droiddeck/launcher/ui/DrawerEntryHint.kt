@@ -38,6 +38,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,8 +97,12 @@ internal fun DrawerEntryHint(steam: Boolean, inverted: Boolean, onOpen: () -> Un
 @Composable
 internal fun DrawerCornerTap(onOpen: () -> Unit) {
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout), contentAlignment = Alignment.TopEnd) {
+        // Test 19: this touch-only corner was an unnamed semantics node (only a test tag), so Jieshuo's fast
+        // navigation landed on it and read its tree index ("1-0-0-1-2"). It is now a named button.
+        val name = stringResource(R.string.drawer_handle)
         Box(
             Modifier.size(64.dp).testTag("drawer-corner")
+                .semantics { contentDescription = name; role = Role.Button; onClick { onOpen(); true } }
                 .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onOpen() }) },
         )
     }
