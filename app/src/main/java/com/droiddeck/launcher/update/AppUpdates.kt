@@ -16,8 +16,10 @@ import java.security.MessageDigest
 
 object AppUpdates {
     private const val TAG = "AppUpdates"
-    private const val REPO = "Droid-Deck/DroidDeck"
-    private const val CI_REPO = "Droid-Deck/DroidDeck-CI"
+    // Future Magic Deck publishes its APKs and catalog.json on its own GitHub repo (upstream's
+    // Droid-Deck/DroidDeck-CI catalog never lists com.futuremagic.deck, so no update was ever offered).
+    internal const val REPO = "hasoonai734-oss/future-magic-deck-apk"
+    internal const val CI_REPO = REPO
     private val CATALOG_URL = "https://raw.githubusercontent.com/$CI_REPO/${BuildConfig.UPDATE_CATALOG_BRANCH}/catalog.json"
     private const val PREFS = "app_updates"
     private const val KEY_CATALOG = "catalog"
@@ -166,6 +168,8 @@ object AppUpdates {
         return when (follow.channel) {
             Channel.STABLE -> when {
                 me.pr != 0 -> Offer.SWITCH
+                // versionCode is what Android orders installs by; test names ("0.1-test22") tie in compareVersions.
+                r.versionCode > me.versionCode -> Offer.UPDATE
                 compareVersions(r.version ?: "", me.version) > 0 -> Offer.UPDATE
                 else -> Offer.AHEAD
             }
@@ -281,7 +285,9 @@ object AppUpdates {
                 catalog.recentPreviews.any { matchesInstalledCommit(it.commit, me.commit) } ||
                 catalog.previewBuilds.any { matchesInstalledCommit(it.commit, me.commit) }
             )
-        if (stable?.version?.let { compareVersions(me.version, it) < 0 } == true) return Guess(Follow(Channel.STABLE), !publishedPreview)
+        if (stable != null && (stable.versionCode > me.versionCode || stable.version?.let { compareVersions(me.version, it) < 0 } == true)) {
+            return Guess(Follow(Channel.STABLE), !publishedPreview)
+        }
         return Guess(Follow(if (publishedPreview) Channel.NIGHTLY else Channel.STABLE), false)
     }
 
@@ -406,7 +412,7 @@ object AppUpdates {
             throw IOException("The update catalog has an invalid checksum")
         }
         if (!signer.equals(BuildConfig.RELEASE_SIGNER, ignoreCase = true)) {
-            throw IOException("The update catalog is not signed for DroidDeck's release key")
+            throw IOException("The update catalog is not signed with the Future Magic Deck release key")
         }
         val allowed = listOf(
             "https://github.com/$REPO/releases/download/",
@@ -427,8 +433,10 @@ object AppUpdates {
     }
 
     fun compareVersions(a: String, b: String): Int {
-        val x = a.removePrefix("v").split('.', '-').map { it.toIntOrNull() ?: 0 }
-        val y = b.removePrefix("v").split('.', '-').map { it.toIntOrNull() ?: 0 }
+        // "test22" counts as 22, so 0.1-test22 sorts after 0.1-test21 (it used to read as 0 and tie).
+        fun part(s: String) = s.toIntOrNull() ?: Regex("\\d{1,9}").find(s)?.value?.toIntOrNull() ?: 0
+        val x = a.removePrefix("v").split('.', '-').map(::part)
+        val y = b.removePrefix("v").split('.', '-').map(::part)
         for (i in 0 until maxOf(x.size, y.size)) {
             val c = (x.getOrElse(i) { 0 }).compareTo(y.getOrElse(i) { 0 })
             if (c != 0) return c

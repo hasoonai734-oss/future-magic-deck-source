@@ -4,6 +4,7 @@ import json
 import shlex
 import subprocess
 import os
+import sys
 import signal
 from pathlib import Path
 import tempfile
@@ -35,6 +36,27 @@ def load_path(path, name):
     loader.exec_module(module)
     return module
 compat = load('steam-compatibility')
+
+
+# A GOG launch starts `droiddeck-gog-maintenance lease <folder> <os.getppid()>`, which runs until that
+# owner exits. Under a test runner the parent lives for hours, so every GOG launch test left a lease
+# process polling forever (30 were found running on the build box, some 14 h old). Point the lease at a
+# stand-in owner that tearDownModule ends, so the leases exit with this module.
+_lease_owner = None
+_lease_patch = None
+
+
+def setUpModule():
+    global _lease_owner, _lease_patch
+    _lease_owner = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(86400)'])
+    _lease_patch = patch.object(store.os, 'getppid', return_value=_lease_owner.pid)
+    _lease_patch.start()
+
+
+def tearDownModule():
+    _lease_patch.stop()
+    _lease_owner.kill()
+    _lease_owner.wait()
 
 
 def game(root, store_id='epic', ident='8b6a0e14'):

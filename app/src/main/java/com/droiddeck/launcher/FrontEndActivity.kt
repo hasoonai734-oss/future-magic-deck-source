@@ -1726,7 +1726,7 @@ class FrontEndActivity : ComponentActivity(), com.droiddeck.launcher.ui.AgentPet
                         },
                         onSaveSessionLog = { folder ->
                             pendingSessionLogExport = folder
-                            pickSessionLogExport.launch("DroidDeck-${folder.name}.zip")
+                            pickSessionLogExport.launch("FutureMagicDeck-${folder.name}.zip")
                         },
                         onDeleteSessionLog = { folder, done ->
                             Thread({

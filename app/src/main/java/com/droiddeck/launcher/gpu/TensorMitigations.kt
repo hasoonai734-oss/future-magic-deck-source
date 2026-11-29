@@ -244,7 +244,7 @@ object TensorMitigations {
         // Never point gamescope at freedreno/Turnip on a Tensor GPU.
         applied += finding(
             "no-turnip",
-            "Refuses Turnip/freedreno on Tensor (it has no physical device; DroidDeck #301 made Steam exit on a Pixel 9 Pro Fold) and uses PanVK or Venus/MaliBridge on Mali, or the phone's PowerVR driver through hybris on G5/G6. Mesa's open PowerVR driver does not list DXT or CXTP.",
+            "Refuses Turnip/freedreno on Tensor (it has no physical device; upstream DroidDeck issue #301 made Steam exit on a Pixel 9 Pro Fold) and uses PanVK or Venus/MaliBridge on Mali, or the phone's PowerVR driver through hybris on G5/G6. Mesa's open PowerVR driver does not list DXT or CXTP.",
             "https://github.com/Droid-Deck/DroidDeck/issues/301",
             true,
         )
@@ -419,7 +419,7 @@ object TensorMitigations {
         val list = mutableListOf<Finding>()
         list += finding(
             "adrenotools-sigill",
-            "On Android 17 Pixel builds, DroidDeck can close as soon as Play is tapped: a constructor in the adrenotools linker bypass hits SIGILL even on Mali/PowerVR phones that never use Turnip (Pixel 10 Pro XL #2689, Pixel 9 Pro XL, Pixel 9a). The fix is upstream PR #3328, which is not in this tree and cannot be limited to Tensor mode because the crash happens while the compositor library loads. Porting that change needs a Pixel on Android 17.",
+            "On Android 17 Pixel builds, Future Magic Deck (like upstream DroidDeck) can close as soon as Play is tapped: a constructor in the adrenotools linker bypass hits SIGILL even on Mali/PowerVR phones that never use Turnip (Pixel 10 Pro XL #2689, Pixel 9 Pro XL, Pixel 9a). The fix is upstream PR #3328, which is not in this tree and cannot be limited to Tensor mode because the crash happens while the compositor library loads. Porting that change needs a Pixel on Android 17.",
             "https://github.com/Droid-Deck/DroidDeck/issues/2689",
             false,
         )

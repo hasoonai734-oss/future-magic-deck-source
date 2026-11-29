@@ -24,7 +24,7 @@ import java.io.IOException
 class AppUpdatesTest {
     private fun apk(versionCode: Int = 9) = AppUpdates.Apk(
         "DroidDeck.apk",
-        "https://github.com/Droid-Deck/DroidDeck-CI/releases/download/t/DroidDeck.apk",
+        "https://github.com/hasoonai734-oss/future-magic-deck-apk/releases/download/t/DroidDeck.apk",
         10,
         "a".repeat(64),
         "com.droiddeck.launcher",
@@ -121,6 +121,41 @@ class AppUpdatesTest {
         assertTrue(AppUpdates.compareVersions("0.10.0", "0.9.2") > 0)
         assertTrue(AppUpdates.compareVersions("v0.2.1", "0.2") > 0)
         assertEquals(0, AppUpdates.compareVersions("0.2", "0.2.0"))
+        // Future Magic Deck test names: the number inside "testN" counts.
+        assertTrue(AppUpdates.compareVersions("0.1-test22", "0.1-test21") > 0)
+        assertTrue(AppUpdates.compareVersions("0.1-test9", "0.1-test10") < 0)
+        assertEquals(0, AppUpdates.compareVersions("0.1-test22", "0.1-test22"))
+    }
+
+    @Test
+    fun aHigherVersionCodeOnStableIsAnUpdateEvenWhenTheNamesTie() {
+        val newer = release("1234567aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version = "0.1-test22", versionCode = 40)
+        val c = AppUpdates.Catalog(stable = newer, preview = null, tests = emptyList(), checkedAt = 0L)
+        assertEquals(Offer.UPDATE, AppUpdates.offer(c, Follow(Channel.STABLE), me("7654321bbb", version = "0.1-test21", versionCode = 39)))
+        assertEquals(Offer.UPDATE, AppUpdates.offer(c, Follow(Channel.STABLE), me("7654321bbb", version = "0.1-test22", versionCode = 39)))
+        assertEquals(Offer.AHEAD, AppUpdates.offer(c, Follow(Channel.STABLE), me("7654321bbb", version = "0.1-test23", versionCode = 41)))
+    }
+
+    @Test
+    fun theUpstreamCatalogIsRejected() {
+        val upstream = publishedCatalog().put("sourceRepo", "Droid-Deck/DroidDeck").put("ciRepo", "Droid-Deck/DroidDeck-CI")
+        try {
+            AppUpdates.readPublishedCatalog(upstream, "com.droiddeck.launcher", 1L)
+            fail("upstream catalog accepted")
+        } catch (_: IOException) {
+        }
+    }
+
+    @Test
+    fun anApkHostedOutsideTheFutureMagicRepoIsRejected() {
+        val raw = publishedCatalog()
+        raw.getJSONObject("preview").getJSONObject("apks").getJSONObject("com.droiddeck.launcher")
+            .put("url", "https://github.com/Droid-Deck/DroidDeck-CI/releases/download/main-deadbee/DroidDeck-main-deadbee.apk")
+        try {
+            AppUpdates.readPublishedCatalog(raw, "com.droiddeck.launcher", 1L)
+            fail("foreign download URL accepted")
+        } catch (_: IOException) {
+        }
     }
 
     @Test
@@ -216,8 +251,8 @@ class AppUpdatesTest {
         val raw = """
             {
               "schema": 1,
-              "sourceRepo": "Droid-Deck/DroidDeck",
-              "ciRepo": "Droid-Deck/DroidDeck-CI",
+              "sourceRepo": "hasoonai734-oss/future-magic-deck-apk",
+              "ciRepo": "hasoonai734-oss/future-magic-deck-apk",
               "stable": null,
               "preview": {
                 "tag": "main-deadbee",
@@ -228,11 +263,11 @@ class AppUpdatesTest {
                 "version": null,
                 "versionCode": 9,
                 "publishedAt": 1,
-                "url": "https://github.com/Droid-Deck/DroidDeck-CI/releases/tag/main-deadbee",
+                "url": "https://github.com/hasoonai734-oss/future-magic-deck-apk/releases/tag/main-deadbee",
                 "apks": {
                   "com.droiddeck.launcher": {
                     "name": "DroidDeck-main-deadbee.apk",
-                    "url": "https://github.com/Droid-Deck/DroidDeck-CI/releases/download/main-deadbee/DroidDeck-main-deadbee.apk",
+                    "url": "https://github.com/hasoonai734-oss/future-magic-deck-apk/releases/download/main-deadbee/DroidDeck-main-deadbee.apk",
                     "size": 10,
                     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                     "packageName": "com.droiddeck.launcher",
