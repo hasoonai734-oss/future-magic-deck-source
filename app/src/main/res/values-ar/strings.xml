@@ -4675,4 +4675,22 @@
     <string name="desktop_download_message_unknown">سطح مكتب KDE Plasma مو منزل للحين. تبي تنزله الحين؟</string>
     <string name="desktop_download_yes">نزّل</string>
     <string name="desktop_download_no">مو الحين</string>
+    <string name="steam_surface_label">شاشة ستيم. تنقّل بذراع التحكم أو بأزرار الشاشة، ويُقرأ العنصر المحدد هنا.</string>
+    <string name="steam_focus_role_button">زر</string>
+    <string name="steam_focus_role_link">رابط</string>
+    <string name="steam_focus_role_checkbox">مربع اختيار</string>
+    <string name="steam_focus_role_slider">شريط تمرير</string>
+    <string name="steam_focus_role_textbox">حقل نص</string>
+    <string name="steam_focus_role_tab">تبويب</string>
+    <string name="steam_focus_role_menuitem">عنصر قائمة</string>
+    <string name="steam_focus_role_item">عنصر</string>
+    <string name="steam_focus_role_image">صورة</string>
+    <string name="steam_focus_checked">محدد</string>
+    <string name="steam_focus_unchecked">غير محدد</string>
+    <string name="steam_focus_selected">محدد حاليًا</string>
+    <string name="steam_focus_separator">،\u0020</string>
+    <string name="session_surface_label">شاشة الجلسة</string>
+    <string name="onboarding_button_stalled">متوقف · %1$d%% · %2$s · اضغط للبدء على أي حال</string>
+    <string name="onboarding_stalled_announce">لم يتقدم التجهيز منذ ٣ دقائق: %1$s. تحقق من اتصال الإنترنت، أو اضغط تشغيل للبدء على أي حال.</string>
+    <string name="onboarding_steam_gave_up">توقف تنزيل عميل Steam عن التقدم. سيكمل التنزيل عند تشغيل Steam.</string>
 </resources>

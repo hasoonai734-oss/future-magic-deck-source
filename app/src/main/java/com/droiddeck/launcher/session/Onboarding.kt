@@ -76,7 +76,70 @@ object Onboarding {
             proton = com.droiddeck.launcher.storage.CompatLayers.readyForFirstRun(context),
             steam = runtime && !SteamClientPrefetch.pending(context),
         )
+        dropFinished(protonBusy = com.droiddeck.launcher.storage.CompatLayersState.busyId != null ||
+            ProtonExtras.installInProgress)
         settle()
+    }
+
+    /**
+     * Test 16: a step whose part is now in place and that nothing is still installing loses its stale progress
+     * row. "Install recommended" (Test 12) only rechecked, so its last report stayed ACTIVE forever: runtime 20 +
+     * compatibility layers 30 = "Getting ready · 50%", with the Play button disabled.
+     */
+    @Synchronized internal fun dropFinished(protonBusy: Boolean) {
+        val f = facts.value
+        val stale = active.value.keys.filter { step ->
+            when (step) {
+                Step.PROTON -> f.proton && !protonBusy
+                Step.RUNTIME -> f.runtime && !LinuxRuntimeInstaller.isBusy()
+                Step.STEAM -> f.steam && !SteamClientPrefetch.running()
+            }
+        }
+        if (stale.isEmpty()) return
+        active.value = active.value - stale.toSet()
+        stale.forEach { changedAt.remove(it) }
+        keepAlive()
+    }
+
+    // --- Test 16: stall watchdog ------------------------------------------------------------------------------
+    /** No new progress for this long: say so, name the step and let Play start anyway. */
+    const val STALL_MS = 3 * 60_000L
+    /** The Steam client prefetch is given up after this long without progress; Play downloads it in the session. */
+    const val GIVE_UP_MS = 10 * 60_000L
+
+    @Volatile internal var clock: () -> Long = { android.os.SystemClock.elapsedRealtime() }
+    private val changedAt = java.util.concurrent.ConcurrentHashMap<Step, Long>()
+
+    /** The active step that has not moved for [STALL_MS] (the oldest one), or null. */
+    fun stalled(now: Long = clock()): Step? = active.value.keys
+        .mapNotNull { step -> changedAt[step]?.let { step to it } }
+        .filter { now - it.second >= STALL_MS }
+        .minByOrNull { it.second }?.first
+
+    fun stalledFor(step: Step, now: Long = clock()): Long = changedAt[step]?.let { now - it } ?: 0L
+
+    /** The step the button names: the first active one in install order. */
+    fun currentStep(): Step? = Step.entries.firstOrNull { it in active.value }
+
+    fun currentLabel(): String? = currentStep()?.let { active.value[it]?.label }
+
+    fun stepName(step: Step): Int = when (step) {
+        Step.RUNTIME -> R.string.onboarding_step_runtime
+        Step.PROTON -> R.string.onboarding_step_proton
+        Step.STEAM -> R.string.onboarding_step_steam
+    }
+
+    /**
+     * A Steam client prefetch with no progress for [GIVE_UP_MS] is stopped (what arrived is kept and the session's
+     * own install resumes it), so the home screen never waits on it forever. True when it was given up just now.
+     */
+    @Volatile internal var cancelSteamPrefetch: () -> Unit = { SteamClientPrefetch.cancel() }
+
+    fun giveUpStuckSteam(now: Long = clock()): Boolean {
+        if (Step.STEAM !in active.value || stalledFor(Step.STEAM, now) < GIVE_UP_MS) return false
+        cancelSteamPrefetch()
+        finish(Step.STEAM)
+        return true
     }
 
     /** A new attempt starts from zero once everything is ready, whichever screen is showing. */
@@ -89,17 +152,21 @@ object Onboarding {
 
     fun report(step: Step, label: String, percent: Int) {
         failed.value = failed.value - step
-        active.value = active.value + (step to Progress(label, percent))
+        val next = Progress(label, percent)
+        if (active.value[step] != next || !changedAt.containsKey(step)) changedAt[step] = clock()
+        active.value = active.value + (step to next)
         keepAlive()
     }
 
     fun finish(step: Step) {
         active.value = active.value - step
         failed.value = failed.value - step
+        changedAt.remove(step)
         keepAlive()
     }
 
     fun fail(step: Step, message: String) {
+        changedAt.remove(step)
         active.value = active.value - step
         failed.value = failed.value + (step to message)
         keepAlive()

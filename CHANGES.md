@@ -22,6 +22,28 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 16 (versionName `0.1-test16`, versionCode 34)
+
+On top of Test 15. Two bugs from the tester.
+
+**Jieshuo read "1-0-1-0-2" in Steam.** Big Picture is pixels in one SurfaceView, and the surface (plus the 1×1
+`KeyboardHost` IME proxy) had no accessible name, so Jieshuo's "read the index when a control has no label" spoke
+their tree position. The surface is now always labelled; while a screen reader is on and Steam's UI has focus,
+`SteamFocusReader` polls the guest agent's new `steam-focus` request (Big Picture's `document.activeElement`:
+aria-label / labelledby / label / alt / title / text, role, value, checked, selected) and puts the result on the
+surface (`SteamFocusLabel`: codes never read, role fallback, unnamed decorative nodes skipped, Arabic kept).
+`KeyboardHost` is `IMPORTANT_FOR_ACCESSIBILITY_NO`.
+
+**"Getting ready · 50%" stuck.** First-run "Install recommended" (Test 12) rechecked without `finish(PROTON)`, so
+its last report stayed ACTIVE (runtime 20 + layers 30 = 50%, Play disabled). It now finishes the step, and
+`Onboarding.recheck` drops any ready step nothing is installing. Stall watchdog: no progress for 3 min shows "Not
+moving", names the step and enables Play; a Steam-client prefetch with no progress for 10 min is cancelled (the
+session resumes it). The button names the current step and is announced on step changes and every 10%.
+
+Tests: `SteamFocusLabelTest` (10), `OnboardingStallTest` (7), `tools/tests/test_fmd_test16.py` (9).
+
+---
+
 ## Future Magic Deck 0.1 Test 15 (versionName `0.1-test15`, versionCode 33)
 
 On top of Test 14. Steam Gaming Mode polish and a full native rebuild from 0.7.11 sources.

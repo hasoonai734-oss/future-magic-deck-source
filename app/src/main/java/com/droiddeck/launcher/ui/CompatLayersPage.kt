@@ -221,7 +221,7 @@ internal fun OnboardingRecommendedActions() {
             PrimaryButton(stringResource(R.string.onboarding_install_recommended), enabled = !busy, compact = true) {
                 CompatLayersState.refresh(context)
                 CompatLayersState.installRecommended(context) { error ->
-                    if (error == null) Onboarding.recheck(context) else Onboarding.fail(Onboarding.Step.PROTON, error)
+                    if (error == null) { Onboarding.finish(Onboarding.Step.PROTON); Onboarding.recheck(context) } else Onboarding.fail(Onboarding.Step.PROTON, error)
                 }
             }
             SecondaryButton(stringResource(R.string.onboarding_skip_proton), enabled = !busy, compact = true) {

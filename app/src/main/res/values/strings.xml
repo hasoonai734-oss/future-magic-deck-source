@@ -4580,4 +4580,22 @@
     <string name="desktop_download_message_unknown">The KDE Plasma desktop is not installed yet. Download it now?</string>
     <string name="desktop_download_yes">Download</string>
     <string name="desktop_download_no">Not now</string>
+    <string name="steam_surface_label">Steam screen. Move with the controller or the on-screen pad; the selected item is read here.</string>
+    <string name="steam_focus_role_button">Button</string>
+    <string name="steam_focus_role_link">Link</string>
+    <string name="steam_focus_role_checkbox">Checkbox</string>
+    <string name="steam_focus_role_slider">Slider</string>
+    <string name="steam_focus_role_textbox">Text field</string>
+    <string name="steam_focus_role_tab">Tab</string>
+    <string name="steam_focus_role_menuitem">Menu item</string>
+    <string name="steam_focus_role_item">Item</string>
+    <string name="steam_focus_role_image">Image</string>
+    <string name="steam_focus_checked">checked</string>
+    <string name="steam_focus_unchecked">not checked</string>
+    <string name="steam_focus_selected">selected</string>
+    <string name="steam_focus_separator">,\u0020</string>
+    <string name="session_surface_label">Session screen</string>
+    <string name="onboarding_button_stalled">Not moving · %1$d%% · %2$s · tap to start anyway</string>
+    <string name="onboarding_stalled_announce">Setup has not moved for 3 minutes: %1$s. Check your internet connection, or press Play to start anyway.</string>
+    <string name="onboarding_steam_gave_up">The Steam client download stopped moving. It continues when you start Steam.</string>
 </resources>

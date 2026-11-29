@@ -32,6 +32,8 @@ class KeyboardHost(
     init {
         isFocusable = false
         isFocusableInTouchMode = false
+        // Test 16: an invisible 1x1 IME proxy, not a control; unlabeled, Jieshuo read it as an index code.
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         visibility = VISIBLE
         layoutParams = android.widget.FrameLayout.LayoutParams(1, 1)
     }

@@ -575,6 +575,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     // reader explores the UI normally. This reverses the 0.1-test2 regression where the always-ignored
     // full-screen surface made Jieshuo read nothing.
     @Volatile private var gameSurfaceIgnored = false
+    private var steamFocusReader: com.droiddeck.launcher.a11y.SteamFocusReader? = null
     private fun setGameSurfaceIgnored(ignored: Boolean) {
         if (!::surfaceView.isInitialized) return
         runOnUiThread {
@@ -963,8 +964,16 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         // gamescope focus snapshot). It must stay AUTO for Steam Big Picture, the loading screen and the
         // app's own overlays, otherwise this full-screen surface would make TalkBack/Jieshuo skip the
         // whole session window. In-game speech is handled by the Linux reader (Orca), not here.
-        surfaceView.contentDescription = null
+        // Test 16: never unlabeled. Jieshuo's "read the index when a control has no label" spoke the bare
+        // surface as its tree position ("1-0-1-0-2"); in Steam the label follows Steam's focused item.
+        surfaceView.contentDescription = getString(
+            if (SessionState.mode == SessionService.MODE_STEAM || intent.getStringExtra(SessionService.EXTRA_MODE) == SessionService.MODE_STEAM)
+                R.string.steam_surface_label else R.string.session_surface_label)
         surfaceView.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        steamFocusReader = com.droiddeck.launcher.a11y.SteamFocusReader(this, surfaceView, active = {
+            SessionState.running && SessionState.mode == SessionService.MODE_STEAM && !gameSurfaceIgnored &&
+                com.droiddeck.launcher.ui.PadA11y.exploring(this)
+        })
         if (Build.VERSION.SDK_INT >= 34) {
             surfaceView.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: android.view.View, info: android.view.accessibility.AccessibilityNodeInfo) {
@@ -6187,6 +6196,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     override fun onResume() {
         super.onResume()
+        steamFocusReader?.start()
         drawerGameInventoryRevision++
         com.droiddeck.launcher.input.SystemKeyCapture.attach(this, { hasWindowFocus() && !appUiOwnsPointer() && CompositorHost.isStarted }) { event ->
             com.droiddeck.launcher.input.GuestKeys.send(event) { code, down -> sendGuestKey(code, down, 8) }
@@ -6259,6 +6269,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onPause() {
+        steamFocusReader?.stop()
         // Thermal monitoring keeps running in picture-in-picture (the game still heats the phone); it stops in onStop.
         departureCleanup()
         super.onPause()
@@ -6931,6 +6942,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onDestroy() {
+        steamFocusReader?.shutdown()
         com.droiddeck.launcher.storage.CompatToolCleanup.noteSteamToolsSettled()
         uiHandler.removeCallbacks(panelHeldCheck)
         uiHandler.removeCallbacks(panelHeldRetry)

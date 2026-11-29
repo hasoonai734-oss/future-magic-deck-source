@@ -196,17 +196,44 @@ internal fun SteamHome(s: FrontEndState, a: FrontEndActions, modifier: Modifier)
             val settling = firstRun && onboardingActive.isNotEmpty() && com.droiddeck.launcher.session.Onboarding.pending(onboardingRows)
             val overall = com.droiddeck.launcher.session.Onboarding.overall(onboardingRows)
             val limitBlocks = com.droiddeck.launcher.core.PhantomProcessLimit.blocksSteam(s.phantomProcessStatus)
+            // Test 16: the button names the step, says when it stops moving (and lets Play start anyway), gives up
+            // a stuck Steam client prefetch, and is announced to Jieshuo/TalkBack on every step and every 10%.
+            val view = androidx.compose.ui.platform.LocalView.current
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var stalledStep by remember { mutableStateOf<com.droiddeck.launcher.session.Onboarding.Step?>(null) }
             LaunchedEffect(settling) {
                 while (settling) {
                     kotlinx.coroutines.delay(2_000)
                     a.onRefreshPhantomStatus()
+                    if (com.droiddeck.launcher.session.Onboarding.giveUpStuckSteam()) {
+                        com.droiddeck.launcher.a11y.A11yCues.announce(view, context.getString(R.string.onboarding_steam_gave_up))
+                    }
+                    stalledStep = com.droiddeck.launcher.session.Onboarding.stalled()
                 }
+                stalledStep = null
                 a.onRefreshPhantomStatus()
             }
+            val step = com.droiddeck.launcher.session.Onboarding.Step.entries.firstOrNull { it in onboardingActive }
+            val stepLabel = step?.let { onboardingActive[it]?.label }?.takeIf { it.isNotBlank() }
+                ?: step?.let { stringResource(com.droiddeck.launcher.session.Onboarding.stepName(it)) }
+            val stalledName = stalledStep?.let { stringResource(com.droiddeck.launcher.session.Onboarding.stepName(it)) }
+            val buttonText = when {
+                limitBlocks -> stringResource(R.string.onboarding_button_finish, overall)
+                stalledName != null -> stringResource(R.string.onboarding_button_stalled, overall, stalledName)
+                stepLabel != null -> stringResource(R.string.onboarding_chip, overall, stepLabel)
+                else -> stringResource(R.string.onboarding_button_getting_ready, overall)
+            }
+            val stalledAnnouncement = stalledName?.let { stringResource(R.string.onboarding_stalled_announce, it) }
+            LaunchedEffect(settling, step, overall / 10, stalledStep) {
+                if (settling) com.droiddeck.launcher.a11y.A11yCues.announce(view, stalledAnnouncement ?: buttonText)
+            }
             if (settling) PrimaryButton(
-                stringResource(if (limitBlocks) R.string.onboarding_button_finish else R.string.onboarding_button_getting_ready, overall),
-                enabled = limitBlocks, main = true, large = true, progress = overall / 100f,
-                modifier = Modifier.testTag("play-steam"), onClick = { a.onQueuePlaySteam(); ChildProcessSetup.request?.invoke() ?: a.onShowPhantomGate() },
+                buttonText,
+                enabled = limitBlocks || stalledStep != null, main = true, large = true, progress = overall / 100f,
+                modifier = Modifier.testTag("play-steam"), onClick = {
+                    if (!limitBlocks && stalledStep != null) click()
+                    else { a.onQueuePlaySteam(); ChildProcessSetup.request?.invoke() ?: a.onShowPhantomGate() }
+                },
             ) else PrimaryButton(stringResource(R.string.games_play_steam), enabled = !s.busy, main = true, large = true, icon = Icons.Filled.PlayArrow, modifier = Modifier.testTag("play-steam"), onClick = click)
         },
         rows = { tab -> a.modeSheet(mode, tab, extras) },

@@ -906,6 +906,51 @@ def steam_selection(agent_dir, timeout=5):
     return {"appId": int(value)}
 
 
+STEAM_FOCUS_JS = r"""(() => {
+    const clean = (t) => (t || "").replace(/\s+/g, " ").trim();
+    const hidden = (el) => { for (let n = el; n; n = n.parentElement) {
+        if (n.getAttribute?.("aria-hidden") === "true") return true; } return false; };
+    let el = document.activeElement;
+    if (!el || el === document.body || el === document.documentElement) return null;
+    const role = (el.getAttribute?.("role") || "").toLowerCase() ||
+        ({BUTTON: "button", A: "link", INPUT: (el.type === "checkbox" ? "checkbox" : el.type === "range" ? "slider" : "textbox"),
+          SELECT: "combobox", TEXTAREA: "textbox", IMG: "img", LI: "listitem"}[el.tagName] || "");
+    let name = clean(el.getAttribute?.("aria-label"));
+    if (!name) {
+        const ids = clean(el.getAttribute?.("aria-labelledby")).split(" ").filter(Boolean);
+        name = clean(ids.map((id) => document.getElementById(id)?.innerText || "").join(" "));
+    }
+    if (!name && el.labels && el.labels.length) name = clean(el.labels[0].innerText);
+    if (!name) name = clean(el.getAttribute?.("alt") || el.getAttribute?.("title"));
+    if (!name && !hidden(el)) name = clean(el.innerText);
+    if (!name) { const img = el.querySelector?.("img[alt]:not([alt=''])"); if (img) name = clean(img.getAttribute("alt")); }
+    let value = "";
+    if (el.tagName === "INPUT" && el.type !== "checkbox" && el.type !== "password") value = clean(el.value);
+    else if (el.getAttribute?.("aria-valuetext")) value = clean(el.getAttribute("aria-valuetext"));
+    else if (el.getAttribute?.("aria-valuenow")) value = clean(el.getAttribute("aria-valuenow"));
+    const checked = el.getAttribute?.("aria-checked") || (el.type === "checkbox" ? String(!!el.checked) : "");
+    const selected = el.getAttribute?.("aria-selected") === "true";
+    return {name: name.slice(0, 300), role: role.slice(0, 40), value: value.slice(0, 120),
+            checked: checked === "true" ? true : checked === "false" ? false : null, selected: selected};
+})()"""
+
+
+def steam_focus(agent_dir, timeout=3):
+    """Future Magic Deck (Test 16): the accessible name, role and value of the Big Picture item that has focus,
+    so the Android screen reader (Jieshuo, TalkBack) can read it. None when nothing in Steam's UI has focus."""
+    result = cdp_eval(agent_dir, STEAM_FOCUS_JS, target="Steam Big Picture Mode", await_promise=False, timeout=timeout)
+    value = result.get("value")
+    if not isinstance(value, dict):
+        return {"focus": None}
+    out = {}
+    for key, limit in (("name", 300), ("role", 40), ("value", 120)):
+        item = value.get(key)
+        out[key] = item[:limit] if isinstance(item, str) else ""
+    out["checked"] = value.get("checked") if isinstance(value.get("checked"), bool) else None
+    out["selected"] = value.get("selected") is True
+    return {"focus": out}
+
+
 def steam_shortcut_app_id(game_id):
     if not isinstance(game_id, str) or not game_id.isascii() or not game_id.isdigit():
         return None
@@ -1253,6 +1298,8 @@ def handle(agent_dir, req):
                         request_timeout(req, 15), req.get("inspector"), req.get("commandLineApi") is True)
     if kind == "steam-selection":
         return steam_selection(agent_dir, request_timeout(req, 5))
+    if kind == "steam-focus":
+        return steam_focus(agent_dir, request_timeout(req, 3))
     if kind == "type-text":
         return type_text(agent_dir, req)
     if kind == "quit":
