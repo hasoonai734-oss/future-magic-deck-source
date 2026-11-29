@@ -288,7 +288,22 @@ public final class TurnipDriver {
         return id;
     }
 
+    /**
+     * Future Magic Deck Test 17: Tensor mode never puts Turnip/freedreno on a Mali or PowerVR GPU, whatever a
+     * manual pick, a restored driver trial or the external override file asks for (DroidDeck #301).
+     */
     private String choose() {
+        String id = chooseByPrefs();
+        String guarded = TensorMitigations.INSTANCE.guardDisplayDriver(
+                SessionPrefs.INSTANCE.deviceMode(context),
+                com.droiddeck.launcher.core.DeviceSupport.INSTANCE.adreno(), id, BUNDLED);
+        if (id != null && guarded == null) {
+            Log.w(TAG, "Tensor mode: refusing Turnip driver " + id + " on a non-Adreno GPU; display on the system driver");
+        }
+        return guarded;
+    }
+
+    private String chooseByPrefs() {
         SessionPrefs.ensurePowerVrAutoDrivers(context);
         String chosen = SessionPrefs.androidDriver(context);
         // Mali (Venus): the phone's own driver draws the screen, as Venus replays on it.

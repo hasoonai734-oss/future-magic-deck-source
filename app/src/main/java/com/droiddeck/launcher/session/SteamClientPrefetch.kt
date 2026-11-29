@@ -23,9 +23,10 @@ object SteamClientPrefetch {
 
     internal fun parse(line: String): Pair<Int, Int>? {
         val match = DOWNLOADING.find(line) ?: return null
-        val done = match.groupValues[1].toLongOrNull() ?: return null
-        val total = match.groupValues[2].toLongOrNull()?.takeIf { it > 0 } ?: return null
-        return (done * 100 / total).toInt().coerceIn(0, 100) to total.toInt()
+        // Test 17: clamp before multiplying, so a corrupt line cannot overflow into a negative or wrapped size.
+        val total = match.groupValues[2].toLongOrNull()?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+        val done = (match.groupValues[1].toLongOrNull() ?: return null).coerceIn(0, total)
+        return (done * 100 / total).toInt() to total.toInt()
     }
 
     fun running(): Boolean = thread?.isAlive == true

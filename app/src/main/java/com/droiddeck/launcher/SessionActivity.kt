@@ -3234,7 +3234,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private fun heatCap(): Int = com.droiddeck.launcher.session.ThermalPolicy.extraCap(
         steamUiFocused, SessionPrefs.steamUiFpsCap(this), thermal.status, SessionPrefs.powerSaving(this), thermal.smartCap(),
         com.droiddeck.launcher.session.GamingMode.tensorCap(
-            SessionPrefs.tensorPlan(this).thermalGameCap,
+            com.droiddeck.launcher.session.GamingMode.tensorGameCap(this),
             com.droiddeck.launcher.session.GamingMode.sessionPlan
                 ?: if (SessionState.mode == SessionService.MODE_STEAM) com.droiddeck.launcher.session.GamingMode.plan(this)
                 else com.droiddeck.launcher.session.GamingMode.Plan.OFF,

@@ -241,9 +241,9 @@ internal class DriverMenus(private val activity: Activity, private val ui: Handl
         if (SessionPrefs.deviceMode(activity) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return usual
         if (!gpu.family.mali && gpu.family != GpuInfo.Family.POWERVR) return usual
         val generation = com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild(gpu.name).generation
-        fun listed(key: String?) = key?.takeIf { k -> pairs.any { it.key == k && it.complete } }
-        return com.droiddeck.launcher.gpu.TensorMitigations.driverChain(generation).firstNotNullOfOrNull { listed(it) }
-            ?: com.droiddeck.launcher.gpu.TensorMitigations.preferredDriver(generation)
+        // Test 17: only a pair that is actually offered; when PanVK is missing from the catalogue the phone's own
+        // driver (Venus / MaliBridge / PowerVR) is the answer, not a key nobody can install.
+        return com.droiddeck.launcher.gpu.TensorMitigations.recommendedPair(generation, pairs.filter { it.complete }.map { it.key }.toSet())
     }
 
     fun chooseMode(next: String) {

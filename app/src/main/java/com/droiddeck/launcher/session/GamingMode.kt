@@ -57,16 +57,30 @@ object GamingMode {
     var sessionPlan: Plan? = null
         private set
 
+    /**
+     * Test 17: Tensor mode's game fps cap as the running session started with it. Before, the heat cap re-read
+     * the device mode (and re-probed the phone) on every pacing update, so switching the mode mid-session changed
+     * the cap at once while the guest kept the old environment. Null when no session runs.
+     */
+    @Volatile
+    var sessionTensorCap: Int? = null
+        private set
+
     /** Records the plan a session starts with: Gaming Mode applies to Steam sessions only. */
-    fun beginSession(steamSession: Boolean, plan: Plan): Plan {
+    fun beginSession(steamSession: Boolean, plan: Plan, tensorCap: Int = 0): Plan {
         val effective = if (steamSession) plan else Plan.OFF
         sessionPlan = effective
+        sessionTensorCap = tensorCap.coerceAtLeast(0)
         return effective
     }
 
     fun endSession() {
         sessionPlan = null
+        sessionTensorCap = null
     }
+
+    /** The Tensor game cap for the running session, or what the next session would use. */
+    fun tensorGameCap(context: Context): Int = sessionTensorCap ?: SessionPrefs.tensorPlan(context).thermalGameCap
 
     /** The running session's plan, or what the next session would use. */
     fun current(context: Context): Plan = sessionPlan ?: plan(context)

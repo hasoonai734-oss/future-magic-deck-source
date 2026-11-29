@@ -22,6 +22,21 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 17 (versionName `0.1-test17`, versionCode 35)
+
+Audit 2: a second full review for bugs and security problems, with a deep look at Tensor mode (see audit2-report.md).
+
+- Security (Medium): compat-tool `installdir` from .acf manifests is confined to steamapps/common (`CompatToolInventory.safeCommonDir`); a crafted "../.." could make layer removal delete outside it.
+- Security (Low): ShortcutsRelay also requires the companion to be signed with our key, not only named like it.
+- Tensor: Turnip is refused as the display driver on Mali/PowerVR at `TurnipDriver.choose()` (`TensorMitigations.guardDisplayDriver`).
+- Tensor: Snapdragon codenames match whole words ("sun" no longer matches "samsung"); the build probe is cached.
+- Tensor: the thermal game cap is fixed when the session starts (`GamingMode.sessionTensorCap`).
+- Tensor: invalid DXVK key `d3d9.maxFeatureLevel` removed; a missing PanVK pair recommends the phone's own driver (`recommendedPair`).
+- Bug: `droiddeck-rootfs-prune --root /` pruned nothing.
+- Bug: Steam client download progress parse clamps huge numbers.
+- Bug: Steam focus text drops LRM/RLM/ZWSP so direction-marked tree indexes are still treated as codes.
+- Tests: Audit2Test (fuzz of ProtoMessage, parsePending, prefetch, focus text, installdir), ShortcutsRelayTest foreign key, tools/tests/test_fmd_test17.py.
+
 ## Future Magic Deck 0.1 Test 16 (versionName `0.1-test16`, versionCode 34)
 
 On top of Test 15. Two bugs from the tester.

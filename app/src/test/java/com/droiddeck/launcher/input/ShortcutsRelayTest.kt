@@ -33,9 +33,15 @@ class ShortcutsRelayTest {
         Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, value)
 
     @Suppress("DEPRECATION")
-    private fun installCompanion(version: Int = Relay.VERSION) {
+    private fun installCompanion(version: Int = Relay.VERSION, key: String = "f00d") {
         val app = ApplicationInfo().apply { packageName = Relay.PACKAGE; uid = companionUid }
-        shadowOf(context.packageManager).installPackage(PackageInfo().apply { packageName = Relay.PACKAGE; applicationInfo = app; versionCode = version })
+        // Test 17: the relay also wants the companion signed with our key.
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).signatures =
+            arrayOf(android.content.pm.Signature("f00d"))
+        shadowOf(context.packageManager).installPackage(PackageInfo().apply {
+            packageName = Relay.PACKAGE; applicationInfo = app; versionCode = version
+            signatures = arrayOf(android.content.pm.Signature(key))
+        })
         shadowOf(context.packageManager).setPackagesForUid(companionUid, Relay.PACKAGE)
     }
 
@@ -83,6 +89,13 @@ class ShortcutsRelayTest {
         choose("${Relay.PACKAGE}/${Relay.SERVICE}")
         assertNull(config(binder, 10_998))
         assertEquals(0, config(binder, companionUid))
+    }
+
+    @Test fun aCompanionSignedByAnotherKeyIsNotTrusted() {
+        installCompanion(key = "beef")
+        val binder = Robolectric.buildService(ShortcutsRelay::class.java).create().get().onBind(Intent(Relay.ACTION))
+        choose("${Relay.PACKAGE}/${Relay.SERVICE}")
+        assertNull(config(binder, companionUid))
     }
 
     @Test fun anOldCompanionIsOfferedAsAnUpdate() {

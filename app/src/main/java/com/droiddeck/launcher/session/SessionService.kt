@@ -737,7 +737,7 @@ class SessionService : Service() {
         if (SessionState.followScreen || size.first < size.second ||
             SessionPrefs.orientation(this) == android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER)
             guest.add("DD_FOLLOW_OUTPUT=1")
-        val gamingPlan = GamingMode.beginSession(SessionState.mode == MODE_STEAM, GamingMode.plan(this))
+        val gamingPlan = GamingMode.beginSession(SessionState.mode == MODE_STEAM, GamingMode.plan(this), SessionPrefs.tensorPlan(this).thermalGameCap)
         if (SessionState.hdr && gamingPlan.hdrAllowed) {
             guest.add("DD_HDR=1")
             guest.add("DXVK_HDR=1")

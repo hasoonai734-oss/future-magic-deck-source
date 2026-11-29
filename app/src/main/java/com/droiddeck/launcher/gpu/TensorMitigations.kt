@@ -140,6 +140,10 @@ object TensorMitigations {
         }.distinct()
     }
 
+    /** The first driver in the chain that [offered] lists; null (the phone's own driver) when none is offered. */
+    fun recommendedPair(generation: TensorGeneration, offered: Set<String>, sdk: Int = 35): String? =
+        driverChain(generation, sdk).firstOrNull { it != null && it in offered && !isTurnipKey(it) }
+
     fun preferredDriver(generation: TensorGeneration, sdk: Int = 35): String? =
         driverChain(generation, sdk).firstOrNull()
 
@@ -321,6 +325,14 @@ object TensorMitigations {
         return out
     }
 
+    /**
+     * Test 17: the display driver Tensor mode lets through. On a non-Adreno GPU a Turnip/freedreno driver (by name,
+     * or one of the bundled Turnip builds) becomes null, the phone's own driver. Snapdragon mode and Adreno are untouched.
+     */
+    fun guardDisplayDriver(mode: DeviceMode, adreno: Boolean, chosen: String?, bundledTurnip: Collection<String>): String? =
+        if (mode == DeviceMode.TENSOR && !adreno && !chosen.isNullOrEmpty() && (isTurnipKey(chosen) || chosen in bundledTurnip)) null
+        else chosen
+
     fun isTurnipKey(key: String?): Boolean {
         if (key.isNullOrBlank()) return false
         val k = key.lowercase()
@@ -336,7 +348,6 @@ object TensorMitigations {
             // American Nightmare on Pixel 11 Pro Fold: MSAA produced bright triangle edges.
             parts += "d3d9.forceSingleSample = True"
             parts += "d3d11.maxFeatureLevel = 11_0"
-            parts += "d3d9.maxFeatureLevel = 11_0"
         } else if (mali) {
             // Venus on Pixel 9 Pro created D3D11 at feature level 11_0 (mali-venus.md).
             parts += "d3d11.maxFeatureLevel = 11_0"

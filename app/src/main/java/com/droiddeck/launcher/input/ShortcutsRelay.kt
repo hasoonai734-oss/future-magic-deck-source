@@ -125,9 +125,15 @@ class ShortcutsRelay : Service(), InputManager.InputDeviceListener {
         }
     }
 
+    private fun signedLikeUs(pkg: String): Boolean = runCatching {
+        packageManager.checkSignatures(packageName, pkg) == android.content.pm.PackageManager.SIGNATURE_MATCH
+    }.getOrDefault(false)
+
     private fun trusts(uid: Int): Boolean {
         if (uid !in trusted) {
             if (!packageManager.getPackagesForUid(uid).orEmpty().contains(Relay.PACKAGE)) return false
+            // Test 17: the same rule as the companion's side, signed with our key, not merely named like it.
+            if (!signedLikeUs(Relay.PACKAGE)) return false
             trusted += uid
         }
         return com.droiddeck.launcher.core.SteamIntegration.shortcutsEnabled(this)

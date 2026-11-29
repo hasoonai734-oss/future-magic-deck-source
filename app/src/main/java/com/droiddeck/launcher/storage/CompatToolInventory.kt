@@ -26,7 +26,10 @@ object CompatToolInventory {
                 val manifest = SteamStorage.parseManifest(file, text) ?: continue
                 if (!SteamStorage.isTool(manifest)) continue
                 val dirName = manifest.installDir ?: continue
-                val dirs = listOf(File(apps, "common/$dirName")).filter { it.exists() }
+                // Test 17: installdir comes from a file anything in the guest can write; it must name one folder
+                // under steamapps/common, or removal and the old-tool cleanup could delete outside it.
+                val dir = safeCommonDir(apps, dirName) ?: continue
+                val dirs = listOf(dir).filter { it.exists() }
                 val family = CompatToolPrune.familyOf(dirName.ifBlank { manifest.name }, manifest.appId, customDir = false)
                 if (family == CompatToolPrune.Family.OTHER && CompatToolPrune.KNOWN[manifest.appId] == null) continue
                 val known = CompatToolPrune.KNOWN[manifest.appId]
@@ -92,5 +95,15 @@ object CompatToolInventory {
             }
         }
         return tools
+    }
+
+    /** steamapps/common/<name> when [name] is one plain folder name that stays inside common, else null. */
+    internal fun safeCommonDir(apps: File, name: String): File? {
+        if (name.isBlank() || name == "." || name == ".." || name.contains('/') || name.contains('\\') ||
+            name.contains('\u0000')) return null
+        val common = File(apps, "common")
+        val dir = File(common, name)
+        val inside = runCatching { dir.canonicalFile.parentFile == common.canonicalFile }.getOrDefault(false)
+        return dir.takeIf { inside || !dir.exists() }
     }
 }

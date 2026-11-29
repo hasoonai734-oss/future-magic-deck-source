@@ -85,6 +85,9 @@ object SteamFocusLabel {
             i += Character.charCount(cp)
             if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) { space = out.isNotEmpty(); continue }
             if (Character.isISOControl(cp)) continue
+            // Test 17: direction marks and other invisible format characters (LRM/RLM around numbers in the Arabic
+            // UI, zero-width spaces) are dropped so "\u200E1-0-1" is still recognised as a code. ZWNJ/ZWJ stay.
+            if (Character.getType(cp) == Character.FORMAT.toInt() && cp != 0x200C && cp != 0x200D) continue
             if (space) { out.append(' '); space = false }
             if (out.length + Character.charCount(cp) > MAX_CHARS) break
             out.appendCodePoint(cp)

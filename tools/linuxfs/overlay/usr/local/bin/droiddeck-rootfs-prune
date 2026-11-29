@@ -74,6 +74,8 @@ protected() {
 }
 
 in_root() {
+  # Test 17: with --root / (the image build) "$ROOT"/* was "//*" and matched nothing, so nothing was pruned.
+  [ "$ROOT" = / ] && case "$1" in /?*) return 0 ;; esac
   case "$1" in
     "$ROOT"|"$ROOT"/*) return 0 ;;
     *) return 1 ;;

@@ -94,6 +94,13 @@ object DeviceModeProbe {
         "cape", "kalama", "pineapple", "sun", "kona", "msmnile", "waipio",
     )
 
+    /**
+     * Test 17: Snapdragon codenames are whole words only. Plain substrings matched "sun" inside "samsung", so
+     * an Exynos (Mali) Galaxy was suggested Snapdragon mode, whose Turnip driver has no device there.
+     */
+    internal fun hasWord(text: String, word: String): Boolean =
+        Regex("(^|[^a-z0-9])" + Regex.escape(word) + "([^a-z0-9]|$)").containsMatchIn(text)
+
     fun haystack(vararg parts: String): String = parts.joinToString(" ") { it.trim().lowercase() }
 
     fun generation(
@@ -145,11 +152,16 @@ object DeviceModeProbe {
         val gen = generation(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
         if (gen != TensorGeneration.UNKNOWN) return DeviceMode.TENSOR
         val text = haystack(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
-        if (SNAPDRAGON_MARKERS.any { it in text }) return DeviceMode.SNAPDRAGON
+        if (SNAPDRAGON_MARKERS.any { hasWord(text, it) }) return DeviceMode.SNAPDRAGON
         return null
     }
 
-    fun fromBuild(gpuName: String = ""): Probe {
+    /** Build values do not change while the app runs; the plain probe is read once (Test 17). */
+    private val buildProbe: Probe by lazy { probeBuild("") }
+
+    fun fromBuild(gpuName: String = ""): Probe = if (gpuName.isEmpty()) buildProbe else probeBuild(gpuName)
+
+    private fun probeBuild(gpuName: String): Probe {
         // 0.7.11: SocNames.model() also reads ro.soc.model and the vendor props, not only Build.SOC_MODEL.
         val soc = runCatching { com.droiddeck.launcher.gpu.SocNames.model() }.getOrDefault("").ifEmpty {
             if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != Build.UNKNOWN) Build.SOC_MODEL else ""
