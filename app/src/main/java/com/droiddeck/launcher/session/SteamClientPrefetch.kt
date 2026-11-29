@@ -22,6 +22,11 @@ object SteamClientPrefetch {
     @Volatile private var thread: Thread? = null
 
     internal fun parse(line: String): Pair<Int, Int>? {
+        com.droiddeck.launcher.core.FmdCore.prefetchParse(line)?.let { return it.getOrNull() }
+        return parseKotlin(line)
+    }
+
+    internal fun parseKotlin(line: String): Pair<Int, Int>? {
         val match = DOWNLOADING.find(line) ?: return null
         // Test 17: clamp before multiplying, so a corrupt line cannot overflow into a negative or wrapped size.
         val total = match.groupValues[2].toLongOrNull()?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null

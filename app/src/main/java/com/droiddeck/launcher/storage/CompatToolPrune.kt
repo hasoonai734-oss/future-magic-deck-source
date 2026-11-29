@@ -210,7 +210,12 @@ object CompatToolPrune {
     private val REQUIRE_VDF = Regex("\"require_tool_appid\"\\s+\"(\\d+)\"", RegexOption.IGNORE_CASE)
     private val REQUIRE_TOML = Regex("(?im)^\\s*require_tool_appid\\s*=\\s*\"?(\\d+)\"?")
 
-    fun parseRequireToolAppId(text: String): Int? =
+    fun parseRequireToolAppId(text: String): Int? {
+        com.droiddeck.launcher.core.FmdCore.requireToolAppId(text)?.let { return it.getOrNull() }
+        return parseRequireToolAppIdKotlin(text)
+    }
+
+    internal fun parseRequireToolAppIdKotlin(text: String): Int? =
         REQUIRE_VDF.find(text)?.groupValues?.get(1)?.toIntOrNull()
             ?: REQUIRE_TOML.find(text)?.groupValues?.get(1)?.toIntOrNull()
 

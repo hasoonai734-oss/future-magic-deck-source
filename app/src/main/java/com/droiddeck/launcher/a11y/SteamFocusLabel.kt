@@ -72,10 +72,17 @@ object SteamFocusLabel {
     private val CODE = Regex("^[0-9]+([-_.:/ ][0-9]+)+$")
     private val DECORATIVE = setOf("presentation", "none")
 
-    fun isCode(text: String): Boolean = CODE.matches(text.trim())
+    fun isCode(text: String): Boolean = com.droiddeck.launcher.core.FmdCore.focusIsCode(text) ?: isCodeKotlin(text)
+
+    internal fun isCodeKotlin(text: String): Boolean = CODE.matches(text.trim())
 
     /** Collapses whitespace and drops control characters; every letter (Arabic included) is kept. */
     fun clean(text: String?): String {
+        if (text.isNullOrEmpty()) return ""
+        return com.droiddeck.launcher.core.FmdCore.focusClean(text) ?: cleanKotlin(text)
+    }
+
+    internal fun cleanKotlin(text: String?): String {
         if (text.isNullOrEmpty()) return ""
         val out = StringBuilder()
         var space = false
@@ -85,11 +92,16 @@ object SteamFocusLabel {
             i += Character.charCount(cp)
             if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) { space = out.isNotEmpty(); continue }
             if (Character.isISOControl(cp)) continue
+            // Test 18 (found by cargo-fuzz on the Rust port): a lone surrogate is dropped; kept, two could join
+            // into a new (possibly invisible) character once the characters between them are dropped.
+            if (cp in 0xD800..0xDFFF) continue
             // Test 17: direction marks and other invisible format characters (LRM/RLM around numbers in the Arabic
             // UI, zero-width spaces) are dropped so "\u200E1-0-1" is still recognised as a code. ZWNJ/ZWJ stay.
             if (Character.getType(cp) == Character.FORMAT.toInt() && cp != 0x200C && cp != 0x200D) continue
+            // Test 18 (found by the Rust parity fuzz): count the pending space too, so the text never ends in a
+            // space when it reaches the limit.
+            if (out.length + (if (space) 1 else 0) + Character.charCount(cp) > MAX_CHARS) break
             if (space) { out.append(' '); space = false }
-            if (out.length + Character.charCount(cp) > MAX_CHARS) break
             out.appendCodePoint(cp)
         }
         return out.toString()

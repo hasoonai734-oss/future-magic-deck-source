@@ -39,9 +39,30 @@ object SteamStorage {
         val installed: Boolean, val lastPlayed: Long,
     )
 
+    /** Test 18: Rust (libfmd_core) when loaded, else [parseManifestKotlin]; both give the same answer. */
     fun parseManifest(file: File, text: String): Manifest? {
+        com.droiddeck.launcher.core.FmdCore.manifest(text)?.let { m ->
+            val id = m.appId ?: fileNameAppId(file) ?: return null
+            return Manifest(file, id, m.name, m.installDir, m.installed, m.lastPlayed)
+        }
+        return parseManifestKotlin(file, text)
+    }
+
+    private fun fileNameAppId(file: File): Int? = file.name.removePrefix("appmanifest_").removeSuffix(".acf").toIntOrNull()
+
+    private val SIZE = Regex("^\\s*\"SizeOnDisk\"\\s*\"(\\d+)\"", RegexOption.MULTILINE)
+
+    /** "SizeOnDisk" from a manifest, or null. */
+    fun sizeOnDisk(text: String): Long? {
+        com.droiddeck.launcher.core.FmdCore.manifest(text)?.let { return it.sizeOnDisk }
+        return sizeOnDiskKotlin(text)
+    }
+
+    internal fun sizeOnDiskKotlin(text: String): Long? = SIZE.find(text)?.groupValues?.get(1)?.toLongOrNull()
+
+    internal fun parseManifestKotlin(file: File, text: String): Manifest? {
         val id = APP_ID.find(text)?.groupValues?.get(1)?.toIntOrNull()
-            ?: file.name.removePrefix("appmanifest_").removeSuffix(".acf").toIntOrNull() ?: return null
+            ?: fileNameAppId(file) ?: return null
         val dir = INSTALL_DIR.find(text)?.groupValues?.get(1)?.trim()
             ?.takeIf { it.isNotEmpty() && it != "." && it != ".." && '/' !in it && '\\' !in it }
         return Manifest(
@@ -105,6 +126,11 @@ object SteamStorage {
     }
 
     fun compatMappings(configVdf: String): Map<String, String> {
+        com.droiddeck.launcher.core.FmdCore.compatMappings(configVdf)?.let { pairs -> return pairs.associate { it } }
+        return compatMappingsKotlin(configVdf)
+    }
+
+    internal fun compatMappingsKotlin(configVdf: String): Map<String, String> {
         val start = configVdf.indexOf("\"CompatToolMapping\"")
         if (start < 0) return emptyMap()
         val open = configVdf.indexOf('{', start)
@@ -142,7 +168,13 @@ object SteamStorage {
         return null
     }
 
-    fun compatToolName(compatibilityToolVdf: String): String? = COMPAT_NAME.find(compatibilityToolVdf)?.groupValues?.get(1)
+    fun compatToolName(compatibilityToolVdf: String): String? {
+        com.droiddeck.launcher.core.FmdCore.compatToolName(compatibilityToolVdf)?.let { return it.getOrNull() }
+        return compatToolNameKotlin(compatibilityToolVdf)
+    }
+
+    internal fun compatToolNameKotlin(compatibilityToolVdf: String): String? =
+        COMPAT_NAME.find(compatibilityToolVdf)?.groupValues?.get(1)
 
     private val ARM_IN_NAME = Regex("arm64|aarch64")
 

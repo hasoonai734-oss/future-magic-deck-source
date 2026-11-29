@@ -4,7 +4,6 @@ import java.io.File
 
 /** Walks Steam libraries and compatibilitytools.d into the shape [CompatToolPrune] decides on. */
 object CompatToolInventory {
-    private val SIZE = Regex("^\\s*\"SizeOnDisk\"\\s*\"(\\d+)\"", RegexOption.MULTILINE)
 
     fun scan(
         steamRoots: List<File>,
@@ -36,7 +35,7 @@ object CompatToolInventory {
                 val display = manifest.name.ifBlank { known?.display ?: dirName }
                 val require = dirs.firstNotNullOfOrNull { CompatToolPrune.readRequireToolAppId(it) }
                     ?: CompatToolPrune.impliedRequireToolAppId(display, manifest.appId, family)
-                val size = SIZE.find(text)?.groupValues?.get(1)?.toLongOrNull()
+                val size = SteamStorage.sizeOnDisk(text)
                     ?: dirs.sumOf(measure)
                 val aliases = CompatToolPrune.aliases(display, dirName, manifest.appId)
                 val mappedDefault = mappings["0"] != null && aliases.any { it.equals(mappings["0"], ignoreCase = true) }
@@ -99,11 +98,14 @@ object CompatToolInventory {
 
     /** steamapps/common/<name> when [name] is one plain folder name that stays inside common, else null. */
     internal fun safeCommonDir(apps: File, name: String): File? {
-        if (name.isBlank() || name == "." || name == ".." || name.contains('/') || name.contains('\\') ||
-            name.contains('\u0000')) return null
+        if (!(com.droiddeck.launcher.core.FmdCore.installDirOk(name) ?: installDirOkKotlin(name))) return null
         val common = File(apps, "common")
         val dir = File(common, name)
         val inside = runCatching { dir.canonicalFile.parentFile == common.canonicalFile }.getOrDefault(false)
         return dir.takeIf { inside || !dir.exists() }
     }
+
+    /** The lexical half of [safeCommonDir] (Test 18: Rust when loaded). */
+    internal fun installDirOkKotlin(name: String): Boolean =
+        !(name.isBlank() || name == "." || name == ".." || name.contains('/') || name.contains('\\') || name.contains('\u0000'))
 }

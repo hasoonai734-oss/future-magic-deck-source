@@ -22,6 +22,22 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 18 (versionName `0.1-test18`, versionCode 36)
+
+First Rust in Future Magic Deck: `native/fmd-core` builds `libfmd_core.so` (arm64-v8a, cargo-ndk, 16 KB aligned).
+
+- Ported to Rust: the Steam text parsers (`SteamStorage.parseManifest` / `sizeOnDisk` / `compatMappings` / `compatToolName`,
+  `CompatToolPrune.parseRequireToolAppId`), the installdir guard (lexical half of `CompatToolInventory.safeCommonDir`),
+  `SteamClientPrefetch.parse` with its clamping, and `SteamFocusLabel.clean` / `isCode`.
+- Same java.util.regex meaning, hand-written; UTF-16 in and out over JNI so lengths and lone surrogates match Kotlin.
+- `FmdCore` (Kotlin) calls Rust when the library loads; otherwise, or on any failure, the Kotlin code runs (logged once).
+  Hidden switch: preference `fmd_core/force_kotlin`, or an empty `fmd-core-kotlin` file in Android/data/com.futuremagic.deck/files.
+- Panics are caught at the JNI boundary (`catch_unwind`); no unsafe code besides the exported symbols (`#![deny(unsafe_code)]`).
+- Bugs found by the new fuzzing, fixed in both versions: focus text could join two lone surrogates into a new
+  (possibly invisible) character; it could end in a space at the 300-character limit. The prefetch parse is now linear.
+- Tests: cargo test, proptest, cargo-fuzz targets, miri, `FmdCoreParityTest` (Rust == Kotlin on the test corpora,
+  generated and mutated input), `FmdCoreBenchTest` (FMD_BENCH=1). Gradle: `buildFmdCore`, `buildFmdCoreHost`, `-PskipFmdCore=true`.
+
 ## Future Magic Deck 0.1 Test 17 (versionName `0.1-test17`, versionCode 35)
 
 Audit 2: a second full review for bugs and security problems, with a deep look at Tensor mode (see audit2-report.md).

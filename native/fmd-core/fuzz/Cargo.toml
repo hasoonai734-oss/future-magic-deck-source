@@ -1,0 +1,39 @@
+[package]
+name = "fmd-core-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+fmd-core = { path = ".." }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "manifest"
+path = "fuzz_targets/manifest.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "vdf_misc"
+path = "fuzz_targets/vdf_misc.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "prefetch"
+path = "fuzz_targets/prefetch.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "focus"
+path = "fuzz_targets/focus.rs"
+test = false
+doc = false

@@ -132,8 +132,8 @@ android {
         applicationId "com.futuremagic.deck" // Placeholder id for the Future Magic Deck fork; change freely. The Kotlin namespace stays com.droiddeck.launcher to keep the upstream diff small.
         minSdkVersion 26
         targetSdkVersion 34
-        versionCode 35
-        versionName "0.1-test17"
+        versionCode 36
+        versionName "0.1-test18"
         buildConfigField "String", "BUILD_LABEL", "\"${escapedBuildLabel}\""
         buildConfigField "String", "SOURCE_COMMIT", "\"${sourceCommit}\""
         buildConfigField "int", "PR_NUMBER", "${prNumber}"
@@ -364,6 +364,54 @@ def buildRustStores = tasks.register('buildRustStores', Exec) {
 }
 if (!skipRust) android.sourceSets.main.jniLibs.srcDir(rustJniLibsDir)
 tasks.named('preBuild').configure { dependsOn(buildRustStores) }
+
+// Future Magic Deck Test 18: libfmd_core.so (native/fmd-core), the Steam text parsers and screen-reader text
+// cleaning in Rust. Kotlin falls back to its own code when the library is missing. -PskipFmdCore=true skips it.
+def fmdCoreDir = rootProject.file('native/fmd-core')
+def fmdCoreJniLibsDir = layout.buildDirectory.dir('fmdCoreJniLibs')
+def skipFmdCore = (project.findProperty('skipFmdCore') ?: 'false').toString().toBoolean()
+def fmdCargoHome = System.getenv('CARGO_HOME') ?: "${System.getProperty('user.home')}/.cargo"
+def fmdCargoTarget = System.getenv('CARGO_TARGET_DIR') ?: layout.buildDirectory.dir('fmdCoreCargo').get().asFile.absolutePath
+def fmdCorePath = "${fmdCargoHome}/bin${File.pathSeparator}${System.getenv('PATH')}"
+def buildFmdCore = tasks.register('buildFmdCore', Exec) {
+    description = 'Cross-compiles libfmd_core.so for arm64-v8a with cargo-ndk.'
+    onlyIf { !skipFmdCore }
+    inputs.dir(new File(fmdCoreDir, 'src'))
+    inputs.files(new File(fmdCoreDir, 'Cargo.toml'), new File(fmdCoreDir, 'Cargo.lock'))
+    inputs.property('ndkVersion', android.ndkVersion)
+    outputs.dir(fmdCoreJniLibsDir)
+    workingDir fmdCoreDir
+    environment 'PATH', fmdCorePath
+    environment 'CARGO_TARGET_DIR', fmdCargoTarget
+    environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
+    environment 'CARGO_TERM_COLOR', 'never'
+    commandLine 'cargo', 'ndk', '--target', 'arm64-v8a', '--platform', '26',
+        '--output-dir', fmdCoreJniLibsDir.get().asFile.absolutePath,
+        'build', '--release', '--locked', '--lib'
+}
+if (!skipFmdCore) android.sourceSets.main.jniLibs.srcDir(fmdCoreJniLibsDir)
+tasks.named('preBuild').configure { dependsOn(buildFmdCore) }
+
+// A host build of the same crate, so the JVM unit tests run the Rust code and compare it with Kotlin.
+def fmdCoreHostLib = new File(fmdCargoTarget, 'release/libfmd_core.so')
+def buildFmdCoreHost = tasks.register('buildFmdCoreHost', Exec) {
+    description = 'Builds libfmd_core.so for the build machine (unit tests).'
+    onlyIf { !skipFmdCore }
+    inputs.dir(new File(fmdCoreDir, 'src'))
+    inputs.files(new File(fmdCoreDir, 'Cargo.toml'), new File(fmdCoreDir, 'Cargo.lock'))
+    outputs.file(fmdCoreHostLib)
+    workingDir fmdCoreDir
+    environment 'PATH', fmdCorePath
+    environment 'CARGO_TARGET_DIR', fmdCargoTarget
+    environment 'CARGO_TERM_COLOR', 'never'
+    commandLine 'cargo', 'build', '--release', '--locked', '--lib'
+}
+tasks.withType(Test).configureEach {
+    if (!skipFmdCore) {
+        dependsOn(buildFmdCoreHost)
+        systemProperty 'fmd.core.lib', fmdCoreHostLib.absolutePath
+    }
+}
 
 def maliBridgeDir = rootProject.file('external/MaliBridge')
 def vkbridgeJniLibsDir = layout.buildDirectory.dir('vkbridgeJniLibs')
