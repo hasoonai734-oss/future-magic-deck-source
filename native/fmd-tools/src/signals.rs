@@ -54,7 +54,7 @@ pub fn sleep(d: Duration) -> bool {
             return true;
         }
         let left = end - now;
-        let ts = libc::timespec { tv_sec: left.as_secs() as libc::time_t, tv_nsec: left.subsec_nanos() as _ };
+        let ts = libc::timespec { tv_sec: left.as_secs() as _, tv_nsec: left.subsec_nanos() as _ };
         // SAFETY: plain nanosleep; EINTR returns early and we re-check.
         unsafe { libc::nanosleep(&ts, std::ptr::null_mut()) };
     }
