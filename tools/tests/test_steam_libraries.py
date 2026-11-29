@@ -21,7 +21,6 @@ def load(name):
 
 
 library = load("droiddeck-steam-library")
-desktop = load("droiddeck-desktop-games")
 COMPAT = runpy.run_path(str(BIN / "steam-compatibility"))
 
 
@@ -149,6 +148,22 @@ class CompatLibrariesTest(unittest.TestCase):
         self.assertEqual(str(self.steam), COMPAT["libraries"](str(self.steam))[0])
 
 
+def run_desktop_games(home, steam):
+    """Run droiddeck-desktop-games (Python or its Rust port) as the session does; the app ids and
+    names of the entries it wrote."""
+    import subprocess
+    import fmd_impl
+    env = dict(os.environ, HOME=str(home))
+    env.pop("DD_STEAM_CLIENT_ARCH", None)
+    out = subprocess.run(fmd_impl.command("droiddeck-desktop-games") + [str(steam)], env=env, capture_output=True, text=True, check=True).stdout
+    apps = home / ".local/share/applications"
+    found = {}
+    for path in sorted(apps.glob("droiddeck-game-*.desktop")):
+        fields = dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
+        found[int(fields["X-DroidDeck-AppId"])] = fields["Name"]
+    return found, out
+
+
 class DesktopGamesTest(unittest.TestCase):
     def test_games_in_registered_libraries_get_entries(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -157,9 +172,9 @@ class DesktopGamesTest(unittest.TestCase):
             manifest(steam / "steamapps", 40, name="Internal")
             manifest(pc / "steamapps", 50, name="Outside")
             (steam / "steamapps/libraryfolders.vdf").write_text('"libraryfolders"\n{\n' + entry(0, steam) + entry(1, pc) + "}\n")
-            with patch.object(desktop, "STEAM_ROOT", str(steam)), patch.object(desktop, "APPS_DIR", str(root / "apps")), \
-                 patch.object(desktop, "LIBRARIES", ((str(steam), "Steam Games"), (str(root / "card"), "SD Games"))):
-                self.assertEqual({40: "Internal", 50: "Outside"}, desktop.write_entries())
+            found, out = run_desktop_games(root, steam)
+            self.assertEqual({40: "Internal", 50: "Outside"}, found)
+            self.assertEqual("droiddeck-desktop-games: 2 entries of ours, 0 the client's\n", out)
 
     def test_runtimes_and_compatibility_tools_get_none(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -172,9 +187,9 @@ class DesktopGamesTest(unittest.TestCase):
             manifest(steam / "steamapps", 5000, name="Some Proton", installdir="Some Proton")
             (steam / "steamapps/common/Some Proton").mkdir(parents=True)
             (steam / "steamapps/common/Some Proton/toolmanifest.vdf").write_text('"manifest"\n{\n}\n')
-            with patch.object(desktop, "STEAM_ROOT", str(steam)), patch.object(desktop, "APPS_DIR", str(root / "apps")), \
-                 patch.object(desktop, "LIBRARIES", ((str(steam), "Steam Games"),)):
-                self.assertEqual({40: "Game"}, desktop.write_entries())
+            found, out = run_desktop_games(root, steam)
+            self.assertEqual({40: "Game"}, found)
+            self.assertEqual(os.path.join(steam, "steamapps", "common"), os.readlink(root / "Steam Games"))
 
 
 if __name__ == "__main__":

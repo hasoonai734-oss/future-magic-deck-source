@@ -1,3 +1,4 @@
+import fmd_impl
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import unittest
 
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
-MODULE = runpy.run_path(str(BIN / 'droiddeck-launcher-cores'))
+MODULE = runpy.run_path(str(fmd_impl.python_source('droiddeck-launcher-cores')))
 Holder = MODULE['Holder']
 Governor = MODULE['Governor']
 NICE = MODULE['NICE']

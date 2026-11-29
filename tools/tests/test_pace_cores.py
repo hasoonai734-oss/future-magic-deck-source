@@ -1,3 +1,4 @@
+import fmd_impl
 from pathlib import Path
 import runpy
 import struct
@@ -6,7 +7,7 @@ import unittest
 
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
-MODULE = runpy.run_path(str(BIN / 'droiddeck-pace-cores'))
+MODULE = runpy.run_path(str(fmd_impl.python_source('droiddeck-pace-cores')))
 Frames = MODULE['Frames']
 Parker = MODULE['Parker']
 Governor = MODULE['Governor']

@@ -28,6 +28,8 @@ class ShimLayout(unittest.TestCase):
 
     def test_every_python_original_has_a_shim(self):
         for original in fmd_impl.PYLIB.iterdir():
+            if original.name == "__pycache__":
+                continue  # written by tests that import the Python originals; not shipped
             with self.subTest(original=original.name):
                 self.assertIn(fmd_impl.BIN / original.name, list(shims()))
 

@@ -41,3 +41,10 @@ path = "fuzz_targets/pyurl.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "vdf"
+path = "fuzz_targets/vdf.rs"
+test = false
+doc = false
+bench = false

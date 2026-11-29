@@ -218,7 +218,134 @@ def open_url_case(r):
     return files, argv, env
 
 
-CASES = {"droiddeck-open-url": open_url_case, "droiddeck-systemd-run": systemd_run_case, "droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
+def vdf_text(r, names=("Registry", "HKCU", "Software", "Valve", "Steam", "Steamsteamglobal", "language", "x")):
+    """Random, sometimes broken, Valve KeyValues text."""
+    def name():
+        n = r.choice(names)
+        return r.choice([n, n.lower(), n.upper(), n + "\\\"q", "é" + n])
+
+    def block(depth):
+        parts = []
+        for _ in range(r.randint(0, 4)):
+            k = r.random()
+            if k < 0.4 and depth < 6:
+                parts.append('"%s"\n{\n%s}\n' % (name(), block(depth + 1)))
+            elif k < 0.8:
+                parts.append('"%s"%s"%s"\n' % (name(), r.choice(["\t\t", " ", "", "\n", "\x1c", "\u3000"]), r.choice(["english", "", "a\\nb", "1"])))
+            elif k < 0.9:
+                parts.append("// comment " + name() + "\n")
+            else:
+                parts.append(r.choice(["{", "}", '"open', "bare", "\\", "/", '"x\\\n"']))
+        return "".join(parts)
+
+    text = block(0)
+    if r.random() < 0.6:
+        text = '"Registry"\n{\n' + text + "}\n"
+    data = text.encode()
+    if r.random() < 0.2:
+        data = data.replace(b"\n", b"\r\n")
+    if r.random() < 0.1:
+        data = data.replace(b"\n", b"\r")
+    if r.random() < 0.1 and data:
+        i = r.randrange(len(data))
+        data = data[:i] + r.choice([b"\xff", b"\xc3", b"\x00"]) + data[i:]
+    return data
+
+
+def steam_language_case(r):
+    files = {}
+    home = r.choice(["home", "home", "home", "missing/home", "file"])
+    if home == "file":
+        files["file"] = "x"
+    elif home == "home":
+        if r.random() < 0.8:
+            files["home/.steam/registry.vdf"] = vdf_text(r)
+        e = r.random()
+        if e < 0.5:
+            files["home/.steam/exportedsettings.json"] = json.dumps({r.choice(["language", "a", "Language"]): r.choice(["english", "german", 1, None, ["x"]]) for _ in range(r.randint(0, 3))})
+        elif e < 0.7:
+            files["home/.steam/exportedsettings.json"] = r.choice([b"", b"[]", b"{", b"\xff{}", b'{"language": "german"}', b'"s"', b'{"a":1e400}'])
+        elif e < 0.75:
+            files["home/.steam/exportedsettings.json/x"] = "dir"
+        if r.random() < 0.05:
+            files["home/.steam/registry.vdf.droiddeck/x"] = "blocks tmp"
+    lang = r.choice(["english", "german", "arabic", "schinese", "klingon", ""])
+    argv = [home, lang]
+    if r.random() < 0.05:
+        argv = argv[: r.randint(0, 1)] + (["extra", "x"] if r.random() < 0.5 else [])
+    return files, argv, {}
+
+
+def desktop_games_case(r):
+    files = {}
+    env = {"HOME": "home"}
+    argv = r.choice([[], ["steam"], ["steam", "extra"]])
+    root = "home/.local/share/Steam" if not argv else "steam"
+    if r.random() < 0.15:
+        env["DD_STEAM_CLIENT_ARCH"] = "x86_64"
+        env["DD_X64_HOME"] = r.choice(["", "x64home"])
+        if not argv:
+            root = (env["DD_X64_HOME"] or "home/.droiddeck-x64") + "/.local/share/Steam"
+    ids = ["10", "228980", "730", "0730", "\u0667\u0663\u0660", "99999999999999999999999", "440", "570", "1"]
+    libs = [root]
+    if r.random() < 0.4:
+        files[root + "/steamapps/libraryfolders.vdf"] = '"libraryfolders"\n{\n"0"\n{\n"path"\t\t"%s"\n}\n"1"\n{\n"path"\t\t"lib2"\n}\n}\n' % r.choice([root, "lib\\\\x", "steam/../steam"])
+        libs.append("lib2")
+    for lib in libs:
+        if r.random() < 0.1:
+            continue
+        for _ in range(r.randint(0, 5)):
+            appid = r.choice(ids)
+            name = r.choice(["appmanifest_%s.acf" % appid, "appmanifest_%s.acf" % appid, "appmanifest_x.acf", "appmanifest_%s.acf.bak" % appid])
+            if r.random() < 0.05:
+                files["%s/steamapps/%s/x" % (lib, name)] = "dir"
+                continue
+            lines = []
+            if r.random() < 0.9:
+                lines.append('\t"name"%s"%s"' % (r.choice(["\t\t", " ", "", "\u3000"]), r.choice(["Half-Life", "", " spaced \x1c", "Multi\nLine", "Ünïcode", "a\\b"])))
+            if r.random() < 0.9:
+                lines.append('\t"StateFlags"\t\t"%s"' % r.choice(["4", "6", "2", "1026", "0", "\u0664", "99999999999999999999996"]))
+            if r.random() < 0.5:
+                d = r.choice(["Game", "Proton 9.0"])
+                lines.append('\t"installdir"\t\t"%s"' % d)
+                if d.startswith("Proton"):
+                    files["%s/steamapps/common/%s/toolmanifest.vdf" % (lib, d)] = "x"
+            text = '"AppState"\n{\n' + "\n".join(lines) + "\n}\n"
+            data = text.encode()
+            if r.random() < 0.1:
+                data = data.replace(b"\n", b"\r\n")
+            if r.random() < 0.05:
+                data += b"\xff"
+            files["%s/steamapps/%s" % (lib, name)] = data
+            if r.random() < 0.3:
+                files["%s/appcache/librarycache/%s/%s" % (root, appid, r.choice(["logo.png", "header.jpg", "library_600x900.jpg"]))] = "img"
+        if r.random() < 0.6:
+            files["%s/steamapps/common/keep" % lib] = ""
+    apps = "home/.local/share/applications"
+    for _ in range(r.randint(0, 4)):
+        k = r.random()
+        if k < 0.4:
+            files[apps + "/steam_app_%d.desktop" % r.randint(0, 9)] = "[Desktop Entry]\nExec=steam steam://rungameid/%s\n" % r.choice(ids)
+        elif k < 0.8:
+            files[apps + "/droiddeck-game-%s.desktop" % r.choice(ids + ["x", "", "\u00b2"])] = r.choice(["stale", b"\xff"])
+        elif k < 0.9:
+            files[apps + "/droiddeck-game-%s.desktop/x" % r.choice(ids)] = "dir"
+        else:
+            files[apps + "/other.txt"] = "steam://rungameid/1"
+    for label in ("Steam Games", "SD Games"):
+        k = r.random()
+        if k < 0.2:
+            files["home/" + label] = ("link", r.choice([root + "/steamapps/common", "/nonexistent", "../" + root + "/steamapps/common"]))
+        elif k < 0.3:
+            files["home/" + label] = "file"
+        elif k < 0.35:
+            files["home/" + label + "/x"] = "dir"
+    if r.random() < 0.03:
+        files["home/.local/share"] = "blocks"
+    return files, argv, env
+
+
+CASES = {"droiddeck-desktop-games": desktop_games_case, "droiddeck-steam-language": steam_language_case, "droiddeck-open-url": open_url_case, "droiddeck-systemd-run": systemd_run_case, "droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
 
 
 SETTLE = {"droiddeck-systemd-run": 0.25}
@@ -237,8 +364,17 @@ def normalise(err):
 def run(cmd, tree, files, argv, env):
     for rel, content in files.items():
         p = tree / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(content.encode() if isinstance(content, str) else content)
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, tuple):
+                if content[0] == "link":
+                    os.symlink(content[1], p)
+                else:
+                    p.mkdir(exist_ok=True)
+                continue
+            p.write_bytes(content.encode() if isinstance(content, str) else content)
+        except OSError:
+            continue  # a generated path that conflicts with another one
         if content.startswith("#!") if isinstance(content, str) else False:
             p.chmod(0o755)
     full_env = dict(os.environ, **env)

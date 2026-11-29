@@ -561,7 +561,7 @@ pub fn execvpe(file: &[u8], argv: &[OsString], env: &[(OsString, OsString)]) -> 
 
 /// `str.strip()` (Python's whitespace: Unicode White_Space plus \x1c-\x1f).
 pub fn py_strip(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
+    s.trim_matches(crate::pyunicode::isspace)
 }
 
 /// `os.path.normpath` on bytes.
@@ -657,4 +657,81 @@ pub fn glibc_locale_available(name: &str) -> bool {
     let Ok(archive) = std::fs::read("/usr/lib/locale/locale-archive") else { return false };
     let needle: Vec<u8> = [normal.as_bytes(), b"\0"].concat();
     archive.windows(needle.len()).any(|w| w == needle.as_slice())
+}
+
+/// `PurePosixPath(a) / b` as text: an absolute `b` replaces `a`; the result is normalised.
+pub fn pathlib_join(a: &[u8], b: &[u8]) -> Vec<u8> {
+    let joined = if b.first() == Some(&b'/') { b.to_vec() } else { [a, b"/", b].concat() };
+    pathlib(OsStr::from_bytes(&joined)).into_os_string().into_vec()
+}
+
+/// `int(text)` (base 10, surrounding whitespace and single underscores allowed); None is ValueError.
+pub fn py_int(text: &str) -> Option<i128> {
+    let t = py_strip(text);
+    let (neg, digits) = match t.as_bytes().first() {
+        Some(b'-') => (true, &t[1..]),
+        Some(b'+') => (false, &t[1..]),
+        _ => (false, t),
+    };
+    if digits.is_empty() || digits.starts_with('_') || digits.ends_with('_') || digits.contains("__") {
+        return None;
+    }
+    let mut v: i128 = 0;
+    for c in digits.chars() {
+        if c == '_' {
+            continue;
+        }
+        let d = c.to_digit(10).or_else(|| unicode_digit(c))? as i128;
+        v = v.saturating_mul(10).saturating_add(d);
+    }
+    Some(if neg { -v } else { v })
+}
+
+/// Decimal digits of other scripts that `int()` accepts (Nd).
+fn unicode_digit(c: char) -> Option<u32> {
+    crate::pyunicode::decimal(c)
+}
+
+/// `str.isdigit()`
+pub fn py_isdigit(s: &str) -> bool {
+    !s.is_empty() && s.chars().all(crate::pyunicode::isdigit)
+}
+
+/// `open(path, encoding="utf-8", errors="replace").read()` (universal newlines).
+pub fn read_text_replace(path: &Path) -> std::io::Result<String> {
+    let raw = std::fs::read(path)?;
+    Ok(decode_replace(&raw).replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+/// `open(path, encoding="utf-8").read()` (strict); Err(None) is an OSError, Err(Some) a decode error.
+pub fn read_text_strict(path: &Path) -> Result<String, Option<String>> {
+    let raw = std::fs::read(path).map_err(|_| None)?;
+    let text = crate::pyjson::decode_utf8(&raw).map_err(Some)?;
+    Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+/// Writing `prefix` + os-decoded `bytes` (surrogateescape) to a UTF-8 text file: Python's
+/// UnicodeEncodeError message when `bytes` is not valid UTF-8. `prefix_chars` is the number of
+/// characters written before `bytes` in the same `write()` string.
+pub fn py_utf8_encode_error(prefix_chars: usize, bytes: &[u8]) -> Option<String> {
+    let e = std::str::from_utf8(bytes).err()?;
+    let pos = e.valid_up_to();
+    let start = prefix_chars + std::str::from_utf8(&bytes[..pos]).map_or(0, |s| s.chars().count());
+    let first = bytes[pos];
+    // consecutive undecodable bytes (each one surrogate character) form one error range
+    let mut run = 0;
+    let mut p = pos;
+    while let Err(e) = std::str::from_utf8(&bytes[p..]) {
+        if e.valid_up_to() != 0 {
+            break;
+        }
+        let n = e.error_len().unwrap_or(bytes.len() - p);
+        run += n;
+        p += n;
+    }
+    Some(if run == 1 {
+        format!("'utf-8' codec can't encode character '\\udc{first:02x}' in position {start}: surrogates not allowed")
+    } else {
+        format!("'utf-8' codec can't encode characters in position {start}-{}: surrogates not allowed", start + run - 1)
+    })
 }

@@ -372,7 +372,7 @@ pub fn decode_utf8(bytes: &[u8]) -> Result<&str, String> {
             Some(_) => "invalid continuation byte",
         };
         match (e.error_len(), reason) {
-            (None, _) => format!("'utf-8' codec can't decode bytes in position {}-{}: {reason}", pos, bytes.len() - 1),
+            (None, _) if pos + 1 < bytes.len() => format!("'utf-8' codec can't decode bytes in position {}-{}: {reason}", pos, bytes.len() - 1),
             _ => format!("'utf-8' codec can't decode byte 0x{b:02x} in position {pos}: {reason}"),
         }
     })
@@ -568,6 +568,69 @@ fn write_value(v: &Value, opts: &Dump, item: &str, key: &str, level: usize, out:
             newline(opts, level, out);
             out.push('}');
         }
+    }
+}
+
+
+/// Python `==` between two JSON-loaded values (bool/int/float compare numerically).
+pub fn py_eq(a: &Value, b: &Value) -> bool {
+    fn num(v: &Value) -> Option<Num> {
+        match v {
+            Value::Bool(b) => Some(Num::Int(if *b { 1 } else { 0 })),
+            Value::Int(s) => Some(s.parse::<i128>().map(Num::Int).unwrap_or_else(|_| Num::Big(s.clone()))),
+            Value::Float(f) => Some(Num::Float(*f)),
+            _ => None,
+        }
+    }
+    #[derive(PartialEq)]
+    enum Num {
+        Int(i128),
+        Big(String),
+        Float(f64),
+    }
+    if let (Some(x), Some(y)) = (num(a), num(b)) {
+        return match (x, y) {
+            (Num::Int(i), Num::Int(j)) => i == j,
+            (Num::Big(s), Num::Big(t)) => s == t,
+            (Num::Int(i), Num::Float(f)) | (Num::Float(f), Num::Int(i)) => f.fract() == 0.0 && f.is_finite() && (f as i128) == i && f.abs() < 1.7e38,
+            (Num::Big(s), Num::Float(f)) | (Num::Float(f), Num::Big(s)) => f.is_finite() && f.fract() == 0.0 && format!("{f:.0}") == s,
+            (Num::Float(f), Num::Float(g)) => f == g,
+            _ => false,
+        };
+    }
+    match (a, b) {
+        (Value::Null, Value::Null) => true,
+        (Value::Str(x), Value::Str(y)) => x == y,
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q)),
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.0.iter().all(|(k, v)| y.get(k).is_some_and(|w| py_eq(v, w)))
+        }
+        _ => false,
+    }
+}
+
+/// `repr(value)` of a JSON-loaded value.
+pub fn py_repr(v: &Value) -> String {
+    match v {
+        Value::Null => "None".into(),
+        Value::Bool(true) => "True".into(),
+        Value::Bool(false) => "False".into(),
+        Value::Int(s) => s.clone(),
+        Value::Float(f) => float_repr(*f),
+        Value::Str(s) => crate::common::py_repr(std::ffi::OsStr::new(s)),
+        Value::Array(a) => format!("[{}]", a.iter().map(py_repr).collect::<Vec<_>>().join(", ")),
+        Value::Object(o) => format!(
+            "{{{}}}",
+            o.0.iter().map(|(k, x)| format!("{}: {}", crate::common::py_repr(std::ffi::OsStr::new(k)), py_repr(x))).collect::<Vec<_>>().join(", ")
+        ),
+    }
+}
+
+/// `str(value)` of a JSON-loaded value.
+pub fn py_str(v: &Value) -> String {
+    match v {
+        Value::Str(s) => s.clone(),
+        other => py_repr(other),
     }
 }
 

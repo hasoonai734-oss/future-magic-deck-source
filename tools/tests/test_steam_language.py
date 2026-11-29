@@ -1,3 +1,4 @@
+import fmd_impl
 import json
 from pathlib import Path
 import runpy
@@ -6,7 +7,7 @@ import unittest
 
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
-MODULE = runpy.run_path(str(BIN / 'droiddeck-steam-language'))
+MODULE = runpy.run_path(str(fmd_impl.python_source('droiddeck-steam-language')))
 apply = MODULE['apply']
 with_language = MODULE['with_language']
 tokenize = MODULE['tokenize']
