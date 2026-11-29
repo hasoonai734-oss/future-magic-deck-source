@@ -21,8 +21,11 @@ object ElfSeccompPatch {
     private const val MOV_X8_RSEQ = 0xd28024a8.toInt()
     private const val WINDOW = 16
 
-    /** Patches [data] in place and returns the number of call sites changed. */
-    fun patch(data: ByteArray): Int {
+    /** Patches [data] in place and returns the number of call sites changed (Rust since Test 22). */
+    fun patch(data: ByteArray): Int = com.droiddeck.launcher.core.FmdCore.elfSeccompPatch(data) ?: patchKotlin(data)
+
+    /** The reference implementation, used when Rust is off or reports a case where this throws. */
+    internal fun patchKotlin(data: ByteArray): Int {
         if (data.size < 64 || data[0] != 0x7f.toByte() || data[1] != 'E'.code.toByte() || data[4].toInt() != 2 || data[5].toInt() != 1) return 0
         val buffer = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)
         if (buffer.getShort(18).toInt() != 183) return 0

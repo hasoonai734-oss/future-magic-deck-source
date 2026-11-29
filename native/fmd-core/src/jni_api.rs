@@ -11,11 +11,11 @@
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use jni::objects::{JCharArray, JClass};
-use jni::sys::{jcharArray, jint, jlong};
+use jni::objects::{JByteArray, JCharArray, JClass, JFloatArray, JLongArray};
+use jni::sys::{jbyteArray, jcharArray, jdouble, jfloat, jint, jlong};
 use jni::JNIEnv;
 
-use crate::{focus, prefetch, vdf, ABI_VERSION};
+use crate::{binfmt, decide, focus, prefetch, proto, vdf, ABI_VERSION};
 
 const FAILED_LONG: jlong = -2;
 const FAILED_INT: jint = -2;
@@ -193,4 +193,260 @@ pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_panicProbe
     text: JCharArray,
 ) -> jlong {
     chars_to_long(&mut env, &text, |_| panic!("fmd-core panic probe"))
+}
+
+// ---- Test 22, batch K1: binary formats ----------------------------------------------------------------
+
+fn read_bytes(env: &mut JNIEnv, array: &JByteArray) -> Option<Vec<u8>> {
+    if array.is_null() {
+        return None;
+    }
+    env.convert_byte_array(array).ok()
+}
+
+fn path_of(units: &[u16]) -> Option<String> {
+    String::from_utf16(units).ok()
+}
+
+/// Patches the array in place; the number of sites patched, or -2 when Kotlin must run (it would
+/// throw on this input, or JNI failed). The array is only written when the count is returned.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_elfSeccompPatch(
+    mut env: JNIEnv,
+    _class: JClass,
+    data: JByteArray,
+) -> jint {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let mut bytes = read_bytes(&mut env, &data)?;
+        let count = binfmt::elf_seccomp_patch(&mut bytes).ok()?;
+        if count > 0 {
+            let signed: Vec<i8> = bytes.iter().map(|b| *b as i8).collect();
+            env.set_byte_array_region(&data, 0, &signed).ok()?;
+        }
+        Some(count)
+    }));
+    match result {
+        Ok(Some(n)) => n,
+        _ => FAILED_INT,
+    }
+}
+
+/// The RUNPATH/RPATH directories as fields; null when Kotlin must run.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_elfRunpath(
+    mut env: JNIEnv,
+    _class: JClass,
+    path: JCharArray,
+) -> jcharArray {
+    chars_to_chars(&mut env, &path, |p| {
+        let dirs = binfmt::elf_runpath(&path_of(p)?).ok()?;
+        let mut out = Vec::new();
+        for d in dirs {
+            field(&mut out, Some(&d));
+        }
+        Some(out)
+    })
+}
+
+/// key, value, ... of the version strings; a single null field for "no version info"; null on failure.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_peVersionInfo(
+    mut env: JNIEnv,
+    _class: JClass,
+    path: JCharArray,
+) -> jcharArray {
+    chars_to_chars(&mut env, &path, |p| {
+        let mut out = Vec::new();
+        match binfmt::pe_version_info(&path_of(p)?) {
+            None => field(&mut out, None),
+            Some(map) => {
+                for (k, v) in map {
+                    field(&mut out, Some(&k));
+                    field(&mut out, Some(&v));
+                }
+            }
+        }
+        Some(out)
+    })
+}
+
+/// ProtoMessage.parse in the proto::encode form; null on failure.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_protoParse(
+    mut env: JNIEnv,
+    _class: JClass,
+    data: JByteArray,
+) -> jbyteArray {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let bytes = read_bytes(&mut env, &data)?;
+        let encoded = proto::encode(&proto::parse(&bytes));
+        env.byte_array_from_slice(&encoded).ok().map(|a| a.into_raw())
+    }));
+    match result {
+        Ok(Some(a)) => a,
+        _ => std::ptr::null_mut(),
+    }
+}
+
+// ---- Test 22, batch K2: device-mode / Tensor and session decisions -------------------------------------
+
+fn split0(t: &[u16]) -> Vec<&[u16]> {
+    t.split(|&c| c == 0).collect()
+}
+
+fn guard_int(f: impl FnOnce() -> Option<jint>) -> jint {
+    catch_unwind(AssertUnwindSafe(f)).ok().flatten().unwrap_or(FAILED_INT)
+}
+
+/// Eleven NUL-separated Build/Vulkan strings → generation ordinal * 4 + (recommended + 1); -2 to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_deviceProbe(
+    mut env: JNIEnv,
+    _class: JClass,
+    parts: JCharArray,
+) -> jint {
+    let r = chars_to_long(&mut env, &parts, |t| {
+        let p = split0(t);
+        match (decide::generation(&p), decide::recommended(&p)) {
+            (Some(g), Some(r)) => jlong::from(g * 4 + r + 1),
+            _ => FAILED_LONG,
+        }
+    });
+    i32::try_from(r).unwrap_or(FAILED_INT)
+}
+
+/// "a\0b" → -1, 0, 1, or 9 when either side is not a version; -2 to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_compareVersions(
+    mut env: JNIEnv,
+    _class: JClass,
+    pair: JCharArray,
+) -> jint {
+    let r = chars_to_long(&mut env, &pair, |t| match split0(t).as_slice() {
+        [a, b] => decide::compare_versions(a, b).map_or(FAILED_LONG, |c| jlong::from(c.unwrap_or(9))),
+        _ => FAILED_LONG,
+    });
+    i32::try_from(r).unwrap_or(FAILED_INT)
+}
+
+/// 1 / 0, -2 to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_isTurnipKey(
+    mut env: JNIEnv,
+    _class: JClass,
+    key: JCharArray,
+) -> jint {
+    let r = chars_to_long(&mut env, &key, |t| decide::is_turnip_key(Some(t)).map_or(FAILED_LONG, jlong::from));
+    i32::try_from(r).unwrap_or(FAILED_INT)
+}
+
+/// "existing\0tensor" → merged DXVK config; null to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_mergeDxvk(
+    mut env: JNIEnv,
+    _class: JClass,
+    pair: JCharArray,
+) -> jcharArray {
+    chars_to_chars(&mut env, &pair, |t| match split0(t).as_slice() {
+        [a, b] => decide::merge_dxvk(a, b),
+        _ => None,
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_littleCoreCount(
+    _env: JNIEnv,
+    _class: JClass,
+    generation: jint,
+    cpu: jint,
+) -> jint {
+    guard_int(|| Some(decide::little_core_count(generation, cpu)))
+}
+
+/// SmartThermalController.update. state = level, lastStepMs, coolSinceMs, lastNoticeMs (written back);
+/// longs = downDwell, upDwell, noticeEvery; floats = hotC, coolC, hotHeadroom, coolHeadroom, batteryC, headroom;
+/// flags bit 0 = batteryC present, bit 1 = headroom present. 1 = THROTTLED, 0 = NONE, -2 to fall back.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_thermalUpdate(
+    env: JNIEnv,
+    _class: JClass,
+    state: JLongArray,
+    longs: JLongArray,
+    floats: JFloatArray,
+    flags: jint,
+    now: jlong,
+    status: jint,
+) -> jint {
+    guard_int(|| {
+        let mut s = [0i64; 4];
+        let mut l = [0i64; 3];
+        let mut f = [0f32; 6];
+        if env.get_array_length(&state).ok()? != 4 || env.get_array_length(&longs).ok()? != 3
+            || env.get_array_length(&floats).ok()? != 6
+        {
+            return None;
+        }
+        env.get_long_array_region(&state, 0, &mut s).ok()?;
+        env.get_long_array_region(&longs, 0, &mut l).ok()?;
+        env.get_float_array_region(&floats, 0, &mut f).ok()?;
+        let p = decide::ThermalParams {
+            hot_c: f[0], cool_c: f[1], hot_headroom: f[2], cool_headroom: f[3],
+            down_dwell_ms: l[0], up_dwell_ms: l[1], notice_every_ms: l[2],
+        };
+        let battery = (flags & 1 != 0).then_some(f[4]);
+        let headroom = (flags & 2 != 0).then_some(f[5]);
+        let notice = decide::thermal_update(&mut s, &p, now, battery, headroom, status)?;
+        env.set_long_array_region(&state, 0, &s).ok()?;
+        Some(jint::from(notice))
+    })
+}
+
+/// Celsius, NaN for null, -1000 to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_batteryCelsius(
+    _env: JNIEnv,
+    _class: JClass,
+    tenths: jint,
+) -> jfloat {
+    catch_unwind(|| decide::battery_celsius(tenths).unwrap_or(f32::NAN)).unwrap_or(-1000.0)
+}
+
+/// Long.MIN_VALUE to fall back (never a real answer).
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_toMicroamps(
+    _env: JNIEnv,
+    _class: JClass,
+    raw: jlong,
+) -> jlong {
+    catch_unwind(|| decide::to_microamps(raw)).unwrap_or(jlong::MIN)
+}
+
+/// -2 to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_secondsFromHours(
+    _env: JNIEnv,
+    _class: JClass,
+    hours: jdouble,
+) -> jlong {
+    catch_unwind(|| decide::seconds_from_hours(Some(hours))).unwrap_or(FAILED_LONG)
+}
+
+/// One field: null or the text; a null array to fall back.
+#[no_mangle]
+pub extern "system" fn Java_com_droiddeck_launcher_core_FmdCoreNative_formatDuration(
+    mut env: JNIEnv,
+    _class: JClass,
+    hours: jdouble,
+) -> jcharArray {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let mut out = Vec::new();
+        let text: Option<Vec<u16>> = decide::format_duration(Some(hours)).map(|s| s.encode_utf16().collect());
+        field(&mut out, text.as_deref());
+        write(&mut env, &out)
+    }));
+    match result {
+        Ok(Some(a)) => a,
+        _ => std::ptr::null_mut(),
+    }
 }

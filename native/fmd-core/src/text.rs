@@ -132,6 +132,95 @@ pub fn u16s(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
 }
 
+
+/// `String(bytes, Charsets.UTF_8)` on the JVM (JDK 17 decoder): one U+FFFD per malformed sequence as
+/// the JDK measures it (a surrogate encoding is one 3-byte malformed sequence; a truncated sequence
+/// at the end is one replacement).
+pub fn java_utf8(b: &[u8]) -> Vec<u16> {
+    const REPL: u16 = 0xFFFD;
+    let cont = |x: u8| x & 0xc0 == 0x80;
+    let mut out = Vec::with_capacity(b.len());
+    let mut sp = 0usize;
+    let sl = b.len();
+    while sp < sl {
+        let b1 = b[sp];
+        sp += 1;
+        if b1 < 0x80 {
+            out.push(u16::from(b1));
+        } else if (0xc2..=0xdf).contains(&b1) {
+            if sp < sl {
+                let b2 = b[sp];
+                if !cont(b2) {
+                    out.push(REPL);
+                } else {
+                    out.push((u16::from(b1 & 0x1f) << 6) | u16::from(b2 & 0x3f));
+                    sp += 1;
+                }
+                continue;
+            }
+            out.push(REPL);
+            break;
+        } else if (0xe0..=0xef).contains(&b1) {
+            let malformed3_2 = |b2: u8| (b1 == 0xe0 && b2 & 0xe0 == 0x80) || !cont(b2);
+            if sp + 1 < sl {
+                let (b2, b3) = (b[sp], b[sp + 1]);
+                if malformed3_2(b2) {
+                    out.push(REPL); // length 1
+                } else if !cont(b3) {
+                    out.push(REPL);
+                    sp += 1; // length 2
+                } else {
+                    let c = (u32::from(b1 & 0x0f) << 12) | (u32::from(b2 & 0x3f) << 6) | u32::from(b3 & 0x3f);
+                    out.push(if (0xd800..0xe000).contains(&c) { REPL } else { c as u16 });
+                    sp += 2;
+                }
+                continue;
+            }
+            if sp < sl && malformed3_2(b[sp]) {
+                out.push(REPL);
+                continue;
+            }
+            out.push(REPL);
+            break;
+        } else if (0xf0..=0xf4).contains(&b1) {
+            let malformed4_2 = |b2: u8| (b1 == 0xf0 && !(0x90..=0xbf).contains(&b2)) || (b1 == 0xf4 && b2 & 0xf0 != 0x80) || !cont(b2);
+            if sp + 2 < sl {
+                let (b2, b3, b4) = (b[sp], b[sp + 1], b[sp + 2]);
+                if malformed4_2(b2) {
+                    out.push(REPL);
+                } else if !cont(b3) {
+                    out.push(REPL);
+                    sp += 1;
+                } else if !cont(b4) {
+                    out.push(REPL);
+                    sp += 2;
+                } else {
+                    let uc = (u32::from(b1 & 0x07) << 18) | (u32::from(b2 & 0x3f) << 12) | (u32::from(b3 & 0x3f) << 6) | u32::from(b4 & 0x3f);
+                    let ch = char::from_u32(uc).unwrap_or('\u{FFFD}');
+                    let mut buf = [0u16; 2];
+                    out.extend_from_slice(ch.encode_utf16(&mut buf));
+                    sp += 3;
+                }
+                continue;
+            }
+            if sp < sl && malformed4_2(b[sp]) {
+                out.push(REPL);
+                continue;
+            }
+            if sp + 1 < sl && !cont(b[sp + 1]) {
+                out.push(REPL);
+                sp += 1;
+                continue;
+            }
+            out.push(REPL);
+            break;
+        } else {
+            out.push(REPL);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

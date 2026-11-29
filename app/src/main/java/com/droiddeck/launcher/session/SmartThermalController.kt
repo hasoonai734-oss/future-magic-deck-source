@@ -32,6 +32,27 @@ class SmartThermalController(
     }
 
     fun update(nowMs: Long, batteryC: Float?, headroom: Float?, status: Int): Notice {
+        // Test 22 (K2): the Rust port of the step below; Kotlin runs when libfmd_core is off or declines.
+        val state = longArrayOf(level.toLong(), lastStepMs, coolSinceMs, lastNoticeMs)
+        val r = com.droiddeck.launcher.core.FmdCore.thermalUpdate(
+            state,
+            longArrayOf(downDwellMs, upDwellMs, noticeEveryMs),
+            floatArrayOf(hotC, coolC, hotHeadroom, coolHeadroom, batteryC ?: 0f, headroom ?: 0f),
+            (if (batteryC != null) 1 else 0) or (if (headroom != null) 2 else 0),
+            nowMs,
+            status,
+        )
+        if (r != null) {
+            level = state[0].toInt()
+            lastStepMs = state[1]
+            coolSinceMs = state[2]
+            lastNoticeMs = state[3]
+            return if (r == 1) Notice.THROTTLED else Notice.NONE
+        }
+        return updateKotlin(nowMs, batteryC, headroom, status)
+    }
+
+    internal fun updateKotlin(nowMs: Long, batteryC: Float?, headroom: Float?, status: Int): Notice {
         val hot = (batteryC != null && batteryC >= hotC) || (headroom != null && headroom >= hotHeadroom) ||
             status >= ThermalPolicy.STATUS_MODERATE
         val cool = (batteryC != null || headroom != null) && (batteryC == null || batteryC < coolC) &&
@@ -65,6 +86,11 @@ class SmartThermalController(
 
         /** BatteryManager's EXTRA_TEMPERATURE in tenths of a degree; null when missing or implausible. */
         fun batteryCelsius(tenths: Int): Float? {
+            com.droiddeck.launcher.core.FmdCore.batteryCelsius(tenths)?.let { return if (it.isNaN()) null else it }
+            return batteryCelsiusKotlin(tenths)
+        }
+
+        internal fun batteryCelsiusKotlin(tenths: Int): Float? {
             if (tenths == Int.MIN_VALUE) return null
             return (tenths / 10f).takeIf { it in -20f..90f }
         }

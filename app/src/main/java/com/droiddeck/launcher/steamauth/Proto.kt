@@ -40,7 +40,12 @@ internal class ProtoMessage(private val fields: Map<Int, List<Any>>) {
     fun float(field: Int): Float? = (fields[field]?.firstOrNull() as? Int)?.let(java.lang.Float::intBitsToFloat)
 
     companion object {
-        fun parse(data: ByteArray): ProtoMessage {
+        /** Rust since Test 22 (same fields, same IllegalArgumentException messages). */
+        fun parse(data: ByteArray): ProtoMessage =
+            com.droiddeck.launcher.core.FmdCore.protoParse(data)?.let { ProtoMessage(it.getOrThrow()) } ?: parseKotlin(data)
+
+        /** The reference implementation. */
+        internal fun parseKotlin(data: ByteArray): ProtoMessage {
             val fields = linkedMapOf<Int, MutableList<Any>>()
             var i = 0
             fun varint(): Long {

@@ -160,6 +160,27 @@ object DeviceModeProbe {
         vulkanDeviceId: String = "",
         vulkanDeviceName: String = "",
     ): TensorGeneration {
+        // Test 22 (K2): the Rust port answers when libfmd_core is loaded; Kotlin below is the fallback.
+        com.droiddeck.launcher.core.FmdCore.deviceProbe(
+            listOf(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName, vulkanVendorId, vulkanDeviceId, vulkanDeviceName),
+        )?.let { (g, _) -> TensorGeneration.entries.getOrNull(g)?.let { return it } }
+        return generationKotlin(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName,
+            vulkanVendorId, vulkanDeviceId, vulkanDeviceName)
+    }
+
+    internal fun generationKotlin(
+        hardware: String = "",
+        board: String = "",
+        device: String = "",
+        manufacturer: String = "",
+        model: String = "",
+        soc: String = "",
+        fingerprint: String = "",
+        gpuName: String = "",
+        vulkanVendorId: String = "",
+        vulkanDeviceId: String = "",
+        vulkanDeviceName: String = "",
+    ): TensorGeneration {
         val fromBuild = buildGeneration(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
         val vk = vulkanGeneration(vulkanVendorId, vulkanDeviceId, vulkanDeviceName) ?: return fromBuild
         // Test 20: the GPU the driver reports wins over Build names when the two disagree on the family
@@ -230,7 +251,33 @@ object DeviceModeProbe {
         vulkanDeviceId: String = "",
         vulkanDeviceName: String = "",
     ): DeviceMode? {
-        val gen = generation(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName,
+        com.droiddeck.launcher.core.FmdCore.deviceProbe(
+            listOf(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName, vulkanVendorId, vulkanDeviceId, vulkanDeviceName),
+        )?.let { (_, r) ->
+            when (r) {
+                -1 -> return null
+                0 -> return DeviceMode.SNAPDRAGON
+                1 -> return DeviceMode.TENSOR
+            }
+        }
+        return recommendedKotlin(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName,
+            vulkanVendorId, vulkanDeviceId, vulkanDeviceName)
+    }
+
+    internal fun recommendedKotlin(
+        hardware: String = "",
+        board: String = "",
+        device: String = "",
+        manufacturer: String = "",
+        model: String = "",
+        soc: String = "",
+        fingerprint: String = "",
+        gpuName: String = "",
+        vulkanVendorId: String = "",
+        vulkanDeviceId: String = "",
+        vulkanDeviceName: String = "",
+    ): DeviceMode? {
+        val gen = generationKotlin(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName,
             vulkanVendorId, vulkanDeviceId, vulkanDeviceName)
         if (gen != TensorGeneration.UNKNOWN) return DeviceMode.TENSOR
         val text = haystack(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)

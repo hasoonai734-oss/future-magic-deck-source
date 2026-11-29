@@ -37,3 +37,17 @@ name = "focus"
 path = "fuzz_targets/focus.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "binfmt"
+path = "fuzz_targets/binfmt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decide"
+path = "fuzz_targets/decide.rs"
+test = false
+doc = false
+bench = false

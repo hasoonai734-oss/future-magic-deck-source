@@ -8,7 +8,13 @@ object PeVersionInfo {
     private const val RT_VERSION = 16
     private const val MAX_RES_SECTION = 64 * 1024 * 1024
 
-    fun read(file: File): Map<String, String>? = try {
+    fun read(file: File): Map<String, String>? {
+        val rust = com.droiddeck.launcher.core.FmdCore.peVersionInfo(file)
+        return if (rust != null) rust.getOrNull() else readKotlin(file)
+    }
+
+    /** The reference implementation (Rust since Test 22). */
+    internal fun readKotlin(file: File): Map<String, String>? = try {
         RandomAccessFile(file, "r").use { raf ->
             val blob = versionResourceBytes(raf) ?: return@use null
             parseStringFileInfo(blob).takeIf { it.isNotEmpty() }

@@ -15,6 +15,23 @@ internal object FmdCoreNative {
     @JvmStatic external fun focusClean(text: CharArray): CharArray?
     @JvmStatic external fun focusIsCode(text: CharArray): Int
     @JvmStatic external fun panicProbe(text: CharArray): Long
+    // Test 22, batch K1 (ABI 2)
+    @JvmStatic external fun elfSeccompPatch(data: ByteArray): Int
+    @JvmStatic external fun elfRunpath(path: CharArray): CharArray?
+    @JvmStatic external fun peVersionInfo(path: CharArray): CharArray?
+    @JvmStatic external fun protoParse(data: ByteArray): ByteArray?
+
+    // Test 22, batch K2 (ABI 3)
+    @JvmStatic external fun deviceProbe(parts: CharArray): Int
+    @JvmStatic external fun compareVersions(pair: CharArray): Int
+    @JvmStatic external fun isTurnipKey(key: CharArray): Int
+    @JvmStatic external fun mergeDxvk(pair: CharArray): CharArray?
+    @JvmStatic external fun littleCoreCount(generation: Int, cpu: Int): Int
+    @JvmStatic external fun thermalUpdate(state: LongArray, longs: LongArray, floats: FloatArray, flags: Int, now: Long, status: Int): Int
+    @JvmStatic external fun batteryCelsius(tenths: Int): Float
+    @JvmStatic external fun toMicroamps(raw: Long): Long
+    @JvmStatic external fun secondsFromHours(hours: Double): Long
+    @JvmStatic external fun formatDuration(hours: Double): CharArray?
 }
 
 /**
@@ -28,7 +45,7 @@ internal object FmdCoreNative {
  */
 object FmdCore {
     private const val TAG = "FmdCore"
-    const val ABI_VERSION = 1
+    const val ABI_VERSION = 3
     const val PREFS = "fmd_core"
     const val KEY_FORCE_KOTLIN = "force_kotlin"
     const val FLAG_FILE = "fmd-core-kotlin"
@@ -154,6 +171,97 @@ object FmdCore {
         when (FmdCoreNative.focusIsCode(text.toCharArray())) { 1 -> true; 0 -> false; else -> null }
     }
 
+    // ---- Test 22, batch K1: untrusted binary formats ---------------------------------------------------------
+
+    /** Sites patched (the array is patched in place), or null: Kotlin runs (and the array is untouched). */
+    fun elfSeccompPatch(data: ByteArray): Int? = call { FmdCoreNative.elfSeccompPatch(data).takeIf { it >= 0 } }
+
+    fun elfRunpath(file: java.io.File): List<String>? = call {
+        FmdCoreNative.elfRunpath(file.path.toCharArray())?.let(::fields)?.map { it ?: return@call null }
+    }
+
+    /** Result.success(map or null), or null when Rust is not used. */
+    fun peVersionInfo(file: java.io.File): Result<Map<String, String>?>? = call {
+        val f = FmdCoreNative.peVersionInfo(file.path.toCharArray())?.let(::fields) ?: return@call null
+        if (f.size == 1 && f[0] == null) return@call Result.success(null)
+        if (f.size % 2 != 0 || f.isEmpty()) return@call null
+        val map = LinkedHashMap<String, String>()
+        for (i in f.indices step 2) map[f[i] ?: return@call null] = f[i + 1] ?: return@call null
+        Result.success(map)
+    }
+
+    /** The decoded fields (values Long, ByteArray or Int, as ProtoMessage keeps them), or a failure
+     *  carrying the IllegalArgumentException Kotlin throws; null when Rust is not used. */
+    fun protoParse(data: ByteArray): Result<Map<Int, List<Any>>>? = call {
+        val out = FmdCoreNative.protoParse(data) ?: return@call null
+        if (out.isEmpty()) return@call null
+        if (out[0] == 0xFF.toByte()) {
+            return@call Result.failure(IllegalArgumentException(String(out, 1, out.size - 1, Charsets.UTF_8)))
+        }
+        if (out[0] != 0.toByte()) return@call null
+        val buffer = java.nio.ByteBuffer.wrap(out, 1, out.size - 1).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        val fields = LinkedHashMap<Int, MutableList<Any>>()
+        while (buffer.hasRemaining()) {
+            if (buffer.remaining() < 9) return@call null
+            val field = buffer.getInt()
+            val kind = buffer.get().toInt()
+            val len = buffer.getInt()
+            if (len < 0 || len > buffer.remaining()) return@call null
+            val value: Any = when (kind) {
+                0 -> if (len == 8) buffer.getLong() else return@call null
+                1 -> ByteArray(len).also { buffer.get(it) }
+                2 -> if (len == 4) buffer.getInt() else return@call null
+                else -> return@call null
+            }
+            fields.getOrPut(field) { mutableListOf() }.add(value)
+        }
+        Result.success(fields)
+    }
+
     /** Test hook: true when a Rust panic came back as the failure value instead of crashing. */
+    // ---- Test 22, batch K2: device-mode / Tensor and session decisions ----
+
+    private fun joined(vararg parts: String): CharArray? =
+        if (parts.any { '\u0000' in it }) null else parts.joinToString("\u0000").toCharArray()
+
+    /** DeviceModeProbe on 11 Build/Vulkan strings: TensorGeneration ordinal to recommended (-1 null, 0 Snapdragon, 1 Tensor). */
+    fun deviceProbe(parts: List<String>): Pair<Int, Int>? = call {
+        val arr = joined(*parts.toTypedArray()) ?: return@call null
+        FmdCoreNative.deviceProbe(arr).takeIf { it >= 0 }?.let { it / 4 to (it % 4) - 1 }
+    }
+
+    /** -1, 0, 1, or 9 when either side is not a version. */
+    fun compareVersions(a: String, b: String): Int? = call {
+        FmdCoreNative.compareVersions(joined(a, b) ?: return@call null).takeIf { it in -1..1 || it == 9 }
+    }
+
+    fun isTurnipKey(key: String): Boolean? = call {
+        when (FmdCoreNative.isTurnipKey(key.toCharArray())) { 1 -> true; 0 -> false; else -> null }
+    }
+
+    fun mergeDxvk(existing: String, tensor: String): String? = call {
+        FmdCoreNative.mergeDxvk(joined(existing, tensor) ?: return@call null)?.let { String(it) }
+    }
+
+    fun littleCoreCount(generation: Int, cpu: Int): Int? = call { FmdCoreNative.littleCoreCount(generation, cpu).takeIf { it > 0 } }
+
+    /** 1 THROTTLED, 0 NONE; [state] is written back only on success. */
+    fun thermalUpdate(state: LongArray, longs: LongArray, floats: FloatArray, flags: Int, now: Long, status: Int): Int? = call {
+        val copy = state.copyOf()
+        FmdCoreNative.thermalUpdate(copy, longs, floats, flags, now, status).takeIf { it == 0 || it == 1 }
+            ?.also { copy.copyInto(state) }
+    }
+
+    /** Celsius, NaN for "no reading"; null to use Kotlin. */
+    fun batteryCelsius(tenths: Int): Float? = call { FmdCoreNative.batteryCelsius(tenths).takeIf { it != -1000f } }
+
+    fun toMicroamps(raw: Long): Long? = call { FmdCoreNative.toMicroamps(raw).takeIf { it != Long.MIN_VALUE } }
+
+    fun secondsFromHours(hours: Double): Long? = call { FmdCoreNative.secondsFromHours(hours).takeIf { it >= 0 } }
+
+    fun formatDuration(hours: Double): Result<String?>? = call {
+        FmdCoreNative.formatDuration(hours)?.let(::fields)?.takeIf { it.size == 1 }?.let { Result.success(it[0]) }
+    }
+
     internal fun panicIsContained(): Boolean = active && FmdCoreNative.panicProbe(charArrayOf('x')) == -2L
 }

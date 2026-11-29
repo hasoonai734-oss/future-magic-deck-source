@@ -77,7 +77,10 @@ object TensorMitigations {
 
     fun formatCores(cores: Set<Int>): String = cores.sorted().joinToString(",")
 
-    internal fun littleCoreCount(generation: TensorGeneration, cpuCount: Int): Int {
+    internal fun littleCoreCount(generation: TensorGeneration, cpuCount: Int): Int =
+        com.droiddeck.launcher.core.FmdCore.littleCoreCount(generation.ordinal, cpuCount) ?: littleCoreCountKotlin(generation, cpuCount)
+
+    internal fun littleCoreCountKotlin(generation: TensorGeneration, cpuCount: Int): Int {
         val expected = when (generation) {
             TensorGeneration.G1_MALI_G78, TensorGeneration.G2_MALI_G710 -> 8 to 4
             TensorGeneration.G3_MALI_G715 -> 9 to 4
@@ -306,7 +309,10 @@ object TensorMitigations {
      * Merge Tensor DXVK conf into an existing fragment. Existing keys win, so texture-filter
      * and per-game options are preserved. Accepts both "; " and newline separators.
      */
-    fun mergeDxvk(existing: String, tensor: String): String {
+    fun mergeDxvk(existing: String, tensor: String): String =
+        com.droiddeck.launcher.core.FmdCore.mergeDxvk(existing, tensor) ?: mergeDxvkKotlin(existing, tensor)
+
+    internal fun mergeDxvkKotlin(existing: String, tensor: String): String {
         if (tensor.isBlank()) return existing
         if (existing.isBlank()) return tensor
         val seen = linkedSetOf<String>()
@@ -346,6 +352,11 @@ object TensorMitigations {
         else chosen
 
     fun isTurnipKey(key: String?): Boolean {
+        if (key != null) com.droiddeck.launcher.core.FmdCore.isTurnipKey(key)?.let { return it }
+        return isTurnipKeyKotlin(key)
+    }
+
+    internal fun isTurnipKeyKotlin(key: String?): Boolean {
         if (key.isNullOrBlank()) return false
         val k = key.lowercase()
         return k.contains("turnip") || k.contains("freedreno") || k.startsWith("dd:turnip") ||
@@ -388,6 +399,11 @@ object TensorMitigations {
 
     /** -1, 0 or 1; null when either side cannot be parsed. */
     internal fun compareVersions(a: String, b: String): Int? {
+        com.droiddeck.launcher.core.FmdCore.compareVersions(a, b)?.let { return if (it == 9) null else it }
+        return compareVersionsKotlin(a, b)
+    }
+
+    internal fun compareVersionsKotlin(a: String, b: String): Int? {
         val x = versionParts(a) ?: return null
         val y = versionParts(b) ?: return null
         for (i in 0 until maxOf(x.size, y.size)) {

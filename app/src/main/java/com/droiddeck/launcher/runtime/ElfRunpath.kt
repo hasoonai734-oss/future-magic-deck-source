@@ -13,7 +13,10 @@ object ElfRunpath {
     private const val DT_RPATH = 15
     private const val DT_RUNPATH = 29
 
-    fun read(file: File): List<String> {
+    fun read(file: File): List<String> = com.droiddeck.launcher.core.FmdCore.elfRunpath(file) ?: readKotlin(file)
+
+    /** The reference implementation (Rust since Test 22). */
+    internal fun readKotlin(file: File): List<String> {
         if (file.length() < 64) return emptyList()
         RandomAccessFile(file, "r").use { raf ->
             val channel = raf.channel

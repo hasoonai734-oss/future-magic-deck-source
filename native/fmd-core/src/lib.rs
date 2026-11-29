@@ -4,12 +4,15 @@
 #![deny(unsafe_code)]
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
+pub mod binfmt;
+pub mod decide;
 pub mod focus;
 #[allow(unsafe_code)]
 pub mod jni_api;
 pub mod prefetch;
+pub mod proto;
 pub mod text;
 pub mod vdf;
 
 /// Bumped whenever a function's contract changes; Kotlin refuses a library with another version.
-pub const ABI_VERSION: i32 = 1;
+pub const ABI_VERSION: i32 = 3;

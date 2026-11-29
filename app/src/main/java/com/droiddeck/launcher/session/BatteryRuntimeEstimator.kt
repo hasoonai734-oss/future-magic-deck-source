@@ -32,7 +32,10 @@ class BatteryRuntimeEstimator {
         private const val MILLIAMP_CEILING = 10_000L
 
         @JvmStatic
-        fun toMicroamps(raw: Long): Long {
+        fun toMicroamps(raw: Long): Long = com.droiddeck.launcher.core.FmdCore.toMicroamps(raw) ?: toMicroampsKotlin(raw)
+
+        @JvmStatic
+        internal fun toMicroampsKotlin(raw: Long): Long {
             if (raw == Long.MIN_VALUE) return 0L
             return if (abs(raw) < MILLIAMP_CEILING) raw * 1_000L else raw
         }
@@ -50,7 +53,11 @@ class BatteryRuntimeEstimator {
         }
 
         @JvmStatic
-        fun secondsFromHours(hours: Double?): Long {
+        fun secondsFromHours(hours: Double?): Long =
+            hours?.let { com.droiddeck.launcher.core.FmdCore.secondsFromHours(it) } ?: secondsFromHoursKotlin(hours)
+
+        @JvmStatic
+        internal fun secondsFromHoursKotlin(hours: Double?): Long {
             if (hours == null || !hours.isFinite() || hours <= 0.0) return 0L
             val seconds = hours * 3_600.0
             return if (seconds.isFinite() && seconds < Long.MAX_VALUE.toDouble()) seconds.toLong() else 0L
@@ -58,6 +65,12 @@ class BatteryRuntimeEstimator {
 
         @JvmStatic
         fun formatDuration(hours: Double?): String? {
+            hours?.let { com.droiddeck.launcher.core.FmdCore.formatDuration(it) }?.let { return it.getOrNull() }
+            return formatDurationKotlin(hours)
+        }
+
+        @JvmStatic
+        internal fun formatDurationKotlin(hours: Double?): String? {
             if (hours == null || !hours.isFinite() || hours <= 0.0) return null
             val totalMinutes = (hours * 60.0).roundToLong().coerceAtLeast(1L)
             val wholeHours = totalMinutes / 60L
