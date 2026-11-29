@@ -20,6 +20,21 @@ dd_note_gaming_restart() {
   [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] || return 0
   _f=$(dd_gaming_restart_log); mkdir -p "${_f%/*}" 2>/dev/null
   date +%s >> "$_f" 2>/dev/null
+  # Test 15: only the last few stamps matter (2-minute window); keep the file from growing forever.
+  if [ "$(wc -l < "$_f" 2>/dev/null || echo 0)" -gt 10 ]; then
+    tail -n 10 "$_f" > "$_f.tmp" 2>/dev/null && mv -f "$_f.tmp" "$_f" 2>/dev/null || rm -f "$_f.tmp"
+  fi
+}
+# Test 15: the guard turns Gaming Mode off for the rest of the session, not only -steampal: the SteamOS
+# environment goes too, the helper stubs stop treating calls as Gaming Mode ones, and the player hears why.
+dd_gaming_mode_off() {
+  [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ] || return 0
+  unset SRT_URLOPEN_PREFER_STEAM STEAM_ENABLE_VOLUME_HANDLER STEAM_DISABLE_AUDIO_DEVICE_SWITCHING \
+    STEAM_GAMESCOPE_VRR_SUPPORTED STEAM_GAMESCOPE_TEARING_SUPPORTED STEAM_ALLOW_DRIVE_UNMOUNT \
+    STEAM_GAMESCOPE_COLOR_MANAGED
+  [ -x /usr/local/bin/droiddeck-unsupported-note ] && /usr/local/bin/droiddeck-unsupported-note gaming-mode-off 2>/dev/null
+  DD_STEAM_GAMING_MODE=0
+  export DD_STEAM_GAMING_MODE
 }
 dd_gaming_restarts() {
   _f=$(dd_gaming_restart_log); _now=$(date +%s)
@@ -1571,6 +1586,7 @@ case $mode in
         if [ "${DD_STEAM_GAMING_MODE:-0}" = 1 ]; then
           if [ "$(dd_gaming_restarts)" -ge 3 ]; then
             echo "== steam: Gaming Mode restarted Steam 3 times in 2 minutes; starting without it this time"
+            dd_gaming_mode_off
           else
             _dd_ui+=(-steampal)
             export SRT_URLOPEN_PREFER_STEAM=1 STEAM_ENABLE_VOLUME_HANDLER=1 STEAM_DISABLE_AUDIO_DEVICE_SWITCHING=1
@@ -2018,6 +2034,7 @@ case $mode in
           _dd_keep=()
           for _a in "${_dd_ui[@]}"; do [ "$_a" = -steampal ] || _dd_keep+=("$_a"); done
           _dd_ui=("${_dd_keep[@]}")
+          dd_gaming_mode_off
           echo "== steam: Gaming Mode restarted Steam 3 times in 2 minutes; going on without it"
         fi
         echo "== steam: Restart from the power menu; starting the client again"

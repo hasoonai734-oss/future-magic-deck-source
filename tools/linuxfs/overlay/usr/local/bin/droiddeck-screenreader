@@ -42,6 +42,8 @@ ACTIONS = [
     "move_to_previous_heading", "toggle_mode",
 ]
 MODES = ["browse", "focus"]
+# gamescope's app id for Steam's own windows (steamcompmgr.cpp window_is_steam), decimal or hex.
+STEAM_APP_IDS = ("769", "0x301")
 
 # Key chords steamos-manager sends through uinput for each action (screenreader.rs trigger_action).
 # There is no /dev/uinput in the proot guest, so they go to the X server Steam draws on via xdotool.
@@ -670,7 +672,8 @@ class Service:
         try:
             out = subprocess.run(
                 [exe, "-root", "-notype",
-                 "GAMESCOPE_FOCUSED_APP", "STEAM_INPUT_FOCUS", "STEAM_OVERLAY_FOCUSED", "STEAM_OVERLAY"],
+                 "GAMESCOPE_FOCUSED_APP", "GAMESCOPE_FOCUSED_APP_GFX", "STEAM_INPUT_FOCUS",
+                 "STEAM_OVERLAY_FOCUSED", "STEAM_OVERLAY"],
                 capture_output=True, text=True, timeout=2)
         except (OSError, subprocess.SubprocessError):
             return None
@@ -696,6 +699,12 @@ class Service:
         app = atoms.get("GAMESCOPE_FOCUSED_APP", "")
         if app in ("", "0", "0x0"):
             return True  # Steam Big Picture itself is focused, not a game
+        # Test 15: gamescope gives Steam's own windows app id 769 (window_is_steam), and
+        # GAMESCOPE_FOCUSED_APP is the app holding input focus. Steam opening its overlay or the Quick
+        # Access menu over a game takes input focus (STEAM_INPUT_FOCUS on its window), so the
+        # property reads 769 while GAMESCOPE_FOCUSED_APP_GFX still names the game.
+        if app in STEAM_APP_IDS:
+            return True
         # A game is the focused app: read only when a Steam overlay / Quick Access menu is up.
         for key in ("STEAM_INPUT_FOCUS", "STEAM_OVERLAY_FOCUSED", "STEAM_OVERLAY"):
             val = atoms.get(key, "")

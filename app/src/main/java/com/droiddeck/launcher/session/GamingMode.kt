@@ -48,8 +48,31 @@ object GamingMode {
 
     fun plan(context: Context): Plan = plan(SessionPrefs.steamGamingMode(context), SessionPrefs.deviceMode(context))
 
+    /**
+     * Test 15: the plan the running session was started with. The guest's environment is fixed when the
+     * session starts, so the app keeps the same Tensor caps and HDR choice until it ends even if the
+     * setting or the device mode changes meanwhile. Null when no session runs.
+     */
+    @Volatile
+    var sessionPlan: Plan? = null
+        private set
+
+    /** Records the plan a session starts with: Gaming Mode applies to Steam sessions only. */
+    fun beginSession(steamSession: Boolean, plan: Plan): Plan {
+        val effective = if (steamSession) plan else Plan.OFF
+        sessionPlan = effective
+        return effective
+    }
+
+    fun endSession() {
+        sessionPlan = null
+    }
+
+    /** The running session's plan, or what the next session would use. */
+    fun current(context: Context): Plan = sessionPlan ?: plan(context)
+
     /** Smart thermal as the session should run it: the player's switch, or forced by Tensor Gaming Mode. */
-    fun smartThermal(context: Context): Boolean = SessionPrefs.smartThermal(context) || plan(context).forceSmartThermal
+    fun smartThermal(context: Context): Boolean = SessionPrefs.smartThermal(context) || current(context).forceSmartThermal
 
     /** The game fps cap for [ThermalPolicy.extraCap]: the tighter of the Tensor plan's cap and Gaming Mode's. */
     fun tensorCap(planCap: Int, gaming: Plan): Int = listOf(planCap, gaming.fpsCap).filter { it > 0 }.minOrNull() ?: 0

@@ -19,6 +19,8 @@ object SessionHdr {
         SessionPrefs.setHdr(context, mode, on)
         if (!SessionState.running || !SessionState.hdrCapable || !CompositorHost.isStarted) return
         if (SessionPrefs.prefMode(SessionState.mode) != mode) return
+        // Test 15: Tensor Gaming Mode runs the session without HDR; the switch applies to the next session.
+        if (on && SessionState.mode == SessionService.MODE_STEAM && !GamingMode.current(context).hdrAllowed) return
         SessionState.hdr = on
         wanted = on
         WaylandCompositor.nativeSetHdrOutput(on)

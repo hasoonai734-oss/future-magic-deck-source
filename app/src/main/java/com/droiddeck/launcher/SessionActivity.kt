@@ -3018,7 +3018,10 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             Log.i(TAG, "hdr: " + (if (tonemap) "tone-mapped (${probe.reason})" else if (capable) "available" else "unavailable") + " · display ${probe.formats.ifEmpty { "SDR" }}")
         }
         if (!SessionState.running) {
-            val on = SessionState.hdrCapable && SessionPrefs.hdr(this, mode)
+            // Test 15: Tensor Gaming Mode keeps HDR off on the phone's side too, not only in gamescope.
+            val gamingHdr = SessionState.mode != SessionService.MODE_STEAM ||
+                com.droiddeck.launcher.session.GamingMode.current(this).hdrAllowed
+            val on = SessionState.hdrCapable && SessionPrefs.hdr(this, mode) && gamingHdr
             SessionState.hdr = on
             WaylandCompositor.nativeSetHdrOutput(on)
             WaylandCompositor.nativeSetZeroCopy(on || SessionPrefs.zeroCopy(this, mode))
@@ -3223,8 +3226,9 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         steamUiFocused, SessionPrefs.steamUiFpsCap(this), thermal.status, SessionPrefs.powerSaving(this), thermal.smartCap(),
         com.droiddeck.launcher.session.GamingMode.tensorCap(
             SessionPrefs.tensorPlan(this).thermalGameCap,
-            if (SessionState.mode == SessionService.MODE_STEAM) com.droiddeck.launcher.session.GamingMode.plan(this)
-            else com.droiddeck.launcher.session.GamingMode.Plan.OFF,
+            com.droiddeck.launcher.session.GamingMode.sessionPlan
+                ?: if (SessionState.mode == SessionService.MODE_STEAM) com.droiddeck.launcher.session.GamingMode.plan(this)
+                else com.droiddeck.launcher.session.GamingMode.Plan.OFF,
         ),
     )
 

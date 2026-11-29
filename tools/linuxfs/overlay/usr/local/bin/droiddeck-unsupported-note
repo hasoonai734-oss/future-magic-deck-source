@@ -2,6 +2,9 @@
 # Future Magic Deck Test 14: the SteamOS helpers Steam's Gaming Mode calls for things a phone does not
 # have (OS/BIOS/dock updates, fan and power limits) call this. It speaks a short note once per feature
 # per session through the screen reader service, logs it, and exits 0 so Steam does not retry in a loop.
+# Test 15: the note names the feature, is Arabic when the app is (Steam sessions run with LANG=C.UTF-8,
+# so DD_STEAM_LANGUAGE carries the app language), and never holds up Steam: the D-Bus call has a short
+# timeout and runs in the background, as Orca may be paused while a game is focused.
 feature=${1:-feature}
 case $feature in *[!a-z0-9-]*|'') feature=feature ;; esac
 state=${XDG_RUNTIME_DIR:-/tmp}/droiddeck-unsupported
@@ -9,13 +12,31 @@ mkdir -p "$state" 2>/dev/null
 echo "droiddeck-unsupported-note: Steam asked for '$feature', which this phone does not have" >&2
 [ -e "$state/$feature" ] && exit 0
 : > "$state/$feature" 2>/dev/null
-case ${LANG:-}${DD_LANGUAGE:-} in
-  ar*|*ar_*|*ar) text="جوالك ما فيه هالميزة." ;;
-  *) text="Your phone does not have this feature." ;;
-esac
+arabic=0
+case ${DD_STEAM_LANGUAGE:-} in arabic) arabic=1 ;; esac
+case ${LANGUAGE:-}:${LANG:-} in ar*|*:ar*) arabic=1 ;; esac
+if [ "$arabic" = 1 ]; then
+  case $feature in
+    os-update) text="تحديث النظام يجي مع تحديث التطبيق، مو من ستيم." ;;
+    bios-update) text="جوالك ما فيه تحديث بايوس." ;;
+    dock-update) text="جوالك ما فيه قاعدة ستيم ديك." ;;
+    fan-power) text="جوالك ما يسمح بتغيير المروحة أو حد الطاقة." ;;
+    gaming-mode-off) text="ستيم أعاد التشغيل كثير، فطفينا وضع الألعاب لباقي الجلسة." ;;
+    *) text="جوالك ما فيه هالميزة." ;;
+  esac
+else
+  case $feature in
+    os-update) text="System updates come with app updates, not from Steam." ;;
+    bios-update) text="Your phone has no BIOS update." ;;
+    dock-update) text="Your phone has no Steam Deck dock." ;;
+    fan-power) text="Your phone does not allow fan or power limit changes." ;;
+    gaming-mode-off) text="Steam restarted too often, so Gaming Mode is off for the rest of this session." ;;
+    *) text="Your phone does not have this feature." ;;
+  esac
+fi
 # Spoken through Orca when the screen reader runs (the same call droiddeck-screenreader uses); otherwise only logged.
 if command -v gdbus >/dev/null 2>&1; then
-  gdbus call --session --dest org.gnome.Orca.Service --object-path /org/gnome/Orca/Service \
-    --method org.gnome.Orca.Service.PresentMessage "$text" >/dev/null 2>&1 || true
+  ( gdbus call --session --timeout 2 --dest org.gnome.Orca.Service --object-path /org/gnome/Orca/Service \
+      --method org.gnome.Orca.Service.PresentMessage "$text" || true ) </dev/null >/dev/null 2>&1 &
 fi
 exit 0

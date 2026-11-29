@@ -4570,7 +4570,7 @@
     <string name="gaming_mode_group">Steam Gaming Mode</string>
     <string name="gaming_mode_title">Steam Gaming Mode (SteamOS style)</string>
     <string name="gaming_mode_hint">Off by default. When off, Steam starts as before. When on, Steam starts like a Steam Deck in Gaming Mode; Orca, the reader pad and sound cues keep working. Takes effect the next time Steam starts.</string>
-    <string name="gaming_mode_limits">Works: quick access menu, frame limit, brightness, volume, battery, Wi-Fi and Bluetooth status, sleep and exit. Not on a phone: system, BIOS and dock updates, fan and power limits, speaker settings; Steam says once that your phone does not have them. Pair Bluetooth devices in Android settings. Steam\'s controller calibration page cannot be hidden.</string>
+    <string name="gaming_mode_limits">Works: quick access menu, frame limit, brightness, volume, battery, Wi-Fi and Bluetooth status, sleep and exit. Not on a phone: system, BIOS and dock updates, fan and power limits; the reader says once that your phone does not have them. If Steam restarts 3 times in 2 minutes, Gaming Mode turns off for the rest of the session. Pair Bluetooth devices in Android settings. Steam\'s controller calibration page cannot be hidden.</string>
     <string name="gaming_mode_tensor_note">Tensor mode: Gaming Mode also holds 60 fps, turns HDR off, draws the Steam interface without GPU compositing and keeps Smart thermal on. Not tested on a Pixel yet.</string>
     <string name="desktop_switch_title">Switch to Desktop</string>
     <string name="desktop_switch_hint">Opens the KDE Plasma desktop with Firefox, Discover (Flathub apps) and Orca. The Return to Gaming Mode icon brings you back to Steam. Steam\'s power menu has the same option.</string>
