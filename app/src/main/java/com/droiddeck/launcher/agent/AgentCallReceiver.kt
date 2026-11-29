@@ -30,7 +30,8 @@ class AgentCallReceiver : BroadcastReceiver() {
         internal var call: (Context, String, String?, String?) -> String = { context, method, arg, request ->
             try {
                 val extras = Bundle().apply { putString(AgentBridgeProvider.EXTRA_REQUEST, request) }
-                context.contentResolver.call("${context.packageName}.agent", method, arg, extras)
+                // call(authority, ...) is API 29; the Uri form works from API 11 (Test 21).
+                context.contentResolver.call(android.net.Uri.parse("content://${context.packageName}.agent"), method, arg, extras)
                     ?.getString(AgentBridgeProvider.RESULT_JSON) ?: """{"ok":false,"error":{"code":"NO_RESPONSE","message":"no response"}}"""
             } catch (e: Exception) {
                 org.json.JSONObject().put("ok", false)

@@ -122,6 +122,8 @@ def variantSuffixes = rootProject.file('tools/release/variants.txt').readLines()
     .collect { def f = it.trim().split(/\s+/); "${f[1]}=${f[2] == '-' ? '' : f[2]}" }
     .join(';')
 
+apply from: rootProject.file('gradle/release-signing.gradle')
+
 android {
     namespace 'com.droiddeck.launcher'
     compileSdk 34
@@ -132,8 +134,8 @@ android {
         applicationId "com.futuremagic.deck" // Placeholder id for the Future Magic Deck fork; change freely. The Kotlin namespace stays com.droiddeck.launcher to keep the upstream diff small.
         minSdkVersion 26
         targetSdkVersion 34
-        versionCode 38
-        versionName "0.1-test20"
+        versionCode 39
+        versionName "0.1-test21"
         buildConfigField "String", "BUILD_LABEL", "\"${escapedBuildLabel}\""
         buildConfigField "String", "SOURCE_COMMIT", "\"${sourceCommit}\""
         buildConfigField "int", "PR_NUMBER", "${prNumber}"
@@ -199,7 +201,7 @@ android {
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.testkey
+            // signed by gradle/release-signing.gradle (never the test key)
         }
     }
 
@@ -297,9 +299,12 @@ if (uvcDir) {
 tasks.named('preBuild').configure { dependsOn(stageRuntimeAssets) }
 
 android.sourceSets.main.java.srcDir(rootProject.file('shortcuts/src/protocol/java'))
+// The companion must carry the same signature as the app (ShortcutsRelay checks it): release-signed when the
+// release key is configured, otherwise the debug (test key) build for local debug/test builds (Test 21).
+def shortcutsVariant = project.ext.fmdReleaseKeyReady ? 'release' : 'debug'
 def stageShortcuts = tasks.register('stageShortcuts', Copy) {
-    dependsOn(':shortcuts:assembleRelease')
-    from(project(':shortcuts').layout.buildDirectory.file('outputs/apk/release/shortcuts-release.apk'))
+    dependsOn(":shortcuts:assemble${shortcutsVariant.capitalize()}")
+    from(project(':shortcuts').layout.buildDirectory.file("outputs/apk/${shortcutsVariant}/shortcuts-${shortcutsVariant}.apk"))
     into(layout.buildDirectory.dir('shortcutsAssets'))
     rename { 'shortcuts.apk' }
 }

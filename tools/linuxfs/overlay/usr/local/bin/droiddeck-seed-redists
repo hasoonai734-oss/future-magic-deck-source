@@ -97,7 +97,8 @@ while IFS=$'\t' read -r key dir; do
   fi
   [ -d "$dir" ] || continue
   scanned[$key]=1
-  if [ -n "$legacy" ] && [ "$cache" -nt "${key%%|*}" ]; then
+  # Not older than the manifest: coarse file-system timestamps can give both the same mtime (Test 21).
+  if [ -n "$legacy" ] && ! [ "${key%%|*}" -nt "$cache" ]; then
     found=$(printf '%s\n' "${legacy%.}" | dir="$dir" awk 'index($0, ENVIRON["dir"] "/") == 1')
   else
     found=$(find "$dir" -mindepth 1 -maxdepth 4 -iname 'installscript*.vdf' \

@@ -6,9 +6,8 @@ screen reader (e.g. Jieshuo on Android, Orca inside the Linux session) can opera
 the launcher and reach Steam Gaming Mode without sighted help. The screen reader is
 treated as a first-class part of the product, not an add-on.
 
-This fork is GPL-3.0 like upstream. See `LICENSE` and `NOTICE`. The app name
-"Future Magic Deck" and id `com.futuremagic.deck` are placeholders and can be
-changed before any distribution. The Kotlin package namespace was left as
+This fork is GPL-3.0 like upstream. See `LICENSE` and `NOTICE`. The app is
+published as "Future Magic Deck" by Future Magic (id `com.futuremagic.deck`). The Kotlin package namespace was left as
 `com.droiddeck.launcher` to avoid a large mechanical rename.
 
 Imported from DroidDeck upstream commit
@@ -21,6 +20,26 @@ Imported from DroidDeck upstream commit
 ---
 
 ---
+
+## Future Magic Deck 0.1 Test 21 (versionName `0.1-test21`, versionCode 39)
+
+Pre-launch hardening: repeated full test suites, Android lint, fuzzing, release checks, and a new release signing key. The bug log with severities is in `/workspace/fmd/t21/bugs.md`, and the summary is in `/workspace/prelaunch-report.md`.
+
+- **New release key (A20 rotation, approved by Hussain).** Release builds are signed with a fresh Future Magic key (RSA 4096, alias `futuremagicdeck`, signer SHA-256 `a3d4229f…94b1`). It is wired through `gradle/release-signing.gradle`; the key and password live outside the repo. A release build fails if the key is missing, and never falls back to the public test key; `keystore/testkey.p12` now signs debug builds only. `keystore/release-signer.sha256` pins the new signer for the updater. The shortcuts companion is signed with the same key, so ShortcutsRelay still trusts it. This is not a lineage rotation, so old test builds must be uninstalled once.
+- **Crash fixes on Android 9–12** (lint NewApi):
+  - launching an Android app from Home on Android 9–10 (`Activity.getDisplay`);
+  - session network state on Android 9 (`LinkProperties.getMtu`);
+  - root processes on Android ≤12 (`OutputStream.nullOutputStream`);
+  - XREAL route check on Android 9 (`RouteInfo.hasGateway`);
+  - the dev-harness agent call (`ContentResolver.call(String…)`).
+- **Licensing.** The GPL-3.0 text, NOTICE (now with a Corresponding Source statement) and the MaliBridge licence ship in the APK under `assets/licenses/`.
+- **Redistributables.** A cached redist list with the same mtime as the manifest is reused instead of triggering a full re-search (coarse timestamps).
+- **Spanish (Latin America).** Fixed stray backslashes around names in 10 strings.
+- **Tests.**
+  - The three "flaky" Python tests actually failed whenever the suite was started with nohup or `&` (SIGINT/SIGHUP ignored); they now reset the signal dispositions.
+  - Fixed the stale screen-reader test.
+  - New `IntentFuzzTest`: random intents and deep links against the exported FrontEndActivity surface.
+- **Lint.** `app/lint.xml` turns off the AndroidX Compose library checks, which crash on Kotlin 2.1 metadata, so the core lint can run.
 
 ## Future Magic Deck 0.1 Test 20 (versionName `0.1-test20`, versionCode 38)
 

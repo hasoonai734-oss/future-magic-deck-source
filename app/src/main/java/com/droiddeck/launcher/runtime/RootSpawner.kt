@@ -150,9 +150,9 @@ object RootSpawner {
                 else runCatching { process.outputStream.close() }
             }
             if (streams[1].redirect == null) pumps.add(pump(process.inputStream,
-                streams[1].fd?.let { FileOutputStream(it) } ?: OutputStream.nullOutputStream(), "root-$id-out"))
+                streams[1].fd?.let { FileOutputStream(it) } ?: DiscardStream(), "root-$id-out"))
             if (streams[2].redirect == null) pumps.add(pump(process.errorStream,
-                streams[2].fd?.let { FileOutputStream(it) } ?: OutputStream.nullOutputStream(), "root-$id-err"))
+                streams[2].fd?.let { FileOutputStream(it) } ?: DiscardStream(), "root-$id-err"))
             Thread({
                 try {
                     while (true) {
@@ -203,4 +203,10 @@ object RootSpawner {
         out.write(payload)
         out.flush()
     }
+}
+
+/** OutputStream.nullOutputStream() is API 33; this app runs from Android 9 (Test 21). */
+private class DiscardStream : OutputStream() {
+    override fun write(b: Int) {}
+    override fun write(b: ByteArray, off: Int, len: Int) {}
 }

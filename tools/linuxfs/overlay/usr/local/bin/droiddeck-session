@@ -1843,6 +1843,7 @@ case $mode in
               *)
                 game_id_length=${#game_id}
                 if [ "$game_id_length" -lt 20 ] || {
+                  # shellcheck disable=SC2071 # same-length decimal strings: lexical order is numeric order (uint64 bound)
                   [ "$game_id_length" -eq 20 ] && [[ "$game_id" < "18446744073709551616" ]];
                 }; then
                   echo "== steam: launching requested game $game_id in the running client"

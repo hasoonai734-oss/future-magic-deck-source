@@ -186,7 +186,7 @@ class LinuxNetworkLinkComponent(
         val state = JSONObject().apply {
             put("transport", transport)
             put("interface", properties?.interfaceName ?: "android")
-            put("mtu", properties?.mtu?.takeIf { it > 0 } ?: DEFAULT_MTU)
+            put("mtu", properties?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }?.mtu?.takeIf { it > 0 } ?: DEFAULT_MTU) // getMtu() is API 29 (Test 21)
             put("connected", properties != null && capabilities != null)
             put("validated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
             put("captivePortal", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true)

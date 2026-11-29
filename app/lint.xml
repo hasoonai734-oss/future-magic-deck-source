@@ -7,4 +7,40 @@
     <issue id="CoroutineCreationDuringComposition" severity="ignore" />
     <issue id="UnrememberedMutableState" severity="ignore" />
     <issue id="UnrememberedMutableInteractionSource" severity="ignore" />
+    <!-- Test 21: every AndroidX Compose library check (foundation, animation, material, ui) hits the same metadata crash. -->
+    <issue id="AutoboxingStateCreation" severity="ignore" />
+    <issue id="AutoboxingStateValueProperty" severity="ignore" />
+    <issue id="ComposableLambdaParameterNaming" severity="ignore" />
+    <issue id="ComposableLambdaParameterPosition" severity="ignore" />
+    <issue id="ComposableNaming" severity="ignore" />
+    <issue id="CompositionLocalNaming" severity="ignore" />
+    <issue id="ConflictingOnColor" severity="ignore" />
+    <issue id="FrequentlyChangedStateReadInComposition" severity="ignore" />
+    <issue id="InvalidColorHexValue" severity="ignore" />
+    <issue id="LaunchDuringComposition" severity="ignore" />
+    <issue id="MissingColorAlphaChannel" severity="ignore" />
+    <issue id="ModifierFactoryExtensionFunction" severity="ignore" />
+    <issue id="ModifierFactoryReturnType" severity="ignore" />
+    <issue id="ModifierFactoryUnreferencedReceiver" severity="ignore" />
+    <issue id="ModifierNodeInspectableProperties" severity="ignore" />
+    <issue id="ModifierParameter" severity="ignore" />
+    <issue id="MultipleAwaitPointerEventScopes" severity="ignore" />
+    <issue id="MutableCollectionMutableState" severity="ignore" />
+    <issue id="NoCollectCallFound" severity="ignore" />
+    <issue id="OpaqueUnitKey" severity="ignore" />
+    <issue id="ProduceStateDoesNotAssignValue" severity="ignore" />
+    <issue id="RememberReturnType" severity="ignore" />
+    <issue id="RememberSaveableSaverParameter" severity="ignore" />
+    <issue id="ReturnFromAwaitPointerEventScope" severity="ignore" />
+    <issue id="SuspiciousCompositionLocalModifierRead" severity="ignore" />
+    <issue id="UnnecessaryComposedModifier" severity="ignore" />
+    <issue id="UnrememberedAnimatable" severity="ignore" />
+    <issue id="UnusedBoxWithConstraintsScope" severity="ignore" />
+    <issue id="UnusedContentLambdaTargetStateParameter" severity="ignore" />
+    <issue id="UnusedCrossfadeTargetStateParameter" severity="ignore" />
+    <issue id="UnusedMaterial3ScaffoldPaddingParameter" severity="ignore" />
+    <issue id="UnusedMaterialScaffoldPaddingParameter" severity="ignore" />
+    <issue id="UnusedTransitionTargetStateParameter" severity="ignore" />
+    <issue id="UseOfNonLambdaOffsetOverload" severity="ignore" />
+    <issue id="UsingMaterialAndMaterial3Libraries" severity="ignore" />
 </lint>

@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+apply from: rootProject.file('gradle/release-signing.gradle')
+
 android {
     namespace 'com.droiddeck.shortcuts'
     compileSdk 34
@@ -33,7 +35,7 @@ android {
         debug { signingConfig signingConfigs.testkey }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.testkey
+            // signed by gradle/release-signing.gradle (never the test key)
         }
     }
 

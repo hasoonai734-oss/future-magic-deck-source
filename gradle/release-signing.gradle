@@ -1,0 +1,34 @@
+// Future Magic Deck release signing (Test 21, A20 rotation).
+// The release key never lives in the repository. Point Gradle at it with
+//   -PfmdReleaseStoreFile=/path/key.p12 -PfmdReleaseStorePasswordFile=/path/passfile
+// or FMD_RELEASE_STORE_FILE / FMD_RELEASE_STORE_PASSWORD_FILE (alias: fmdReleaseKeyAlias, default futuremagicdeck).
+// Without them the release signing config points at a missing file, so validateSigning<Release> fails:
+// a release build never falls back to the public test key. keystore/testkey.p12 signs debug builds only.
+// Build releases with --no-configuration-cache so the password is not written to the configuration cache.
+def prop = { String p, String e -> (project.findProperty(p) ?: System.getenv(e))?.toString()?.trim() ?: null }
+def keyPath = prop('fmdReleaseStoreFile', 'FMD_RELEASE_STORE_FILE')
+def passPath = prop('fmdReleaseStorePasswordFile', 'FMD_RELEASE_STORE_PASSWORD_FILE')
+def keyAliasName = prop('fmdReleaseKeyAlias', 'FMD_RELEASE_KEY_ALIAS') ?: 'futuremagicdeck'
+def ready = keyPath && passPath && new File(keyPath).isFile() && new File(passPath).isFile()
+ext.fmdReleaseKeyReady = ready
+
+android {
+    signingConfigs {
+        release {
+            storeFile file(ready ? keyPath : "${rootDir}/MISSING-future-magic-release-key.p12")
+            storeType 'PKCS12'
+            def secret = ready ? new File(passPath).text.trim() : 'missing'
+            storePassword secret
+            keyAlias keyAliasName
+            keyPassword secret
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+}

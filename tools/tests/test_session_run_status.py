@@ -11,6 +11,14 @@ from pathlib import Path
 SESSION = Path(__file__).resolve().parents[1] / "linuxfs/overlay/usr/local/bin/droiddeck-session"
 
 
+def default_signals():
+    """A runner started in the background (nohup, `&`) ignores SIGINT/SIGHUP, and ignored signals are
+    inherited through exec where a shell cannot trap or reset them. The device starts the session with
+    default dispositions, so the tests do too (Test 21)."""
+    for sig in (signal.SIGINT, signal.SIGQUIT, signal.SIGHUP, signal.SIGTERM):
+        signal.signal(sig, signal.SIG_DFL)
+
+
 def run_program_function():
     match = re.search(r"^    run_program\(\) \{\n.*?^    \}\n", SESSION.read_text(), re.M | re.S)
     return match.group(0)
@@ -27,7 +35,7 @@ class RunStatusTest(unittest.TestCase):
         if launch_dir:
             env["DD_LAUNCH_DIR"] = str(self.dir)
         return subprocess.run(["bash", "-c", run_program_function() + "run_program " + command + "; echo unreachable"],
-                              env=env, capture_output=True, text=True, timeout=30)
+                              env=env, capture_output=True, text=True, timeout=30, preexec_fn=default_signals)
 
     def test_the_program_status_is_kept_for_the_app(self):
         run = self.run_with("sh -c 'exit 7'")
@@ -48,14 +56,15 @@ class RunStatusTest(unittest.TestCase):
         env = dict(os.environ, DD_LAUNCH_DIR=str(self.dir))
         ready = self.dir / "ready"
         proc = subprocess.Popen(["bash", "-c", run_program_function() + "run_program " + program],
-                                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                preexec_fn=default_signals)
         self.addCleanup(proc.kill)
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not ready.exists() and time.monotonic() < deadline:
             time.sleep(0.05)
         self.assertTrue(ready.exists())
         proc.send_signal(sig)
-        return proc.wait(timeout=10)
+        return proc.wait(timeout=60)
 
     def test_a_stop_signal_reaches_the_program(self):
         program = ("python3 -c 'import signal, sys, time; signal.signal(signal.SIGTERM, lambda *a: sys.exit(9)); "

@@ -33,7 +33,11 @@ internal class AndroidXrealConnector(context: Context) : XrealConnector {
 
     companion object {
         internal fun hasDirectRoute(properties: LinkProperties, address: InetAddress): Boolean =
-            properties.routes.any { !it.hasGateway() && it.destination.prefixLength > 0 && it.matches(address) }
+            properties.routes.any { !gatewayed(it) && it.destination.prefixLength > 0 && it.matches(address) }
+
+        /** RouteInfo.hasGateway() is API 29; before that a gateway-less route has a null or unspecified gateway (Test 21). */
+        private fun gatewayed(route: android.net.RouteInfo): Boolean =
+            if (android.os.Build.VERSION.SDK_INT >= 29) route.hasGateway() else route.gateway?.isAnyLocalAddress == false
     }
 
     override fun connect(): XrealChannels {

@@ -41,11 +41,15 @@ class ScreenReaderServiceTest(unittest.TestCase):
         orca = self.tmp / "orca"
         orca.write_text(FAKE_ORCA)
         orca.chmod(0o755)
+        # Test 21: "stop talking" is a speech-dispatcher cancel (spd-say -C), not SIGUSR2 to Orca.
+        spdsay = self.tmp / "spd-say"
+        spdsay.write_text('#!/bin/sh\necho "hush $*" >> "$LOG"\n')
+        spdsay.chmod(0o755)
         self.bus = subprocess.Popen(["dbus-daemon", "--session", "--nofork", "--print-address"],
                                     stdout=subprocess.PIPE, text=True)
         address = self.bus.stdout.readline().strip()
         env = dict(os.environ, DBUS_SESSION_BUS_ADDRESS=address, FMD_SR_HOME=str(self.home),
-                   FMD_SR_ORCA=str(orca), FMD_SR_SPEECHD="/bin/true", LOG=str(self.log),
+                   FMD_SR_ORCA=str(orca), FMD_SR_SPEECHD="/bin/true", FMD_SR_SPDSAY=str(spdsay), LOG=str(self.log),
                    XDG_DATA_HOME=str(self.home / ".local/share"), XDG_CONFIG_HOME=str(self.home / ".config"),
                    PATH="/usr/bin:/bin")
         self.service = subprocess.Popen([sys.executable, str(SCRIPT)], env=env, stderr=subprocess.DEVNULL)
@@ -112,17 +116,21 @@ class ScreenReaderServiceTest(unittest.TestCase):
         settings = json.loads((self.home / ".local/share/orca/user-settings.conf").read_text())
         self.assertTrue(settings["general"]["enableSpeech"])
         self.assertEqual(settings["profiles"]["default"]["voices"]["default"]["rate"], 70.0)
-        self.assertTrue(self.wait_for(lambda: "reload" in self.orca_log()))
+        # Test 21: upstream Orca does not reload on SIGUSR1, so new settings restart it (stop, then a second start).
+        self.assertTrue(self.wait_for(lambda: sum(l.startswith("start") for l in self.orca_log()) >= 2))
+        self.assertIn("stop", self.orca_log())
+        self.assertNotIn("reload", self.orca_log())
         speechd = (self.home / ".config/speech-dispatcher/speechd.conf").read_text()
         self.assertIn('DefaultLanguage "ar"', speechd)
         self.assertIn('AudioOutputMethod "pulse"', speechd)
         self.call(SR0, "TriggerAction", GLib.Variant("(ut)", (0, 0)))
-        self.assertTrue(self.wait_for(lambda: "hush" in self.orca_log()))
+        self.assertTrue(self.wait_for(lambda: "hush -C" in self.orca_log()))
         state = json.loads((self.home / ".config/futuremagic-deck/screenreader-state.json").read_text())
         self.assertTrue(state["enabled"])
         self.assertEqual(state["source"], "steam")
+        stops = self.orca_log().count("stop")
         self.set(SR0, "Enabled", GLib.Variant("b", False))
-        self.assertTrue(self.wait_for(lambda: "stop" in self.orca_log()))
+        self.assertTrue(self.wait_for(lambda: self.orca_log().count("stop") > stops))
 
     def test_rejects_out_of_range_values(self):
         with self.assertRaises(GLib.Error):
