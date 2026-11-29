@@ -6,7 +6,9 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "linuxfs/overlay/usr/local/bin/droiddeck-library-perms"
+import fmd_impl
+
+COMMAND = fmd_impl.command("droiddeck-library-perms")  # Python, or the Rust port with FMD_TOOLS (Test 22)
 
 
 class LibraryPermsTest(unittest.TestCase):
@@ -50,7 +52,7 @@ class LibraryPermsTest(unittest.TestCase):
         for path in reversed(self.locked):
             if path.is_dir():
                 path.chmod(0o500)
-        return subprocess.run([sys.executable, str(SCRIPT)], env=env, check=True, capture_output=True, text=True).stdout
+        return subprocess.run(COMMAND, env=env, check=True, capture_output=True, text=True).stdout
 
     def mode(self, path):
         return stat.S_IMODE(os.lstat(path).st_mode)

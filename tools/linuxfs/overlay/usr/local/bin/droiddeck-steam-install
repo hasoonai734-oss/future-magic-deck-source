@@ -365,8 +365,8 @@ if [ -n "$cache_only" ]; then
   trap 'kill "$applier" 2>/dev/null || :; wait "$applier" 2>/dev/null || :; rm -f "$cache/$manifest.installed" "$cached"; exit 143' TERM INT HUP
   echo "$version" > "$cached"
   preapply=${DD_STEAM_PREAPPLY:-/usr/local/bin/droiddeck-steam-preapply}
-  if [ -x "$preapply" ] && command -v python3 >/dev/null 2>&1; then
-    python3 "$preapply" "$cache" "$steam_root" "$work/manifest" "$manifest" &
+  if [ -x "$preapply" ]; then
+    "$preapply" "$cache" "$steam_root" "$work/manifest" "$manifest" &
     applier=$!
     if wait "$applier"; then
       cp -f "$work/manifest" "$cache/$manifest.manifest"

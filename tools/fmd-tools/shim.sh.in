@@ -1,0 +1,14 @@
+#!/bin/sh
+# Future Magic Deck (Test 22): @NAME@ now runs as Rust (fmd-tools). The Python original is kept in
+# ../lib/fmd-py/@NAME@ and runs instead when FMD_PY (comma list, or "all") or /etc/fmd/python-fallback
+# (one name per line, or "all") names it, or when fmd-tools is missing.
+n=@NAME@
+d=$(dirname "$0")
+py="${FMD_PYLIB:-$d/../lib/fmd-py}/$n"
+case ",${FMD_PY:-}," in *",$n,"*|*",all,"*) exec python3 "$py" "$@" ;; esac
+if [ -r /etc/fmd/python-fallback ] && grep -qx -e "$n" -e all /etc/fmd/python-fallback 2>/dev/null; then
+    exec python3 "$py" "$@"
+fi
+t="${FMD_TOOLS:-$d/fmd-tools}"
+[ -x "$t" ] || exec python3 "$py" "$@"
+exec "$t" "$n" "$@"

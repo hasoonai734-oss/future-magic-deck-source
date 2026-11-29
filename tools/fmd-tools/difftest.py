@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Test 22 differential tester: run a ported guest helper's Python original and its Rust port on the
+same generated inputs (files + argv + env) in twin temporary trees and compare exit status, stdout,
+stderr and every resulting file (content and mode).
+
+usage: difftest.py FMD_TOOLS_BINARY TOOL [CASES] [SEED]"""
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PYLIB = ROOT / "linuxfs/overlay/usr/local/lib/fmd-py"
+
+
+def snapshot(base):
+    out = {}
+    for path in sorted(base.rglob("*")):
+        rel = str(path.relative_to(base))
+        if path.is_symlink():
+            out[rel] = ("link", os.readlink(path))
+        elif path.is_dir():
+            out[rel] = ("dir", path.stat().st_mode & 0o7777)
+        else:
+            out[rel] = ("file", path.stat().st_mode & 0o7777, path.read_bytes())
+    return out
+
+
+def json_value(r, depth=0):
+    kinds = ["null", "bool", "int", "float", "str"] + (["list", "dict"] if depth < 3 else [])
+    k = r.choice(kinds)
+    if k == "null":
+        return None
+    if k == "bool":
+        return r.random() < 0.5
+    if k == "int":
+        return r.choice([0, 1, -1, 42, 10 ** 30, r.randint(-1000, 1000)])
+    if k == "float":
+        return r.choice([0.5, 1.0, -0.0, 1e-7, 1e16, r.uniform(-1e6, 1e6)])
+    if k == "str":
+        return r.choice(["", "x", "é", "😀", "a\"b\\c\n", "\x7f"])
+    if k == "list":
+        return [json_value(r, depth + 1) for _ in range(r.randint(0, 3))]
+    return {r.choice(["a", "steamvr", "motionSmoothing", "b"]): json_value(r, depth + 1) for _ in range(r.randint(0, 3))}
+
+
+def steamvr_case(r):
+    """files, argv (relative paths are under the tree), env"""
+    keys = ["enableLinuxVulkanAsync", "motionSmoothing", "other", "x"]
+
+    def section():
+        return {r.choice(keys): json_value(r) for _ in range(r.randint(0, 4))}
+
+    files = {}
+    settings = r.choice(["absent", "valid", "valid", "valid", "junk", "notdict", "badsection"])
+    if settings == "valid":
+        doc = {k: json_value(r) for k in r.sample(["dashboard", "a", "b"], r.randint(0, 2))}
+        if r.random() < 0.7:
+            doc["steamvr"] = section()
+        files["cfg/steamvr.vrsettings"] = json.dumps(doc, indent=r.choice([None, 2, 3]))
+    elif settings == "junk":
+        files["cfg/steamvr.vrsettings"] = r.choice(["", "{", "[1,]", "{\"a\": 1,}", "\ufeff{}", "nul", "{} x", "{\"a\"\n:\n\x01}"])
+    elif settings == "notdict":
+        files["cfg/steamvr.vrsettings"] = r.choice(["[]", "1", "\"s\"", "null"])
+    elif settings == "badsection":
+        files["cfg/steamvr.vrsettings"] = json.dumps({"steamvr": r.choice([None, [], 1, "x"])})
+    backup = r.choice(["absent", "absent", "valid", "junk", "partial"])
+    if backup == "valid":
+        files["back/b.json"] = json.dumps({"section": r.random() < 0.5, "values": {
+            k: [r.random() < 0.5, json_value(r)] for k in keys[:2]}})
+    elif backup == "junk":
+        files["back/b.json"] = r.choice(["", "{}", "truncated {", "{\"section\": 1, \"values\": {}}", "[]"])
+    elif backup == "partial":
+        files["back/b.json"] = json.dumps({"section": True, "values": {keys[0]: [True, 1]}})
+    op = r.choice(["apply", "apply", "restore", "restore", "bogus"])
+    argv = [op, "cfg/steamvr.vrsettings", r.choice(["back/b.json", "newdir/sub/b.json", "back/b.json"])]
+    if r.random() < 0.05:
+        argv = argv[: r.randint(0, 2)]
+    return files, argv, {}
+
+
+def make_zip(r, entries):
+    import io, zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, data, kind in entries:
+            info = zipfile.ZipInfo(name, date_time=r.choice([(2024, 5, 6, 7, 8, 10), (1980, 1, 1, 0, 0, 0), (2107, 12, 31, 23, 59, 58)]))
+            info.compress_type = r.choice([zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+            if kind == "link":
+                info.external_attr = (0o120777 << 16)
+            elif kind == "exec":
+                info.external_attr = (0o100755 << 16)
+            elif kind == "dir":
+                info.external_attr = (0o40755 << 16) | 0x10
+            z.writestr(info, data)
+    out = bytearray(buf.getvalue())
+    corrupt = r.random()
+    if corrupt < 0.08 and len(out) > 40:
+        i = r.randrange(len(out))
+        out[i] ^= 1 << r.randrange(8)
+    elif corrupt < 0.12:
+        out = out[: r.randrange(len(out) + 1)]
+    elif corrupt < 0.14:
+        out = b"junk" + out
+    return bytes(out)
+
+
+def vzip(r, data):
+    import lzma, struct, zlib
+    props = r.choice([93, 93, 93, 0, 225, 5])
+    lc, lp, pb = props % 9, (props // 9) % 5, props // 45
+    try:
+        body = lzma.compress(data, format=lzma.FORMAT_RAW,
+                             filters=[{"id": lzma.FILTER_LZMA1, "dict_size": 1 << 16, "lc": lc, "lp": lp, "pb": pb}])
+    except lzma.LZMAError:
+        body = b"\x00" * 20
+    crc, size = zlib.crc32(data), len(data)
+    if r.random() < 0.08:
+        crc ^= 1
+    if r.random() < 0.05:
+        body = body[: len(body) // 2]
+    return b"VZa" + b"1234" + bytes([props]) + struct.pack("<I", 1 << 16) + body + struct.pack("<II", crc, size) + b"zv"
+
+
+def preapply_case(r):
+    names = ["a.txt", "dir/b.bin", "dir/", "linuxarm64/steam", "UPPER.txt", "lower.txt", "dir\\win.txt",
+             "../evil", "/abs", "link", "sub/x/y/z.so", "é.txt", "dir/b.bin", "nul\x00trunc"]
+    files, blocks = {}, []
+    for b in range(r.randint(0, 3)):
+        entries = []
+        for _ in range(r.randint(0, 5)):
+            n = r.choice(names)
+            kind = r.choice(["file", "file", "exec", "link", "dir"]) if not n.endswith("/") else "dir"
+            data = b"" if kind == "dir" else (r.choice([b"lower.txt", b"../outside", b"a.txt"]) if kind == "link" else bytes(r.randrange(256) for _ in range(r.randint(0, 300))) * r.randint(1, 3))
+            entries.append((n, data, kind))
+        z = make_zip(r, entries)
+        name = f"pkg{b}.zip"
+        attrs = {}
+        style = r.choice(["file", "zipvz", "zipvz", "missing", "both"])
+        if style == "file":
+            files["pk/" + name] = z
+            attrs["file"] = name
+        elif style == "zipvz":
+            files["pk/" + name + ".vz"] = vzip(r, z)
+            attrs["zipvz"] = name + ".vz"
+        elif style == "both":
+            files["pk/" + name] = z
+            attrs["zipvz"] = "absent.vz"
+            attrs["file"] = name
+        else:
+            attrs["file"] = "nope.zip"
+        attrs["size"] = "123"
+        blocks.append((r.choice(["linux", "bins_linuxarm64", "linux"]), attrs))
+    text = '"steam_client"\n{\n\t"version"\t\t"1700000000"\n'
+    for block, attrs in blocks:
+        text += f'\t"{block}"\n\t{{\n'
+        for k, v in attrs.items():
+            text += f'\t\t"{k}"\t\t"{v}"\n'
+        text += "\t}\n"
+    text += "}\n"
+    if r.random() < 0.1:
+        text = text.replace("\n", "\r\n")
+    files["manifest"] = text
+    if r.random() < 0.2:
+        files["root/dir"] = "a file where a directory goes"
+    if r.random() < 0.1:
+        files["root/link"] = "existing"
+    argv = ["pk", "root", "manifest", "steam_client_linuxarm64"]
+    if r.random() < 0.03:
+        argv = argv[: r.randint(0, 3)]
+    return files, argv, {}
+
+
+CASES = {"droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
+
+
+def normalise(err):
+    """Uncaught exceptions: compare only the final `Class: message` line of the traceback."""
+    text = err.decode(errors="replace")
+    if text.startswith("Traceback (most recent call last):"):
+        return "TRACEBACK " + text.strip().splitlines()[-1]
+    return text
+
+
+def run(cmd, tree, files, argv, env):
+    for rel, content in files.items():
+        p = tree / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(content.encode() if isinstance(content, str) else content)
+    full_env = dict(os.environ, **env)
+    full_env.pop("FMD_TOOLS", None)
+    res = subprocess.run(cmd + argv, cwd=tree, env=full_env, capture_output=True, timeout=30)
+    return res.returncode, res.stdout, normalise(res.stderr), snapshot(tree)
+
+
+def main():
+    rust_bin, tool = sys.argv[1], sys.argv[2]
+    cases = int(sys.argv[3]) if len(sys.argv) > 3 else 500
+    seed = int(sys.argv[4]) if len(sys.argv) > 4 else 22
+    r = random.Random(seed)
+    bad = 0
+    from collections import Counter
+    outcomes = Counter()
+    for i in range(cases):
+        files, argv, env = CASES[tool](r)
+        results = []
+        for cmd in ([sys.executable, str(PYLIB / tool)], [rust_bin, tool]):
+            # one fixed path for both runs, so absolute paths in messages compare equal
+            tree = Path(f"/workspace/fmd/scratch/fmd-diff-{os.getpid()}")
+            tree.mkdir()
+            try:
+                results.append(run(cmd, tree, files, argv, env))
+            finally:
+                shutil.rmtree(tree)
+        outcomes[(results[0][0], results[0][2][:60])] += 1
+        if results[0] != results[1]:
+            bad += 1
+            if bad <= 5:
+                print(f"MISMATCH case {i}: argv={argv} files={files!r}")
+                for label, res in zip(("python", "rust"), results):
+                    print(f"  {label}: rc={res[0]} out={res[1]!r} err={res[2]!r}")
+                    print(f"     files={res[3]!r}"[:1500])
+    if os.environ.get("DIFF_STATS"):
+        for k, v in outcomes.most_common():
+            print(f"  {v:5d} x rc={k[0]} {k[1]!r}")
+    print(f"{tool}: {cases} cases, {bad} mismatches")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

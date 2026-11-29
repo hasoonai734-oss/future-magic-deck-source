@@ -24,6 +24,8 @@ def source_assets(overlay=OVERLAY):
     sources = list((overlay / 'usr/local/bin').glob('droiddeck-*'))
     sources += [path for path in [overlay / 'usr/local/bin/steam-compatibility'] if path.is_file()]
     sources += [path for path in (overlay / 'usr/bin').rglob('*') if path.is_file()]
+    # Test 22: Python originals of the helpers ported to Rust (fallback for the usr/local/bin shims)
+    sources += [path for path in (overlay / 'usr/local/lib/fmd-py').glob('*') if path.is_file()]
     result = {source: 'assets/linuxfs/' + source.relative_to(overlay).as_posix() for source in sources}
     if overlay == OVERLAY:
         desktop = overlay.parent / 'desktop'
@@ -54,6 +56,13 @@ def check(apk, overlay=OVERLAY):
                 continue
             if content != source.read_bytes():
                 errors.append('stale ' + asset)
+        if overlay == OVERLAY and (overlay / 'usr/local/lib/fmd-py').is_dir():
+            try:
+                binary = package.read('assets/linuxfs/usr/local/bin/fmd-tools')
+                if binary[:4] != b'\x7fELF' or binary[18] != 183:  # EM_AARCH64
+                    errors.append('fmd-tools is not an arm64 ELF')
+            except KeyError:
+                errors.append('missing assets/linuxfs/usr/local/bin/fmd-tools (Rust guest helpers)')
         if overlay == OVERLAY:
             spec = importlib.util.spec_from_file_location('powervr_fetch',
                     OVERLAY.parents[1] / 'powervr/fetch.py')

@@ -9,7 +9,9 @@ import unittest
 
 TOOLS = Path(__file__).resolve().parents[1]
 GPU = TOOLS / "linuxfs/desktop/droiddeck-gpu"
-WINDOW = TOOLS / "linuxfs/overlay/usr/local/bin/droiddeck-gpu-window"
+import fmd_impl
+
+WINDOW = fmd_impl.command("droiddeck-gpu-window")  # Python, or the Rust port with FMD_TOOLS (Test 22)
 KEYS = ("MESA_VK_WSI_DEBUG", "SDL_VIDEODRIVER", "WAYLAND_DISPLAY", "DD_GPU_CHILD_WSI", "DD_DESKTOP_GPU_CHILD")
 
 
@@ -56,7 +58,7 @@ class DesktopGpuWindowTest(unittest.TestCase):
         for saved, expected in (("linear", "linear"), ("", None)):
             env = {k: v for k, v in os.environ.items() if k not in KEYS + ("DISPLAY",)}
             env.update(DD_GPU_CHILD_WSI=saved, MESA_VK_WSI_DEBUG="sw", SDL_VIDEODRIVER="wayland")
-            out = subprocess.run([sys.executable, str(WINDOW), sys.executable, "-c", script], env=env,
+            out = subprocess.run(WINDOW + [sys.executable, "-c", script], env=env,
                                  check=True, capture_output=True, text=True).stdout
             child = json.loads(out)
             self.assertEqual(child["MESA_VK_WSI_DEBUG"], expected)
@@ -67,7 +69,7 @@ class DesktopGpuWindowTest(unittest.TestCase):
         script = "import os; print(os.environ.get('MESA_VK_WSI_DEBUG'), os.environ.get('SDL_VIDEODRIVER'))"
         env = {k: v for k, v in os.environ.items() if k not in KEYS + ("DISPLAY",)}
         env.update(MESA_VK_WSI_DEBUG="linear", SDL_VIDEODRIVER="x11")
-        out = subprocess.run([sys.executable, str(WINDOW), sys.executable, "-c", script], env=env,
+        out = subprocess.run(WINDOW + [sys.executable, "-c", script], env=env,
                              check=True, capture_output=True, text=True).stdout.split()
         self.assertEqual(out, ["linear", "x11"])
 

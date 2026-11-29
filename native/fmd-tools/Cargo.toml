@@ -1,0 +1,34 @@
+[package]
+name = "fmd-tools"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Future Magic Deck guest helpers ported from Python (one multi-call binary)"
+publish = false
+
+[lib]
+name = "fmd_tools"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fmd-tools"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+crc32fast = "1"
+lzma-rs = "0.3"
+miniz_oxide = "0.8"
+sha1_smol = "1"
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+x11rb = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+proptest = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

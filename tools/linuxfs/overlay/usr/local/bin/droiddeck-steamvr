@@ -19,7 +19,7 @@ installed() { [ -x "$steamvr/bin/linuxarm64/vrstartup" ]; }
 quest_settings() {
     backup=$HOME/.local/share/droiddeck/steamvr-quest-settings.json
     [ "$1" != restore ] || [ -f "$backup" ] || return 0
-    python3 "${DROIDDECK_VR_SETTINGS_HELPER:-/usr/local/bin/droiddeck-steamvr-settings}" "$1" \
+    "${DROIDDECK_VR_SETTINGS_HELPER:-/usr/local/bin/droiddeck-steamvr-settings}" "$1" \
         "$HOME/.local/share/Steam/config/steamvr.vrsettings" "$backup"
 }
 

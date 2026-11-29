@@ -12,7 +12,10 @@ import zipfile
 import zlib
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin/droiddeck-steam-preapply'
+import fmd_impl
+
+SCRIPT = fmd_impl.python_source('droiddeck-steam-preapply')
+COMMAND = fmd_impl.command('droiddeck-steam-preapply')  # Python, or the Rust port with FMD_TOOLS (Test 22)
 NAME = 'steam_client_steamdeck_publicbeta_linuxarm64'
 
 
@@ -55,7 +58,8 @@ class SteamPreapplyTest(unittest.TestCase):
         self.manifest.write_text(text + '}\n')
 
     def run_script(self):
-        return subprocess.run([sys.executable, '-I', str(SCRIPT), str(self.packages), str(self.steam),
+        cmd = COMMAND if fmd_impl.rust() else [sys.executable, '-I', str(SCRIPT)]
+        return subprocess.run([*cmd, str(self.packages), str(self.steam),
                                str(self.manifest), NAME], text=True, capture_output=True)
 
     def installed(self):

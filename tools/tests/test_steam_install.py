@@ -406,7 +406,7 @@ done(28 if end < len(data) else 0)
         name = 'steam_client_steamdeck_publicbeta_linuxarm64'
         (package / (name + '.installed')).write_text('old\n')
         failing = self.root / 'failing-apply'
-        failing.write_text('import sys\nsys.exit(1)\n')
+        failing.write_text('#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n')
         failing.chmod(0o755)
         result = self.install(None, '--cache', DD_STEAM_PREAPPLY=str(failing))
         self.assertEqual(0, result.returncode, result.stderr)
@@ -418,7 +418,7 @@ done(28 if end < len(data) else 0)
         self.real_cache_manifest()
         pidfile = self.root / 'apply.pid'
         slow = self.root / 'slow-apply'
-        slow.write_text(f'import os, time\nopen({str(pidfile)!r}, "w").write(str(os.getpid()))\ntime.sleep(30)\n')
+        slow.write_text(f'#!/usr/bin/env python3\nimport os, time\nopen({str(pidfile)!r}, "w").write(str(os.getpid()))\ntime.sleep(30)\n')
         slow.chmod(0o755)
         process = subprocess.Popen(['bash', str(SCRIPT), '--cache'], env=dict(self.env, DD_STEAM_PREAPPLY=str(slow)),
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

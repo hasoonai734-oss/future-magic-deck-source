@@ -418,6 +418,36 @@ tasks.withType(Test).configureEach {
     }
 }
 
+// Future Magic Deck Test 22: fmd-tools (native/fmd-tools), the guest helpers ported from Python to Rust, as
+// one static arm64 (musl) binary staged to usr/local/bin/fmd-tools. -PskipFmdTools=true leaves it out; the
+// usr/local/bin shims then run the Python originals from usr/local/lib/fmd-py.
+def fmdToolsDir = rootProject.file('native/fmd-tools')
+def fmdToolsAssetsDir = layout.buildDirectory.dir('fmdToolsAssets')
+def skipFmdTools = (project.findProperty('skipFmdTools') ?: 'false').toString().toBoolean()
+def fmdToolsTarget = System.getenv('FMD_TOOLS_TARGET_DIR') ?: layout.buildDirectory.dir('fmdToolsCargo').get().asFile.absolutePath
+def buildFmdTools = tasks.register('buildFmdTools', Exec) {
+    description = 'Builds the static arm64 fmd-tools guest binary (Rust ports of the Python helpers).'
+    onlyIf { !skipFmdTools }
+    inputs.dir(new File(fmdToolsDir, 'src'))
+    inputs.files(new File(fmdToolsDir, 'Cargo.toml'), new File(fmdToolsDir, 'Cargo.lock'), new File(fmdToolsDir, '.cargo/config.toml'))
+    outputs.dir(fmdToolsAssetsDir)
+    workingDir fmdToolsDir
+    environment 'PATH', fmdCorePath
+    environment 'CARGO_TARGET_DIR', fmdToolsTarget
+    environment 'CARGO_TERM_COLOR', 'never'
+    commandLine 'cargo', 'build', '--release', '--locked', '--target', 'aarch64-unknown-linux-musl'
+    doLast {
+        def out = new File(fmdToolsAssetsDir.get().asFile, 'linuxfs/usr/local/bin')
+        out.mkdirs()
+        def bin = new File(fmdToolsTarget, 'aarch64-unknown-linux-musl/release/fmd-tools')
+        java.nio.file.Files.copy(bin.toPath(), new File(out, 'fmd-tools').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+if (!skipFmdTools) {
+    android.sourceSets.main.assets.srcDir(fmdToolsAssetsDir)
+    tasks.named('preBuild').configure { dependsOn(buildFmdTools) }
+}
+
 def maliBridgeDir = rootProject.file('external/MaliBridge')
 def vkbridgeJniLibsDir = layout.buildDirectory.dir('vkbridgeJniLibs')
 def buildVkBridgeServer = tasks.register('buildVkBridgeServer', Exec) {
