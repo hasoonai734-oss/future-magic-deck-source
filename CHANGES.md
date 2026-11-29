@@ -22,6 +22,34 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 15 (versionName `0.1-test15`, versionCode 33)
+
+On top of Test 14. Steam Gaming Mode polish and a full native rebuild from 0.7.11 sources.
+
+**Natives.** gamescope 3.16.29 with every patch in `tools/gamescope/patches`, including 0.7.11's
+`0141-nested-mouse-moves-when-touch-is-disabled` (clicks no longer land at (0,0) in games for which Steam picks
+the Disabled touch mode). Upstream's pinned `gamescope-3.16.29-1a29c65d` predates that patch, so this build uses
+`build-in-arch.sh` on Arch Linux ARM. The x86_64/i386 session libraries are rebuilt in Debian bullseye (glibc 2.31,
+like upstream's recipe).
+
+**Gaming Mode review.**
+- Reader game gate: gamescope gives Steam's own windows app id 769, and `GAMESCOPE_FOCUSED_APP` is the app
+  holding input focus. The gate took 769 for a game, so Orca was paused in Big Picture and in the Quick Access
+  menu opened over a game. 769 now reads.
+- Unsupported-feature notes: Steam sessions run with `LANG=C.UTF-8`, so the note was always English; the app
+  language now comes from `DD_STEAM_LANGUAGE`. Each feature has its own sentence. The Orca D-Bus call has a 2 s
+  timeout and runs detached, so a paused Orca no longer holds Steam's helper call for up to 25 s.
+- Restart-loop guard: after 3 restarts in 2 minutes it now turns Gaming Mode off for the rest of the session (the
+  SteamOS environment and the helper stubs too, not only `-steampal`), says so through the reader, and keeps its
+  log to 10 lines.
+- A running session keeps the Gaming Mode plan it started with. The guest's environment is fixed at start, so a
+  change to the setting or the device mode during a session no longer changes the Tensor caps or Smart thermal.
+- Tensor Gaming Mode keeps HDR off on the phone's compositor too (it was only off in gamescope), and the
+  in-session HDR switch no longer turns it back on.
+- The settings text no longer lists speaker settings, which have no stub.
+
+Tests: `tools/tests/test_gaming_mode_t15.py` (13), `GamingModeSessionTest` (3).
+
 ## Future Magic Deck 0.1 Test 14 (versionName `0.1-test14`, versionCode 32)
 
 Recovered 2026-11-29. Test 14 was never published, so it was re-implemented from its release notes, the progress log
