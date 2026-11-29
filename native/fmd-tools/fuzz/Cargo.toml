@@ -1,0 +1,43 @@
+[package]
+name = "fmd-tools-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+fmd-tools = { path = ".." }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "pyjson"
+path = "fuzz_targets/pyjson.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pyzip"
+path = "fuzz_targets/pyzip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vzip_manifest"
+path = "fuzz_targets/vzip_manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pyurl"
+path = "fuzz_targets/pyurl.rs"
+test = false
+doc = false
+bench = false

@@ -10,6 +10,8 @@ import tempfile
 import threading
 import time
 import unittest
+
+import fmd_impl
 from unittest.mock import patch
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
@@ -236,7 +238,7 @@ class Choices(unittest.TestCase):
 
 class Browser(unittest.TestCase):
     def test_a_web_address_is_handed_to_the_app(self):
-        xdg = load_path(BIN / 'droiddeck-open-url', 'open_url')
+        xdg = load_path(fmd_impl.python_source('droiddeck-open-url'), 'open_url')
         with tempfile.TemporaryDirectory() as root:
             os.environ['DD_LAUNCH_DIR'] = root
             try:

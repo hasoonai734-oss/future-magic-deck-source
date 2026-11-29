@@ -2,5 +2,6 @@
 //! Python-compatible helpers they share. The binary in main.rs dispatches to `tools::TOOLS`.
 pub mod common;
 pub mod pyjson;
+pub mod pyurl;
 pub mod pyzip;
 pub mod tools;

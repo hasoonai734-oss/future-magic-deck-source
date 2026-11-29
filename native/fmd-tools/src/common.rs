@@ -130,8 +130,8 @@ pub fn py_repr(s: &OsStr) -> String {
         chars.extend(chunk.valid().chars().map(Ok));
         chars.extend(chunk.invalid().iter().map(|b| Err(*b)));
     }
-    let has_single = chars.iter().any(|c| *c == Ok('\''));
-    let has_double = chars.iter().any(|c| *c == Ok('"'));
+    let has_single = chars.contains(&Ok('\''));
+    let has_double = chars.contains(&Ok('"'));
     let quote = if has_single && !has_double { '"' } else { '\'' };
     let mut out = String::new();
     out.push(quote);
@@ -446,4 +446,215 @@ pub fn timegm(y: i64, mo: i64, d: i64, h: i64, mi: i64, s: i64) -> Result<i64, S
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     let days = era * 146097 + doe - 719468 + d - 1;
     Ok(days * 86400 + h * 3600 + mi * 60 + s)
+}
+
+/// `dict(os.environ)`: environment in order, first occurrence of a name wins.
+pub fn environ() -> Vec<(OsString, OsString)> {
+    let mut out: Vec<(OsString, OsString)> = Vec::new();
+    for (k, v) in std::env::vars_os() {
+        if !out.iter().any(|(e, _)| *e == k) {
+            out.push((k, v));
+        }
+    }
+    out
+}
+
+/// `env[k] = v` on an ordered environment.
+pub fn env_set(env: &mut Vec<(OsString, OsString)>, k: &OsStr, v: &OsStr) {
+    match env.iter_mut().find(|(e, _)| e == k) {
+        Some(slot) => slot.1 = v.to_os_string(),
+        None => env.push((k.to_os_string(), v.to_os_string())),
+    }
+}
+
+fn cstring(b: &[u8]) -> Result<std::ffi::CString, (&'static str, String)> {
+    std::ffi::CString::new(b.to_vec()).map_err(|_| ("ValueError", "embedded null byte".to_string()))
+}
+
+/// `os.execv` / `os.execve`: only returns on failure, as (Python class, `str(error)`).
+pub fn exec(path: &[u8], argv: &[OsString], env: Option<&[(OsString, OsString)]>) -> (&'static str, String) {
+    let run = || -> Result<std::io::Error, (&'static str, String)> {
+        let p = cstring(path)?;
+        let a: Vec<std::ffi::CString> = argv.iter().map(|s| cstring(s.as_bytes())).collect::<Result<_, _>>()?;
+        if a.is_empty() {
+            return Err(("ValueError", "execv() arg 2 must not be empty".into()));
+        }
+        let mut ap: Vec<*const libc::c_char> = a.iter().map(|c| c.as_ptr()).collect();
+        ap.push(std::ptr::null());
+        match env {
+            None => {
+                // SAFETY: NUL-terminated argument vector of live CStrings.
+                unsafe { libc::execv(p.as_ptr(), ap.as_ptr()) };
+            }
+            Some(env) => {
+                let e: Vec<std::ffi::CString> = env
+                    .iter()
+                    .map(|(k, v)| {
+                        let mut s = k.as_bytes().to_vec();
+                        s.push(b'=');
+                        s.extend_from_slice(v.as_bytes());
+                        cstring(&s)
+                    })
+                    .collect::<Result<_, _>>()?;
+                let mut ep: Vec<*const libc::c_char> = e.iter().map(|c| c.as_ptr()).collect();
+                ep.push(std::ptr::null());
+                // SAFETY: NUL-terminated vectors of live CStrings.
+                unsafe { libc::execve(p.as_ptr(), ap.as_ptr(), ep.as_ptr()) };
+            }
+        }
+        Ok(std::io::Error::last_os_error())
+    };
+    match run() {
+        Ok(e) => (oserror_class(&e), oserror(&e, None, None)),
+        Err(v) => v,
+    }
+}
+
+/// `repr(bytes)`
+pub fn py_repr_bytes(b: &[u8]) -> String {
+    let quote = if b.contains(&b'\'') && !b.contains(&b'"') { '"' } else { '\'' };
+    let mut out = format!("b{quote}");
+    for &c in b {
+        match c {
+            b'\\' => out.push_str("\\\\"),
+            b'\n' => out.push_str("\\n"),
+            b'\r' => out.push_str("\\r"),
+            b'\t' => out.push_str("\\t"),
+            c if c as char == quote => {
+                out.push('\\');
+                out.push(c as char);
+            }
+            0x20..=0x7e => out.push(c as char),
+            c => out.push_str(&format!("\\x{c:02x}")),
+        }
+    }
+    out.push(quote);
+    out
+}
+
+/// `os.execvpe(file, argv, env)` (PATH from `env`, else `/bin:/usr/bin`); only returns on failure.
+pub fn execvpe(file: &[u8], argv: &[OsString], env: &[(OsString, OsString)]) -> (&'static str, String) {
+    if file.contains(&b'/') {
+        // os.execve(path, ...) names the file (as str) in its error
+        let (class, msg) = exec(file, argv, Some(env));
+        let msg = if msg.starts_with("[Errno") { format!("{msg}: {}", py_repr(OsStr::from_bytes(file))) } else { msg };
+        return (class, msg);
+    }
+    let path = env.iter().find(|(k, _)| k.as_bytes() == b"PATH").map(|(_, v)| v.as_bytes().to_vec()).unwrap_or_else(|| b"/bin:/usr/bin".to_vec());
+    let mut saved: Option<(&'static str, String)> = None;
+    let mut last: Option<(&'static str, String)> = None;
+    for dir in path.split(|c| *c == b':') {
+        let full = join_bytes(dir, file);
+        let (class, msg) = exec(&full, argv, Some(env));
+        let msg = if msg.starts_with("[Errno") { format!("{msg}: {}", py_repr_bytes(&full)) } else { msg };
+        if class == "FileNotFoundError" || class == "NotADirectoryError" {
+            last = Some((class, msg));
+        } else {
+            if saved.is_none() {
+                saved = Some((class, msg.clone()));
+            }
+            last = Some((class, msg));
+        }
+    }
+    saved.or(last).unwrap_or(("FileNotFoundError", "[Errno 2] No such file or directory".into()))
+}
+
+/// `str.strip()` (Python's whitespace: Unicode White_Space plus \x1c-\x1f).
+pub fn py_strip(s: &str) -> &str {
+    s.trim_matches(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
+}
+
+/// `os.path.normpath` on bytes.
+pub fn normpath(p: &[u8]) -> Vec<u8> {
+    if p.is_empty() {
+        return b".".to_vec();
+    }
+    let initial = if p.starts_with(b"//") && !p.starts_with(b"///") {
+        2
+    } else if p.starts_with(b"/") {
+        1
+    } else {
+        0
+    };
+    let mut comps: Vec<&[u8]> = Vec::new();
+    for c in p.split(|x| *x == b'/') {
+        if c.is_empty() || c == b"." {
+            continue;
+        }
+        if c != b".." || (initial == 0 && comps.is_empty()) || comps.last() == Some(&&b".."[..]) {
+            comps.push(c);
+        } else if !comps.is_empty() {
+            comps.pop();
+        }
+    }
+    let mut out = vec![b'/'; initial];
+    out.extend_from_slice(&comps.join(&b'/'));
+    if out.is_empty() {
+        out.push(b'.');
+    }
+    out
+}
+
+/// `os.path.abspath`
+pub fn abspath(p: &[u8]) -> Vec<u8> {
+    if p.first() == Some(&b'/') {
+        return normpath(p);
+    }
+    let cwd = std::env::current_dir().map(|c| c.into_os_string().into_vec()).unwrap_or_default();
+    normpath(&join_bytes(&cwd, p))
+}
+
+/// The tool's own file as the Python original saw it (`__file__` / `sys.argv[0]`): the shim that
+/// started us (FMD_SHIM), else this executable.
+pub fn self_path() -> Vec<u8> {
+    match std::env::var_os("FMD_SHIM") {
+        Some(s) if !s.is_empty() => s.into_vec(),
+        _ => std::env::current_exe().map(|p| p.into_os_string().into_vec()).unwrap_or_default(),
+    }
+}
+
+/// CPython's PEP 538 locale coercion, which every original Python helper performed at start-up and
+/// passed on to its children: with no LC_ALL and a C/POSIX (or unset) LC_CTYPE, the environment
+/// gains LC_CTYPE=C.UTF-8. PYTHONCOERCECLOCALE=0 turns it off, as it does for CPython.
+pub fn coerce_c_locale() {
+    let get = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty());
+    if get("LC_ALL").is_some() || std::env::var_os("PYTHONCOERCECLOCALE").is_some_and(|v| v == "0") {
+        return;
+    }
+    let effective = get("LC_CTYPE").or_else(|| get("LANG"));
+    // glibc falls back to "C" for a locale that is not installed, and CPython then coerces too
+    if effective.is_none_or(|v| v == "C" || v == "POSIX" || !glibc_locale_available(&v.to_string_lossy())) {
+        std::env::set_var("LC_CTYPE", "C.UTF-8");
+    }
+}
+
+/// Whether glibc's setlocale would accept `name` (as installed under /usr/lib/locale).
+pub fn glibc_locale_available(name: &str) -> bool {
+    if name.starts_with("C.") && matches!(name[2..].to_ascii_lowercase().replace('-', "").as_str(), "utf8") {
+        return true; // built into glibc >= 2.35
+    }
+    if name.contains('/') {
+        return Path::new(name).is_dir();
+    }
+    if Path::new("/usr/lib/locale").join(name).is_dir() {
+        return true;
+    }
+    // normalised codeset, as stored in locale-archive: en_US.UTF-8 -> en_US.utf8
+    let normal = match name.split_once('.') {
+        Some((lang, rest)) => {
+            let (codeset, modifier) = match rest.split_once('@') {
+                Some((c, m)) => (c, format!("@{m}")),
+                None => (rest, String::new()),
+            };
+            let cs: String = codeset.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_lowercase()).collect();
+            format!("{lang}.{cs}{modifier}")
+        }
+        None => name.to_string(),
+    };
+    if Path::new("/usr/lib/locale").join(&normal).is_dir() {
+        return true;
+    }
+    let Ok(archive) = std::fs::read("/usr/lib/locale/locale-archive") else { return false };
+    let needle: Vec<u8> = [normal.as_bytes(), b"\0"].concat();
+    archive.windows(needle.len()).any(|w| w == needle.as_slice())
 }

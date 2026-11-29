@@ -2,8 +2,12 @@
 # Future Magic Deck (Test 22): droiddeck-steamvr-settings now runs as Rust (fmd-tools). The Python original is kept in
 # ../lib/fmd-py/droiddeck-steamvr-settings and runs instead when FMD_PY (comma list, or "all") or /etc/fmd/python-fallback
 # (one name per line, or "all") names it, or when fmd-tools is missing.
+# FMD_ARGV0 / FMD_SHIM tell either implementation how it was invoked (its own path and name).
 n=droiddeck-steamvr-settings
-d=$(dirname "$0")
+self=$(readlink -f "$0" 2>/dev/null) || self=$0
+d=$(dirname "$self")
+FMD_ARGV0=$0 FMD_SHIM=$self
+export FMD_ARGV0 FMD_SHIM
 py="${FMD_PYLIB:-$d/../lib/fmd-py}/$n"
 case ",${FMD_PY:-}," in *",$n,"*|*",all,"*) exec python3 "$py" "$@" ;; esac
 if [ -r /etc/fmd/python-fallback ] && grep -qx -e "$n" -e all /etc/fmd/python-fallback 2>/dev/null; then

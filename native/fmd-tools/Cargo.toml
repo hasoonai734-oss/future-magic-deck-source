@@ -20,6 +20,7 @@ crc32fast = "1"
 lzma-rs = "0.3"
 miniz_oxide = "0.8"
 sha1_smol = "1"
+unicode-normalization = "0.1"
 regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
 x11rb = { version = "0.13", default-features = false }
 

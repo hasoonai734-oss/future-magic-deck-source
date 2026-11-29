@@ -18,9 +18,12 @@ PYLIB = ROOT / "linuxfs/overlay/usr/local/lib/fmd-py"
 
 
 def snapshot(base):
+    import re
     out = {}
     for path in sorted(base.rglob("*")):
-        rel = str(path.relative_to(base))
+        rel = re.sub(r"url-\d+-\d+", "url-PID-MS", str(path.relative_to(base)))
+        if path.name.endswith(".dd-exec"):
+            continue
         if path.is_symlink():
             out[rel] = ("link", os.readlink(path))
         elif path.is_dir():
@@ -175,14 +178,59 @@ def preapply_case(r):
     return files, argv, {}
 
 
-CASES = {"droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
+def systemd_run_case(r):
+    """--user paths only (the others exec the real /usr/bin/systemd-run)."""
+    opts = [["--user"], ["--user"], ["--scope"], ["--wait"], ["-W"], ["--pipe"], ["-P"], ["-t"], ["--pty"],
+            ["-E", "FOO=bar baz"], ["--setenv=FOO=inline"], ["--setenv", "PATH=/nonexistent"], ["-E", "NOEQUALS"],
+            ["--working-directory", "sub"], ["--working-directory=sub"], ["--working-directory="], ["--working-directory", "missing"],
+            ["--unit", "x.service"], ["-u", "y"], ["--unit="], ["--collect"], ["-q"], ["--description=a=b"], ["--"]]
+    argv = []
+    for _ in range(r.randint(0, 5)):
+        argv += r.choice(opts)
+    if "--user" not in argv:
+        argv.insert(r.randint(0, len(argv)), "--user")
+    marker = "out.txt"
+    cmd = r.choice([
+        ["sh", "-c", f'echo "$FOO|$(pwd | sed s,.*/,,)|$0" > {marker}; echo stdout-$FOO; echo stderr >&2', "arg0"],
+        ["/bin/sh", "-c", f"cat > {marker}"],
+        ["definitely-not-a-command-xyz"],
+        ["./sub/script.sh"],
+        ["true"],
+    ])
+    files = {"sub/script.sh": "#!/bin/sh\necho script >> ../out.txt 2>/dev/null || echo script > out.txt\n", "sub/keep": ""}
+    return files, argv + cmd, {"FOO": "env"}
+
+
+def open_url_case(r):
+    url = r.choice(["https://www.epicgames.com/activate?code=1", "http://Example.COM:80/x", "steam://openurl/https://store.steampowered.com/app/1",
+                    "steam://openurl/file:///x", "file:///etc/passwd", "mailto:a@b.c", "https://[::1]/", "https://[1.2.3.4]/",
+                    "https://exa\u2100mple/", "", "  https://lead", "https://é.example/ü", "http://user:pw@Host/"])
+    argv = [] if r.random() < 0.1 else [url] + r.choice([[], ["extra"]])
+    env = {}
+    files = {"bin1/xdg-open": "#!/bin/sh\necho \"next xdg-open: $*\"\n", "bin2/xdg-open": "not executable"}
+    choice = r.random()
+    if choice < 0.5:
+        env["DD_LAUNCH_DIR"] = r.choice(["session", "session/", "./session//x"])
+    elif choice < 0.6:
+        env["DD_LAUNCH_DIR"] = "blocked/sub"
+        files["blocked"] = "a file"
+    env["PATH"] = r.choice(["bin2:bin1:/usr/bin:/bin", "/nonexistent:bin1", "bin2", "", "bin1"])
+    return files, argv, env
+
+
+CASES = {"droiddeck-open-url": open_url_case, "droiddeck-systemd-run": systemd_run_case, "droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
+
+
+SETTLE = {"droiddeck-systemd-run": 0.25}
 
 
 def normalise(err):
     """Uncaught exceptions: compare only the final `Class: message` line of the traceback."""
     text = err.decode(errors="replace")
-    if text.startswith("Traceback (most recent call last):"):
-        return "TRACEBACK " + text.strip().splitlines()[-1]
+    marker = "Traceback (most recent call last):"
+    if marker in text:
+        before, after = text.split(marker, 1)
+        return before + "TRACEBACK " + after.strip().splitlines()[-1]
     return text
 
 
@@ -191,9 +239,14 @@ def run(cmd, tree, files, argv, env):
         p = tree / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(content.encode() if isinstance(content, str) else content)
+        if content.startswith("#!") if isinstance(content, str) else False:
+            p.chmod(0o755)
     full_env = dict(os.environ, **env)
     full_env.pop("FMD_TOOLS", None)
-    res = subprocess.run(cmd + argv, cwd=tree, env=full_env, capture_output=True, timeout=30)
+    res = subprocess.run(cmd + argv, cwd=tree, env=full_env, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
+    if SETTLE.get(cmd[-1]):
+        import time
+        time.sleep(SETTLE[cmd[-1]])
     return res.returncode, res.stdout, normalise(res.stderr), snapshot(tree)
 
 

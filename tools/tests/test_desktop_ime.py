@@ -8,7 +8,9 @@ import tempfile
 import time
 import unittest
 
-IME = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin/droiddeck-ime'
+import fmd_impl
+
+IME = fmd_impl.command('droiddeck-ime')  # Python, or the Rust port with FMD_TOOLS (Test 22)
 
 
 def message(obj, opcode, payload=b''):
@@ -28,7 +30,7 @@ class DesktopImeTest(unittest.TestCase):
         self.server, client = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
         self.addCleanup(self.server.close)
         env = dict(os.environ, DD_LAUNCH_DIR=str(self.session), WAYLAND_SOCKET=str(client.fileno()))
-        self.proc = subprocess.Popen(['python3', str(IME)], env=env, pass_fds=[client.fileno()],
+        self.proc = subprocess.Popen(IME, env=env, pass_fds=[client.fileno()],
                                      stderr=subprocess.PIPE, text=True)
         client.close()
         self.addCleanup(self.stop)

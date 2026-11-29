@@ -288,9 +288,7 @@ impl<'a> ZipFile<'a> {
             0 => {
                 if csize == 0 {
                     Vec::new()
-                } else if avail.is_empty() {
-                    return Err(PyErr::new("EOFError", ""));
-                } else if avail.len() < csize && avail.len() < fsize {
+                } else if avail.is_empty() || (avail.len() < csize && avail.len() < fsize) {
                     return Err(PyErr::new("EOFError", ""));
                 } else {
                     avail.to_vec()

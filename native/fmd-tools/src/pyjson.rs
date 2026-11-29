@@ -152,14 +152,7 @@ impl Parser<'_> {
     }
 
     fn starts(&self, i: usize, lit: &str) -> bool {
-        let mut j = i;
-        for c in lit.chars() {
-            if j >= self.s.len() || self.s[j] != c {
-                return false;
-            }
-            j += 1;
-        }
-        true
+        lit.chars().enumerate().all(|(k, c)| self.s.get(i + k) == Some(&c))
     }
 
     fn value(&self, i: usize, depth: usize) -> Result<(Value, usize), DecodeError> {
@@ -486,6 +479,23 @@ pub fn quote(s: &str, ensure_ascii: bool, out: &mut String) {
     out.push('"');
 }
 
+/// `json.dumps(str)` for text carrying surrogateescape bytes (argv, environment, paths):
+/// undecodable bytes become `\\udcXX`, as CPython's ensure_ascii writes lone surrogates.
+pub fn quote_os(b: &[u8], out: &mut String) {
+    let mut body = String::new();
+    for chunk in b.utf8_chunks() {
+        let mut part = String::new();
+        quote(chunk.valid(), true, &mut part);
+        body.push_str(&part[1..part.len() - 1]);
+        for x in chunk.invalid() {
+            body.push_str(&format!("\\udc{x:02x}"));
+        }
+    }
+    out.push('"');
+    out.push_str(&body);
+    out.push('"');
+}
+
 fn float_json(f: f64) -> String {
     if f.is_nan() {
         "NaN".into()
@@ -578,7 +588,7 @@ mod tests {
             (1.5e300, "1.5e+300"),
             (123.456, "123.456"),
             (5e-324, "5e-324"),
-            (957988103950831.25, "957988103950831.2"),
+            (957_988_103_950_831.2, "957988103950831.2"),
             (1e23, "1e+23"),
         ] {
             assert_eq!(float_repr(f), s);

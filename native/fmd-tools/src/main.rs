@@ -10,6 +10,7 @@ use std::ffi::OsString;
 use std::path::Path;
 
 fn main() {
+    fmd_tools::common::coerce_c_locale();
     let mut args: Vec<OsString> = std::env::args_os().collect();
     let invoked = args
         .first()
