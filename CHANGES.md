@@ -22,6 +22,36 @@ Imported from DroidDeck upstream commit
 
 ---
 
+## Future Magic Deck 0.1 Test 20 (versionName `0.1-test20`, versionCode 38)
+
+Tensor G5/G6 (PowerVR) support matched to the real GPUs, and Future Magic Deck naming. Sources: `/workspace/tensor-g5-g6-report.md`.
+
+- **Detection.** Tensor mode now separates Mali Tensor (G1–G4) from PowerVR G5 (DXT-48-1536) and G6 (CXTP-48-1536) using three signals:
+  - the SoC model;
+  - the GPU renderer string ("PowerVR D-Series DXT…" / "PowerVR C-Series CXTP…");
+  - the Vulkan vendor ID 0x1010 with device IDs 0x71061212 / 0x70061042, taken from vulkan.gpuinfo.org reports #51806 and #53788.
+
+  If Build names and the Vulkan GPU disagree, the GPU wins. Codename tokens now match whole words, so "malibu" is never read as "mali". Qualcomm and other vendors are left alone.
+- **PowerVR plan.**
+  - Records that both GPUs have no BC texture support (textureCompressionBC = false). BC decode in the hybris layer stays on.
+  - Cites the missing ray tracing and VK_EXT_mutable_descriptor_type behind `nodxr`.
+  - Lists the missing float64, geometry streams and viewport-index features.
+  - Flags drivers older than 1.662.3024 (no graphics pipeline library / robustness2). Settings → Device mode shows an Arabic/English notice for them.
+  - Raising D3D11 to FL 11_1 is recorded as speculative and is not applied.
+  - The Mali and Snapdragon plans are unchanged.
+- **Naming.** These user-visible texts now say "Future Magic Deck" instead of DroidDeck:
+  - Xbox player texts;
+  - boot movie names;
+  - Wireless debugging pairing name;
+  - Linux shell title;
+  - device info and diagnostics headers;
+  - Syncthing and compositor messages;
+  - clipboard label;
+  - the software-restore notifications.
+
+  The GPL attribution ("Based on DroidDeck"), upstream repo/component names (DroidDeck-Proton, DD-Turnip …), file names and IDs, the guest host name and the agent's internal brief are unchanged.
+- **Tests.** `TensorPowerVrTest`, `TensorPowerVrProbeTest`.
+
 ## Future Magic Deck 0.1 Test 19 (versionName `0.1-test19`, versionCode 37)
 
 Jieshuo fast navigation read numbers like "1-0-0-1-2" instead of names on the Steam launch and session screens.

@@ -624,7 +624,7 @@ private fun TestRow(t: Release, selected: Boolean, tooOld: Boolean = false, onCl
 }
 
 private fun buildDetails(me: AppUpdates.Installed, label: String): String = buildString {
-    append("DroidDeck ").append(me.version).append(" (versionCode ").append(me.versionCode).append(")\n")
+    append("Future Magic Deck ").append(me.version).append(" (versionCode ").append(me.versionCode).append(")\n")
     append(label)
     if (me.pr > 0) append("\nPR #").append(me.pr).append(" https://github.com/Droid-Deck/DroidDeck/pull/").append(me.pr)
     if (me.commit.length >= 7) append("\nCommit ").append(me.commit)

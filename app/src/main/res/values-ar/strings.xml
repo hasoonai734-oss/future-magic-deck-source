@@ -4661,6 +4661,7 @@
     <string name="device_mode_tensor">وضع تنسر</string>
     <string name="device_mode_tensor_note">وضع تجريبي. المطوّر ما جرّب هذا الوضع على هواتف جوجل بكسل، ولا زال تحت التطوير.</string>
     <string name="device_mode_tensor_pvr_note">على بكسل 10 و11، إذا اللعبة ما تقدر تشغّل Proton، خلّ خيار «التشغيل بدون proot» مطفي. بعض ألعاب Direct3D 11 لين الحين تظهر بلون مسطّح أو وميض، إلى أن ينضاف إصلاح تعريف باور في آر.</string>
+    <string name="device_mode_pvr_old_driver">تعريف باور في آر في هذا الجوال إصداره %1$s. التعريفات الأقدم من 1.662 ناقصها ميزات تستخدمها ألعاب Direct3D (graphics pipeline library و robustness2). ثبّت آخر تحديث لأندرويد؛ فيوتشر ماجيك ديك ما يقدر يبدّل تعريف الجوال.</string>
     <string name="device_mode_title">وضع الجهاز</string>
     <string name="gaming_mode_group">وضع الألعاب في ستيم</string>
     <string name="gaming_mode_title">وضع الألعاب في ستيم (مثل SteamOS)</string>

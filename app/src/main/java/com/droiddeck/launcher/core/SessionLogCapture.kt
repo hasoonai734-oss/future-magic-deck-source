@@ -119,7 +119,7 @@ object SessionLogCapture {
 
     private fun lowMemoryKiller(context: Context?): String = when {
         context == null -> "(not captured)\n"
-        !WirelessAdbFix.hasSavedPairing(context) -> "(not captured: pair DroidDeck with Wireless debugging in Settings > Diagnostics)\n"
+        !WirelessAdbFix.hasSavedPairing(context) -> "(not captured: pair Future Magic Deck with Wireless debugging in Settings > Diagnostics)\n"
         else -> runCatching { WirelessAdbFix.shell(context, LMKD_COMMAND) }
             .fold({ it.ifBlank { "(no lmkd lines in the log)\n" } }, { "(not captured: ${it.message})\n" })
     }

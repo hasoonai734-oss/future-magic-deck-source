@@ -30,7 +30,7 @@ class SteamVrRestartActivity : Activity() {
             val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
             val main = manager.runningAppProcesses?.firstOrNull {
                 it.processName == packageName && it.uid == Process.myUid() && it.pid != Process.myPid()
-            } ?: error("DroidDeck process is unavailable")
+            } ?: error("Future Magic Deck process is unavailable")
             val uri = Uri.parse("content://$packageName.agent")
             contentResolver.call(uri, "stop", null, null)
             val shutdown = SteamVrRecoveryPolicy.awaitShutdown({
@@ -43,7 +43,7 @@ class SteamVrRestartActivity : Activity() {
             Process.killProcess(main.pid)
             val exited = SystemClock.elapsedRealtime() + 5000
             while (java.io.File("/proc/${main.pid}").exists() && SystemClock.elapsedRealtime() < exited) SystemClock.sleep(50)
-            check(!java.io.File("/proc/${main.pid}").exists()) { "DroidDeck process did not exit" }
+            check(!java.io.File("/proc/${main.pid}").exists()) { "Future Magic Deck process did not exit" }
             val settings = java.io.File(com.droiddeck.launcher.runtime.LinuxRuntime.rootDir(this),
                 "root/.local/share/Steam/config/steamvr.vrsettings")
             runCatching { SteamVrRecoverySettings.unblockHeadset(settings) }
@@ -57,7 +57,7 @@ class SteamVrRestartActivity : Activity() {
                 finishAndRemoveTask()
             }
         } catch (e: Exception) {
-            android.util.Log.e("SteamVrRecovery", "Could not restart DroidDeck", e)
+            android.util.Log.e("SteamVrRecovery", "Could not restart Future Magic Deck", e)
             runOnUiThread {
                 setContentView(TextView(this).apply {
                     setText(R.string.steamvr_recovery_failed)

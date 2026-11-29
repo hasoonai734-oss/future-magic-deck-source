@@ -62,9 +62,9 @@ object BootMovieReport {
             else files.forEach { line("   " + describe(it)) }
         }
 
-        line("DroidDeck boot movie report, ${Date()}")
+        line("Future Magic Deck boot movie report, ${Date()}")
         line()
-        line("== DroidDeck state")
+        line("== Future Magic Deck state")
         line("choice=${BootMovie.choice(context)}  saved choice=${SessionPrefs.bootMovie(context)}  pending pick=${SessionPrefs.bootMovieApplyNext(context)}")
         line("last Steam path seen=${SessionPrefs.bootMovieSteamSeen(context)}")
         line("sound=${SessionPrefs.bootMovieSound(context)}  volume=${SessionPrefs.bootMovieVolume(context)}  seconds=${SessionPrefs.bootMovieSeconds(context)}  skip=${SessionPrefs.skipBootMovie(context)}")
@@ -73,7 +73,7 @@ object BootMovieReport {
         line("== The movie list as shown")
         BootMovieLibrary.list(context).forEach { line("${it.id}  title=${it.title}  source=${it.source}  removable=${it.removable}  file=${it.file?.path}") }
         line()
-        line("== DroidDeck folders")
+        line("== Future Magic Deck folders")
         listing("library", BootMovieLibrary.libraryDir(context))
         listing("processed copies", File(context.filesDir, "boot-movie/variants"))
         val meta = File(context.filesDir, "boot-movie/movies.json")

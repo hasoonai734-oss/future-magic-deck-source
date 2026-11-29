@@ -24,8 +24,8 @@ internal object XboxRuntime {
 
     fun prepare(app: Context, id: String): JSONObject {
         check(!XboxContent.busy(id)) { "Wait for Xbox content downloads to finish" }
-        check(SessionState.running) { "No running DroidDeck session" }
-        val session = SessionState.sessionId ?: error("No running DroidDeck session")
+        check(SessionState.running) { "No running Future Magic Deck session" }
+        val session = SessionState.sessionId ?: error("No running Future Magic Deck session")
         val game = StoreInstallRoot.gameFolders(app).mapNotNull { folder ->
             StoreGameSidecar.read(folder)?.takeIf { it.store == Store.XBOX && it.id == id && it.isInstalled }?.let { folder to it }
         }.firstOrNull() ?: error("Xbox game is not installed")

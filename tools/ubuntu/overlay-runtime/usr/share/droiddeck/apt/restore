@@ -20,7 +20,7 @@ if [ ${#wanted[@]} -eq 0 ] && [ "$have_sources" = 0 ]; then
   echo "$runtime" > "$state/restored"
   exit 0
 fi
-notify() { notify-send -a DroidDeck -i system-software-update "$@" 2>/dev/null; }
+notify() { notify-send -a "Future Magic Deck" -i system-software-update "$@" 2>/dev/null; }
 notify "$(droiddeck-text desktop_restore_title)" "$(droiddeck-text desktop_restore_body)"
 {
   date

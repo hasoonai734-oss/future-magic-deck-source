@@ -4566,6 +4566,7 @@
     <string name="device_mode_tensor">Tensor mode</string>
     <string name="device_mode_tensor_note">Experimental. The developer has not tested this mode on Google Pixel phones, and it is still under development.</string>
     <string name="device_mode_tensor_pvr_note">On Pixel 10 and 11, if a game fails to start Proton, leave “Run without proot” off. Some Direct3D 11 games still show a flat or flashing colour until a PowerVR driver fix is included.</string>
+    <string name="device_mode_pvr_old_driver">This phone\'s PowerVR driver is %1$s. Drivers older than 1.662 lack features Direct3D games use (graphics pipeline library, robustness2). Install the latest Android update; Future Magic Deck cannot replace the phone\'s driver.</string>
     <string name="device_mode_title">Device mode</string>
     <string name="gaming_mode_group">Steam Gaming Mode</string>
     <string name="gaming_mode_title">Steam Gaming Mode (SteamOS style)</string>

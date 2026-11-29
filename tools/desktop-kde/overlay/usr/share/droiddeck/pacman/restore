@@ -20,7 +20,7 @@ echo "$count $attempt" > "$state/tries"
 [ "$count" -ge 3 ] && echo "$attempt" > "$state/attempted"
 export DROIDDECK_PACMAN_RESTORING=1
 mkdir -p "${log%/*}"
-notify() { notify-send -a DroidDeck -i system-software-update "$@" 2>/dev/null; }
+notify() { notify-send -a "Future Magic Deck" -i system-software-update "$@" 2>/dev/null; }
 notify "Restoring your packages" "Reinstalling software you added with pacman after a DroidDeck update."
 export LD_PRELOAD="/usr/lib/droiddeck/libdroiddeck-root.so${LD_PRELOAD:+:$LD_PRELOAD}"
 {

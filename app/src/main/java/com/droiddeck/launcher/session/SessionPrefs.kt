@@ -1000,7 +1000,7 @@ object SessionPrefs {
         if (deviceMode(context) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return ""
         return com.droiddeck.launcher.gpu.TensorMitigations.formatCores(
             com.droiddeck.launcher.gpu.TensorMitigations.performanceCores(
-                com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild().generation, com.droiddeck.launcher.core.CpuCores.all.size,
+                com.droiddeck.launcher.gpu.DeviceModeProbe.fromDevice().generation, com.droiddeck.launcher.core.CpuCores.all.size,
             ),
         )
     }
@@ -1019,8 +1019,9 @@ object SessionPrefs {
             (info.totalMem / (1024 * 1024)).toInt()
         }.getOrDefault(0)
         return com.droiddeck.launcher.gpu.TensorMitigations.plan(
-            com.droiddeck.launcher.gpu.DeviceMode.TENSOR, com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild().generation,
+            com.droiddeck.launcher.gpu.DeviceMode.TENSOR, com.droiddeck.launcher.gpu.DeviceModeProbe.fromDevice().generation,
             page, com.droiddeck.launcher.core.CpuCores.all.size, ramMb, android.os.Build.VERSION.SDK_INT,
+            com.droiddeck.launcher.gpu.VulkanInfo.cachedOrNull()?.get("driver_version").orEmpty(),
         )
     }
 

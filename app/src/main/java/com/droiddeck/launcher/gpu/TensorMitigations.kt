@@ -22,6 +22,8 @@ object TensorMitigations {
         val summary: String,
         val source: String,
         val fixedInMode: Boolean,
+        /** Test 20: a guess not yet confirmed on a device. Never applied by default. */
+        val speculative: Boolean = false,
     )
 
     data class TensorPlan(
@@ -154,6 +156,7 @@ object TensorMitigations {
         cpuCount: Int = 0,
         ramMb: Int = 0,
         sdk: Int = 35,
+        driverVersion: String = "",
     ): TensorPlan {
         if (mode != DeviceMode.TENSOR) return TensorPlan.INACTIVE
 
@@ -166,7 +169,7 @@ object TensorMitigations {
         val preferBox64 = pages == PageSizeCheck.WARN_16K
         val env = linkedMapOf<String, String>()
         val applied = mutableListOf<Finding>()
-        val unfixed = unfixedFindings(generation, pages).toMutableList()
+        val unfixed = unfixedFindings(generation, pages, driverVersion).toMutableList()
 
         // Shader cache: keep it on and cap its size so compile stutter eases on later runs
         // without filling 8 GB Pixels. https://docs.mesa3d.org/drivers/panfrost.html
@@ -191,10 +194,19 @@ object TensorMitigations {
         }
         applied += finding(
             "vkd3d-limits",
-            "Lowers VKD3D to a feature level the Tensor GPU can claim (11_0 on PowerVR, 11_1 on Mali) and forces a single queue with DXR off.",
-            "https://github.com/Droid-Deck/DroidDeck/issues/2286",
+            "Lowers VKD3D to a feature level the Tensor GPU can claim (11_0 on PowerVR, 11_1 on Mali) and forces a single queue with DXR off." +
+                if (pvr) " The Pixel 10/11 PowerVR drivers expose no ray-tracing extension (no VK_KHR_ray_query or acceleration structures) and no VK_EXT_mutable_descriptor_type, so DXR stays off." else "",
+            if (pvr) "https://vulkan.gpuinfo.org/displayreport.php?id=53788" else "https://github.com/Droid-Deck/DroidDeck/issues/2286",
             true,
         )
+        if (pvr) {
+            applied += finding(
+                "pvr-bc-decode",
+                "The Pixel 10 (DXT) and Pixel 11 (CXTP) drivers report textureCompressionBC = false. Direct3D games need BC1–BC7, so Proton games on the phone driver keep the hybris layer's BC decode (HYBRIS_BC_TEXTURES=dxvk) and DXVK's BC format check. Tensor mode never swaps to Turnip or Mesa to get BC.",
+                "https://vulkan.gpuinfo.org/displayreport.php?id=51806",
+                true,
+            )
+        }
 
         val dxvk = dxvkConfig(pvr, mali)
         env["DXVK_CONFIG"] = dxvk
@@ -241,7 +253,7 @@ object TensorMitigations {
         )
         applied += finding(
             "thermal-cap",
-            "Caps games at $THERMAL_GAME_CAP fps in Tensor mode without changing the saved Power saving or Smart thermal switches, on top of the existing Android thermal-status caps.",
+            "Caps games at $THERMAL_GAME_CAP fps in Tensor mode without changing the saved Power saving or Smart thermal switches, on top of the existing Android thermal-status caps. A Pixel 11 Pro XL passed 40 °C after five minutes of Genshin Impact and then dropped frames.",
             "https://www.androidauthority.com/pixel-11-gaming-test-3708496/",
             true,
         )
@@ -355,10 +367,37 @@ object TensorMitigations {
         return parts.joinToString("; ")
     }
 
-    private fun finding(id: String, summary: String, source: String, fixed: Boolean) =
-        Finding(id, summary, source, fixed)
+    private fun finding(id: String, summary: String, source: String, fixed: Boolean, speculative: Boolean = false) =
+        Finding(id, summary, source, fixed, speculative)
 
-    private fun unfixedFindings(generation: TensorGeneration, pages: PageSizeCheck): List<Finding> {
+    /** First PowerVR driver with Vulkan 1.4 on Pixel 10 (Android 16 QPR3). */
+    const val PVR_VK14_DRIVER = "1.634.2906"
+    /** First driver in gpuinfo reports with VK_EXT_graphics_pipeline_library / VK_KHR_robustness2 on DXT. */
+    const val PVR_GPL_DRIVER = "1.662.3024"
+
+    /** "1.662.3024" → [1, 662, 3024]; null when it is not dotted numbers. */
+    internal fun versionParts(raw: String): List<Int>? {
+        val parts = raw.trim().split('.')
+        if (parts.size < 2) return null
+        return parts.map { it.toIntOrNull() ?: return null }
+    }
+
+    /** A PowerVR driver version older than [PVR_GPL_DRIVER]; false when it is unknown. */
+    fun pvrDriverOutdated(driverVersion: String): Boolean =
+        compareVersions(driverVersion, PVR_GPL_DRIVER)?.let { it < 0 } == true
+
+    /** -1, 0 or 1; null when either side cannot be parsed. */
+    internal fun compareVersions(a: String, b: String): Int? {
+        val x = versionParts(a) ?: return null
+        val y = versionParts(b) ?: return null
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val c = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
+            if (c != 0) return c.coerceIn(-1, 1)
+        }
+        return 0
+    }
+
+    private fun unfixedFindings(generation: TensorGeneration, pages: PageSizeCheck, driverVersion: String = ""): List<Finding> {
         val pvr = isPowerVr(generation)
         val mali = isMali(generation)
         val list = mutableListOf<Finding>()
@@ -369,9 +408,30 @@ object TensorMitigations {
             false,
         )
         if (pvr) {
+            if (pvrDriverOutdated(driverVersion)) {
+                list += finding(
+                    "pvr-old-driver",
+                    "This PowerVR driver is $driverVersion. The Pixel 10 launch driver (1.602.400) is Vulkan 1.3 and has no VK_EXT_graphics_pipeline_library, VK_KHR_pipeline_library or VK_KHR_robustness2; Vulkan 1.4 came with $PVR_VK14_DRIVER (Android 16 QPR3) and those extensions with $PVR_GPL_DRIVER. Installing the latest Android update is the fix; the app cannot replace the phone driver.",
+                    "https://vulkan.gpuinfo.org/displayreport.php?id=41603",
+                    false,
+                )
+            }
+            list += finding(
+                "pvr-missing-features",
+                "Both Pixel PowerVR GPUs report no shaderFloat64, no geometryStreams (one transform-feedback stream only), no shaderOutputViewportIndex, no variableMultisampleRate, no samplerFilterMinmax, no shaderResourceMinLod, no depthBounds and no pipeline statistics queries, and no VK_EXT_mutable_descriptor_type or VK_EXT_image_view_min_lod. Games whose shaders use doubles, multi-stream output or viewport index from a vertex shader can fail or draw wrongly. These are hardware or driver limits; no config flag adds them.",
+                "https://vulkan.gpuinfo.org/displayreport.php?id=53788",
+                false,
+            )
+            list += finding(
+                "pvr-d3d11-11_1",
+                "SPECULATIVE: with logicOp and vertexPipelineStoresAndAtomics present, DXVK would offer D3D11 feature level 11_1 on these GPUs. Tensor mode keeps d3d11.maxFeatureLevel = 11_0 until a Pixel shows 11_1 is stable; a player can raise it per game.",
+                "https://github.com/doitsujin/dxvk/blob/master/src/d3d11/d3d11_features.cpp",
+                false,
+                speculative = true,
+            )
             list += finding(
                 "int64-compute",
-                "PowerVR DXT (Pixel 10) and CXTP (Pixel 11) silently miscompute shaderInt64 in multi-stage compute shaders. There is no DXVK switch that turns native int64 off. Needs an Imagination/Google driver fix.",
+                "PowerVR DXT (Pixel 10) and CXTP (Pixel 11) silently miscompute shaderInt64 in multi-stage compute shaders, yet both drivers advertise shaderInt64, so DXVK and VKD3D will use it. There is no DXVK switch that turns native int64 off. Needs an Imagination/Google driver fix.",
                 "https://issuetracker.google.com/issues/590625917",
                 false,
             )
@@ -401,7 +461,7 @@ object TensorMitigations {
             )
             list += finding(
                 "pvr-bgra8-uav",
-                "On Pixel 11 (Tensor G6), World of Warcraft (and likely other D3D11 titles) hit a device-lost loop because PowerVR has no STORAGE_IMAGE for BGRA8. The workaround is a DXVK patch (#3365), not a config flag, and it is not in this tree.",
+                "On Pixel 11 (Tensor G6), World of Warcraft (and likely other D3D11 titles) hit a device-lost loop because PowerVR has no STORAGE_IMAGE for BGRA8 (gpuinfo #51806 and #53788 list B8G8R8A8_UNORM optimal tiling without STORAGE_IMAGE on both DXT and CXTP). The workaround is a DXVK patch (#3365), not a config flag, and it is not in this tree.",
                 "https://github.com/Droid-Deck/DroidDeck/issues/3365",
                 false,
             )

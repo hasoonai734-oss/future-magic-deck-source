@@ -38,7 +38,7 @@ internal fun DeviceModeSettingsGroup() {
     val context = LocalContext.current
     val host = rememberMenuHost()
     var mode by remember { mutableStateOf(SessionPrefs.deviceMode(context)) }
-    val probe = remember { DeviceModeProbe.fromBuild() }
+    val probe = remember { DeviceModeProbe.fromDevice() }
     val pageSize = remember { runCatching { Os.sysconf(OsConstants._SC_PAGESIZE) }.getOrDefault(0L) }
     SettingsGroup(stringResource(R.string.device_mode_group)) {
         ChoiceRow(
@@ -55,6 +55,13 @@ internal fun DeviceModeSettingsGroup() {
         if (mode == DeviceMode.TENSOR) {
             Notice(stringResource(R.string.device_mode_tensor_note), "device-mode-tensor-note", assertive = true)
             if (TensorMitigations.isPowerVr(probe.generation)) Notice(stringResource(R.string.device_mode_tensor_pvr_note), "device-mode-tensor-pvr-note")
+            // Test 20: a Pixel 10/11 still on a driver without graphics pipeline library / robustness2 (gpuinfo #41603).
+            if (TensorMitigations.isPowerVr(probe.generation)) {
+                val driver = remember { com.droiddeck.launcher.gpu.VulkanInfo.cachedOrNull()?.get("driver_version").orEmpty() }
+                if (TensorMitigations.pvrDriverOutdated(driver)) {
+                    Notice(stringResource(R.string.device_mode_pvr_old_driver, driver), "device-mode-pvr-old-driver")
+                }
+            }
             when (TensorMitigations.pageSizeCheck(pageSize)) {
                 TensorMitigations.PageSizeCheck.WARN_16K -> Notice(stringResource(R.string.device_mode_page_16k), "device-mode-page-size")
                 TensorMitigations.PageSizeCheck.OK_4K -> Notice(stringResource(R.string.device_mode_page_4k), "device-mode-page-size")

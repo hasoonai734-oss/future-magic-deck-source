@@ -240,7 +240,7 @@ internal class DriverMenus(private val activity: Activity, private val ui: Handl
         // Test 13: Tensor mode on a Mali/PowerVR GPU follows its own driver chain (never Turnip).
         if (SessionPrefs.deviceMode(activity) != com.droiddeck.launcher.gpu.DeviceMode.TENSOR) return usual
         if (!gpu.family.mali && gpu.family != GpuInfo.Family.POWERVR) return usual
-        val generation = com.droiddeck.launcher.gpu.DeviceModeProbe.fromBuild(gpu.name).generation
+        val generation = com.droiddeck.launcher.gpu.DeviceModeProbe.fromDevice(gpu.name).generation
         // Test 17: only a pair that is actually offered; when PanVK is missing from the catalogue the phone's own
         // driver (Venus / MaliBridge / PowerVR) is the answer, not a key nobody can install.
         return com.droiddeck.launcher.gpu.TensorMitigations.recommendedPair(generation, pairs.filter { it.complete }.map { it.key }.toSet())

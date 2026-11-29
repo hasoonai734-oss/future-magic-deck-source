@@ -150,7 +150,7 @@ object CompositorHost {
 
     @Synchronized
     fun attachXr() {
-        check(started) { "DroidDeck compositor is not running" }
+        check(started) { "Future Magic Deck compositor is not running" }
         pauseVsync()
         attached = null
         WaylandCompositor.nativeSetSurface(null)

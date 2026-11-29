@@ -31,7 +31,7 @@ object Syncthing {
     enum class AutoPause { WIFI, GAME }
 
     const val FAILURE_MISSING = "binary-missing"
-    private const val FAILURE_POLICY = "Stopped because a folder outside DroidDeck's storage could not be paused"
+    private const val FAILURE_POLICY = "Stopped because a folder outside Future Magic Deck's storage could not be paused"
     private const val FAILURE_PAUSE = "Stopped because Syncthing could not be paused"
     private const val FAILURE_STILL_RUNNING = "The previous Syncthing process did not exit"
     private const val TAG = "Syncthing"
@@ -199,7 +199,7 @@ object Syncthing {
         worker.execute {
             val ok = runCatching {
                 val client = api ?: error("Syncthing is not running")
-                check(guard(context).allows(path.path)) { "${path.path} is outside DroidDeck's storage" }
+                check(guard(context).allows(path.path)) { "${path.path} is outside Future Magic Deck's storage" }
                 path.mkdirs()
                 client.addFolder(client.defaultFolder().apply {
                     put("id", id)

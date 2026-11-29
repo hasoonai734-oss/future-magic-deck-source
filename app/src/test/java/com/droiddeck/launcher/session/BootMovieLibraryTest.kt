@@ -233,7 +233,7 @@ class BootMovieLibraryTest {
         File(BootMovieLibrary.steamRoot(app), "appcache/startupmovies/1_ab.webm").also { it.parentFile!!.mkdirs(); it.writeText("movie") }
         BootMovieReport.note(app, "stage test")
         val report = BootMovieReport.build(app)
-        assertTrue(report.contains("== DroidDeck state"))
+        assertTrue(report.contains("== Future Magic Deck state"))
         assertTrue(report.contains("startupmovies/1_ab.webm"))
         assertTrue(report.contains("stage test"))
     }

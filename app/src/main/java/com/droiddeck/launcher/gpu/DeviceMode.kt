@@ -103,6 +103,50 @@ object DeviceModeProbe {
 
     fun haystack(vararg parts: String): String = parts.joinToString(" ") { it.trim().lowercase() }
 
+    /** Vulkan vendor IDs (VkPhysicalDeviceProperties.vendorID). */
+    const val VENDOR_IMAGINATION = 0x1010
+    const val VENDOR_ARM = 0x13B5
+    const val VENDOR_QUALCOMM = 0x5143
+
+    /**
+     * Test 20: Vulkan device IDs of the Pixel PowerVR GPUs, from vulkan.gpuinfo.org reports
+     * #41603…#51806 (Pixel 10 family, "PowerVR D-Series DXT-48-1536 MC1") and #51161/#51646/#53788
+     * (Pixel 11 family, "PowerVR C-Series CXTP-48-1536 MC1"), drivers 1.602.400 to 1.677.310.
+     */
+    const val DEVICE_ID_DXT_48_1536 = 0x71061212L
+    const val DEVICE_ID_CXTP_48_1536 = 0x70061042L
+
+    /** "0x1010", "4112" or "" → the number, or null. */
+    internal fun parseId(raw: String?): Long? {
+        val t = raw?.trim()?.lowercase().orEmpty()
+        if (t.isEmpty()) return null
+        return if (t.startsWith("0x")) t.substring(2).toLongOrNull(16) else t.toLongOrNull()
+    }
+
+    /**
+     * What the Vulkan device itself says, or null when it says nothing about PowerVR or Mali.
+     * Only Imagination (0x1010) and Arm (0x13B5) are classified; every other vendor (Qualcomm, …)
+     * returns null so the Build-based answer stands and Snapdragon behaviour is unchanged.
+     */
+    fun vulkanGeneration(vendorId: String?, deviceId: String?, deviceName: String?): TensorGeneration? {
+        val vendor = parseId(vendorId)
+        val device = parseId(deviceId)
+        val name = deviceName?.lowercase().orEmpty()
+        val pvrName = "powervr" in name
+        val maliName = hasWord(name, "mali") || name.startsWith("mali-")
+        return when {
+            vendor == VENDOR_IMAGINATION.toLong() || (vendor == null && pvrName) -> when {
+                device == DEVICE_ID_DXT_48_1536 -> TensorGeneration.G5_PVR_DXT
+                device == DEVICE_ID_CXTP_48_1536 -> TensorGeneration.G6_PVR_CXTP
+                hasWord(name, "d-series") || Regex("(^|[^a-z])dxt-").containsMatchIn(name) -> TensorGeneration.G5_PVR_DXT
+                hasWord(name, "c-series") || Regex("(^|[^a-z])cxtp?-").containsMatchIn(name) -> TensorGeneration.G6_PVR_CXTP
+                else -> TensorGeneration.PVR_UNKNOWN
+            }
+            vendor == VENDOR_ARM.toLong() || (vendor == null && maliName) -> TensorGeneration.MALI_UNKNOWN
+            else -> null
+        }
+    }
+
     fun generation(
         hardware: String = "",
         board: String = "",
@@ -112,10 +156,43 @@ object DeviceModeProbe {
         soc: String = "",
         fingerprint: String = "",
         gpuName: String = "",
+        vulkanVendorId: String = "",
+        vulkanDeviceId: String = "",
+        vulkanDeviceName: String = "",
+    ): TensorGeneration {
+        val fromBuild = buildGeneration(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
+        val vk = vulkanGeneration(vulkanVendorId, vulkanDeviceId, vulkanDeviceName) ?: return fromBuild
+        // Test 20: the GPU the driver reports wins over Build names when the two disagree on the family
+        // (a G5/G6 board token with an Arm GPU, or a Mali-era codename with a PowerVR GPU).
+        val google = "google" in manufacturer.lowercase() || "google/" in fingerprint.lowercase() ||
+            fromBuild != TensorGeneration.UNKNOWN
+        if (!google) return fromBuild
+        return when {
+            TensorMitigations.isPowerVr(vk) -> when {
+                vk != TensorGeneration.PVR_UNKNOWN -> vk
+                TensorMitigations.isPowerVr(fromBuild) -> fromBuild
+                else -> TensorGeneration.PVR_UNKNOWN
+            }
+            TensorMitigations.isMali(vk) -> if (TensorMitigations.isMali(fromBuild)) fromBuild else TensorGeneration.MALI_UNKNOWN
+            else -> fromBuild
+        }
+    }
+
+    private fun buildGeneration(
+        hardware: String,
+        board: String,
+        device: String,
+        manufacturer: String,
+        model: String,
+        soc: String,
+        fingerprint: String,
+        gpuName: String,
     ): TensorGeneration {
         val text = haystack(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
+        // Test 20: whole words, so "malibu" (G6) is never read as "mali" and a codename inside
+        // another word does not match.
         for ((token, gen) in TENSOR_SOC) {
-            if (token in text) return gen
+            if (hasWord(text, token)) return gen
         }
         val product = device.trim().lowercase().substringBefore(':')
         TENSOR_DEVICES[product]?.let { return it }
@@ -123,12 +200,13 @@ object DeviceModeProbe {
         Regex("""google/([a-z0-9]+)""").findAll(fingerprint.lowercase()).forEach { match ->
             TENSOR_DEVICES[match.groupValues[1]]?.let { return it }
         }
-        val mali = "mali" in gpuName.lowercase() || "mali" in text
-        val pvr = "powervr" in gpuName.lowercase() || "powervr" in text || "dxt-" in text || "cxtp" in text
+        val gpu = gpuName.lowercase()
+        val mali = hasWord(gpu, "mali") || hasWord(text, "mali") || Regex("(^|[^a-z0-9])mali-").containsMatchIn(text)
+        val pvr = "powervr" in text || Regex("(^|[^a-z0-9])(dxt|cxtp?)-[0-9]").containsMatchIn(text)
         val google = "google" in manufacturer.lowercase() || "google/" in fingerprint.lowercase()
         return when {
-            pvr && ("dxt" in text) -> TensorGeneration.G5_PVR_DXT
-            pvr && ("cxt" in text) -> TensorGeneration.G6_PVR_CXTP
+            pvr && (Regex("(^|[^a-z0-9])dxt").containsMatchIn(text) || hasWord(text, "d-series")) -> TensorGeneration.G5_PVR_DXT
+            pvr && (Regex("(^|[^a-z0-9])cxt").containsMatchIn(text) || hasWord(text, "c-series")) -> TensorGeneration.G6_PVR_CXTP
             pvr && google -> TensorGeneration.PVR_UNKNOWN
             mali && google -> TensorGeneration.MALI_UNKNOWN
             else -> TensorGeneration.UNKNOWN
@@ -148,8 +226,12 @@ object DeviceModeProbe {
         soc: String = "",
         fingerprint: String = "",
         gpuName: String = "",
+        vulkanVendorId: String = "",
+        vulkanDeviceId: String = "",
+        vulkanDeviceName: String = "",
     ): DeviceMode? {
-        val gen = generation(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
+        val gen = generation(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName,
+            vulkanVendorId, vulkanDeviceId, vulkanDeviceName)
         if (gen != TensorGeneration.UNKNOWN) return DeviceMode.TENSOR
         val text = haystack(hardware, board, device, manufacturer, model, soc, fingerprint, gpuName)
         if (SNAPDRAGON_MARKERS.any { hasWord(text, it) }) return DeviceMode.SNAPDRAGON
@@ -161,19 +243,37 @@ object DeviceModeProbe {
 
     fun fromBuild(gpuName: String = ""): Probe = if (gpuName.isEmpty()) buildProbe else probeBuild(gpuName)
 
-    private fun probeBuild(gpuName: String): Probe {
+    @Volatile private var vulkanProbe: Pair<Map<String, String>, Probe>? = null
+
+    /**
+     * Test 20: Build values plus the Vulkan device the app already probed (vendor 0x1010 / 0x13B5,
+     * device ID and name), so a Pixel 10/11 PowerVR is told apart from a Tensor Mali even when Build
+     * names are unknown. Falls back to [fromBuild] until [VulkanInfo] has run; never probes itself.
+     */
+    fun fromDevice(gpuName: String = "", vulkan: Map<String, String>? = VulkanInfo.cachedOrNull()): Probe {
+        if (vulkan == null || vulkan["vendor_id"].isNullOrEmpty()) return fromBuild(gpuName)
+        if (gpuName.isEmpty()) vulkanProbe?.let { (map, probe) -> if (map === vulkan) return probe }
+        val probe = probeBuild(gpuName, vulkan)
+        if (gpuName.isEmpty()) vulkanProbe = vulkan to probe
+        return probe
+    }
+
+    private fun probeBuild(gpuName: String, vulkan: Map<String, String>? = null): Probe {
         // 0.7.11: SocNames.model() also reads ro.soc.model and the vendor props, not only Build.SOC_MODEL.
         val soc = runCatching { com.droiddeck.launcher.gpu.SocNames.model() }.getOrDefault("").ifEmpty {
             if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != Build.UNKNOWN) Build.SOC_MODEL else ""
         }
+        val vendor = vulkan?.get("vendor_id").orEmpty()
+        val id = vulkan?.get("device_id").orEmpty()
+        val name = vulkan?.get("device").orEmpty()
         return Probe(
             recommended = recommended(
                 Build.HARDWARE, Build.BOARD, Build.DEVICE, Build.MANUFACTURER,
-                Build.MODEL, soc, Build.FINGERPRINT, gpuName,
+                Build.MODEL, soc, Build.FINGERPRINT, gpuName, vendor, id, name,
             ),
             generation = generation(
                 Build.HARDWARE, Build.BOARD, Build.DEVICE, Build.MANUFACTURER,
-                Build.MODEL, soc, Build.FINGERPRINT, gpuName,
+                Build.MODEL, soc, Build.FINGERPRINT, gpuName, vendor, id, name,
             ),
         )
     }
