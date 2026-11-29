@@ -90,5 +90,32 @@ class ShimBehaviour(unittest.TestCase):
         self.assertEqual(self.run_shim("z", FMD_TOOLS=str(other)), ["other", "droiddeck-demo", "z"])
 
 
+class PythonConsumers(unittest.TestCase):
+    """A Python helper that still loads a ported helper as a module must load the Python source in
+    lib/fmd-py, not the sh shim left in bin (Test 22 finding R9)."""
+
+    def test_module_loads_point_at_python_source(self):
+        import re
+        ported = [p.name for p in fmd_impl.PYLIB.iterdir() if p.name != "__pycache__"]
+        roots = [fmd_impl.BIN, fmd_impl.TOOLS / "linuxfs/desktop", fmd_impl.TOOLS / "desktop-kde/overlay", fmd_impl.TOOLS / "ubuntu/overlay-desktop"]
+        for root in roots:
+            for path in (root.rglob("*") if root.is_dir() else ()):
+                if not path.is_file() or path.is_symlink():
+                    continue
+                try:
+                    text = path.read_text()
+                except (UnicodeDecodeError, OSError):
+                    continue
+                if not text.startswith("#!") or "python" not in text.splitlines()[0]:
+                    continue
+                for line in text.splitlines():
+                    if not re.search(r"run_path|SourceFileLoader|spec_from_file_location|with_name", line):
+                        continue
+                    for name in ported:
+                        if re.search(r"[\"'/]" + re.escape(name) + r"[\"']", line):
+                            with self.subTest(file=str(path), name=name):
+                                self.assertIn("lib/fmd-py/" + name, text)
+
+
 if __name__ == "__main__":
     unittest.main()

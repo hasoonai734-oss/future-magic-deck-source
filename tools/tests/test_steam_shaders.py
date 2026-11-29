@@ -1,3 +1,4 @@
+import fmd_impl
 from pathlib import Path
 import runpy
 import tempfile
@@ -5,10 +6,10 @@ import unittest
 
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
-MODULE = runpy.run_path(str(BIN / 'droiddeck-steam-shaders'))
+MODULE = runpy.run_path(str(fmd_impl.python_source('droiddeck-steam-shaders')))
 apply = MODULE['apply']
 set_text = MODULE['set_text']
-parse = runpy.run_path(str(BIN / 'droiddeck-steam-ui-scale'))['parse']
+parse = runpy.run_path(str(fmd_impl.python_source('droiddeck-steam-ui-scale')))['parse']
 
 THOR = '''"InstallConfigStore"
 {

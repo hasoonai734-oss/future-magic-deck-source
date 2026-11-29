@@ -1,53 +1,18 @@
-#!/usr/bin/python3
-from pathlib import Path
-import runpy
-import sys
-
-
-VDF = runpy.run_path(str(Path(__file__).with_name("droiddeck-steam-ui-scale")))
-PATH = ("Software", "Valve", "Steam", "ShaderCacheManager", "DisableShaderCache")
-
-
-def set_text(text, enabled):
-    value = "0" if enabled else "1"
-    updated, changed = VDF["seed_value"](text, PATH, value)
-    if changed:
-        return updated, True
-    block = VDF["parse"](text).get("InstallConfigStore")
-    for section in PATH[:-1]:
-        block = block.get(section)
-    current = block.get(PATH[-1])
-    if isinstance(current, VDF["Block"]):
-        raise ValueError("invalid DisableShaderCache setting")
-    if current == value:
-        return text, False
-    at = block.offset(PATH[-1])
-    end = VDF["TOKEN"].match(text, at).end()
-    return text[:at] + f'"{value}"' + text[end:], True
-
-
-def apply(steam_root, enabled):
-    config = Path(steam_root) / "config/config.vdf"
-    text = config.read_text() if config.exists() else '"InstallConfigStore"\n{\n}\n'
-    updated, changed = set_text(text, enabled)
-    if changed:
-        VDF["atomic_write"](config, updated)
-    return changed
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("0", "1"):
-        print("usage: droiddeck-steam-shaders <0|1> <steam root>...", file=sys.stderr)
-        sys.exit(2)
-    enabled = sys.argv[1] == "1"
-    status = 0
-    for root in sys.argv[2:]:
-        if not Path(root).is_dir():
-            continue
-        try:
-            if apply(root, enabled):
-                print(f"== steam: shader pre-caching {'on' if enabled else 'off'} in {root}")
-        except (OSError, ValueError, RecursionError) as error:
-            print(f"== steam: left shader pre-caching unchanged in {root}: {error}", file=sys.stderr)
-            status = 1
-    sys.exit(status)
+#!/bin/sh
+# Future Magic Deck (Test 22): droiddeck-steam-shaders now runs as Rust (fmd-tools). The Python original is kept in
+# ../lib/fmd-py/droiddeck-steam-shaders and runs instead when FMD_PY (comma list, or "all") or /etc/fmd/python-fallback
+# (one name per line, or "all") names it, or when fmd-tools is missing.
+# FMD_ARGV0 / FMD_SHIM tell either implementation how it was invoked (its own path and name).
+n=droiddeck-steam-shaders
+self=$(readlink -f "$0" 2>/dev/null) || self=$0
+d=$(dirname "$self")
+FMD_ARGV0=$0 FMD_SHIM=$self
+export FMD_ARGV0 FMD_SHIM
+py="${FMD_PYLIB:-$d/../lib/fmd-py}/$n"
+case ",${FMD_PY:-}," in *",$n,"*|*",all,"*) exec python3 "$py" "$@" ;; esac
+if [ -r /etc/fmd/python-fallback ] && grep -qx -e "$n" -e all /etc/fmd/python-fallback 2>/dev/null; then
+    exec python3 "$py" "$@"
+fi
+t="${FMD_TOOLS:-$d/fmd-tools}"
+[ -x "$t" ] || exec python3 "$py" "$@"
+exec "$t" "$n" "$@"

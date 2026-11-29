@@ -345,7 +345,104 @@ def desktop_games_case(r):
     return files, argv, env
 
 
-CASES = {"droiddeck-desktop-games": desktop_games_case, "droiddeck-steam-language": steam_language_case, "droiddeck-open-url": open_url_case, "droiddeck-systemd-run": systemd_run_case, "droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
+def steam_config_text(r):
+    """Random config.vdf text for the ui-scale / shaders helpers."""
+    def q(s):
+        return '"%s"' % s
+
+    def kv(k, v):
+        return q(k) + r.choice([" ", "\t\t", "\n", ""]) + q(v)
+
+    def blk(k, body):
+        return q(k) + r.choice([" ", "\n", "\t"]) + "{" + r.choice(["\n", " ", ""]) + body + r.choice(["\n", " ", ""]) + "}"
+
+    def case(s):
+        return r.choice([s, s, s.lower(), s.upper()])
+
+    parts = []
+    if r.random() < 0.5:
+        parts.append(blk(case("UI"), r.choice([
+            "", kv("other", "unchanged"),
+            blk(case("display"), " ".join(r.choice([
+                blk("Current", kv("ScaleFactor", "0.95")),
+                blk("External: gamescope|||Windowed", kv(case("ScaleFactor"), "1.7")),
+                blk("External: other", kv("ScaleFactor", "-1") + (kv("scalefactor", "2") if r.random() < 0.1 else "")),
+                kv("x", "y")]) for _ in range(r.randint(0, 3)))),
+            kv("display", "bad")])))
+        if r.random() < 0.05:
+            parts.append(kv("UI", "bad"))
+    if r.random() < 0.5:
+        parts.append(blk(case("Gamescope"), r.choice(["", kv("EnableSteamNativeExternalResolution", r.choice(["0", "1"])), kv("x", "1")])))
+    if r.random() < 0.05:
+        parts.append(kv("Gamescope", "flat"))
+    if r.random() < 0.5:
+        parts.append(blk(case("Customization"), r.choice(["", blk("Screensaver", r.choice(["", kv("WhileInGame", "1"), kv("CurrentScreensaver", "x") + "\n" + kv("whileingame", "0")])), kv("Screensaver", "flat")])))
+    if r.random() < 0.6:
+        inner = r.choice(["", kv("DisableShaderCache", r.choice(["0", "1", "x"])), blk("DisableShaderCache", ""), kv("DisableShaderCache", "0") + kv("disableshadercache", "1")])
+        sw = blk("Software", blk("Valve", blk(case("Steam"), r.choice([blk("ShaderCacheManager", inner), kv("keep", 'quoted \\"text\\" and { braces }'), ""]))))
+        parts.append(sw if r.random() < 0.9 else kv("Software", "flat"))
+    if r.random() < 0.3:
+        parts.append("// comment " + r.choice(["{", "}", '"']))
+    body = r.choice(["\n", " ", "\n\t"]).join(parts)
+    text = r.choice(["", "// lead\n"]) + blk(case("InstallConfigStore"), body) + r.choice(["", "\n", "\n\n", " // tail"])
+    k = r.random()
+    if k < 0.04:
+        n = r.choice([989, 990, 991, 992, 993, 994, 995, 1200])
+        text = '"InstallConfigStore"\n{\n' + '"a" {' * n + "}" * n + "}\n"
+    elif k < 0.1:
+        text = r.choice(['"InstallConfigStore" {', "garbage", '"InstallConfigStore" { "UI" "bad" }', "", '"a" "b"', "}", '"InstallConfigStore" { "x" }', '"InstallConfigStore" "flat"', '"k" {} "InstallConfigStore" {}', '"unterminated\\'])
+    elif k < 0.15:
+        i = r.randrange(len(text) + 1)
+        text = text[:i] + r.choice(["{", "}", '"', "\\", "x", "\u3000", "\x1c"]) + text[i:]
+    data = text.encode()
+    if r.random() < 0.1:
+        data = data.replace(b"\n", b"\r\n")
+    if r.random() < 0.03:
+        data += b"\xff"
+    return data
+
+
+def steam_ui_scale_case(r):
+    files = {}
+    root = r.choice(["steam", "steam", "steam/", "./steam//", "missing", "file"])
+    if root == "file":
+        files["file"] = "x"
+    elif r.random() < 0.85:
+        files["steam/config/config.vdf"] = steam_config_text(r)
+    for m in ("ui-scale", "native-resolution", "screensaver", "screensaver-choice"):
+        if r.random() < 0.15:
+            files["steam/config/droiddeck-%s-initialized" % m] = "1\n"
+    if r.random() < 0.03:
+        files["steam/config/config.vdf/x"] = "dir"
+    if r.random() < 0.03:
+        files["steam/config"] = "file"
+    w = r.choice(["1280", "1280", "1920", "2560", "0", "16385", "320", " 800 ", "1_280", "x", "\u0661\u0662\u0668\u0660", "", "9" * 4301, "-1280"])
+    h = r.choice(["720", "720", "1080", "1440", "319", "720x"])
+    argv = [root, w, h]
+    if r.random() < 0.05:
+        argv = argv[: r.randint(0, 2)]
+    return files, argv, {}
+
+
+def steam_shaders_case(r):
+    files = {}
+    if r.random() < 0.8:
+        files["steam/config/config.vdf"] = steam_config_text(r)
+    if r.random() < 0.3:
+        files["steam2/config/config.vdf"] = steam_config_text(r)
+    elif r.random() < 0.3:
+        files["steam2/keep"] = ""
+    files["afile"] = "x"
+    if r.random() < 0.03:
+        files["steam/config/config.vdf/x"] = "dir"
+    roots = r.sample(["steam", "steam2", "missing", "afile", "steam/"], r.randint(1, 3))
+    argv = [r.choice(["0", "1", "1", "0", "2", ""])] + roots
+    if r.random() < 0.05:
+        argv = argv[:1]
+    return files, argv, {}
+
+
+CASES = {"droiddeck-steam-ui-scale": steam_ui_scale_case, "droiddeck-steam-shaders": steam_shaders_case, "droiddeck-desktop-games": desktop_games_case, "droiddeck-steam-language": steam_language_case, "droiddeck-open-url": open_url_case, "droiddeck-systemd-run": systemd_run_case, "droiddeck-steamvr-settings": steamvr_case, "droiddeck-steam-preapply": preapply_case}
 
 
 SETTLE = {"droiddeck-systemd-run": 0.25}
@@ -353,7 +450,8 @@ SETTLE = {"droiddeck-systemd-run": 0.25}
 
 def normalise(err):
     """Uncaught exceptions: compare only the final `Class: message` line of the traceback."""
-    text = err.decode(errors="replace")
+    import re
+    text = re.sub(r"(/\.[A-Za-z0-9.-]+?)[a-z0-9_]{8}'", r"\1TMPNAME'", err.decode(errors="replace"))
     marker = "Traceback (most recent call last):"
     if marker in text:
         before, after = text.split(marker, 1)

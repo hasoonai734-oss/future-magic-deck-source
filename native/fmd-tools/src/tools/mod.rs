@@ -11,6 +11,8 @@ pub mod pace_cores;
 pub mod root;
 pub mod steam_language;
 pub mod steam_preapply;
+pub mod steam_shaders;
+pub mod steam_ui_scale;
 pub mod steamvr_settings;
 pub mod systemd_run;
 
@@ -27,6 +29,8 @@ pub const TOOLS: &[(&str, Tool)] = &[
     ("droiddeck-root", root::main),
     ("droiddeck-steam-language", steam_language::main),
     ("droiddeck-steam-preapply", steam_preapply::main),
+    ("droiddeck-steam-shaders", steam_shaders::main),
+    ("droiddeck-steam-ui-scale", steam_ui_scale::main),
     ("droiddeck-steamvr-settings", steamvr_settings::main),
     ("droiddeck-systemd-run", systemd_run::main),
 ];

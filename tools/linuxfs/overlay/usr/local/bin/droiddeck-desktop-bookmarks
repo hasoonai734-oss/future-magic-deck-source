@@ -32,7 +32,9 @@ def steam_libraries(home, data):
             pass
     vdf = steam / "steamapps/libraryfolders.vdf"
     if vdf.is_file():
-        parser = runpy.run_path(str(Path(__file__).with_name("droiddeck-steam-ui-scale")))
+        # droiddeck-steam-ui-scale is a Rust shim since Test 22; its Python module lives in lib/fmd-py
+        module = Path(__file__).resolve().parent.parent / "lib/fmd-py/droiddeck-steam-ui-scale"
+        parser = runpy.run_path(str(module if module.is_file() else Path(__file__).with_name("droiddeck-steam-ui-scale")))
         folders = parser["parse"](vdf.read_text()).get("libraryfolders")
         if not isinstance(folders, parser["Block"]):
             raise ValueError("missing libraryfolders")

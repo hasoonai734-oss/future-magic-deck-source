@@ -1,3 +1,4 @@
+import fmd_impl
 from pathlib import Path
 import runpy
 import tempfile
@@ -5,7 +6,7 @@ import unittest
 
 
 BIN = Path(__file__).resolve().parents[1] / 'linuxfs/overlay/usr/local/bin'
-MODULE = runpy.run_path(str(BIN / 'droiddeck-steam-ui-scale'))
+MODULE = runpy.run_path(str(fmd_impl.python_source('droiddeck-steam-ui-scale')))
 initialize = MODULE['initialize']
 seed_text = MODULE['seed_text']
 parse = MODULE['parse']

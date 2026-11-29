@@ -735,3 +735,67 @@ pub fn py_utf8_encode_error(prefix_chars: usize, bytes: &[u8]) -> Option<String>
         format!("'utf-8' codec can't encode characters in position {start}-{}: surrogates not allowed", start + run - 1)
     })
 }
+
+/// `int(text)` with Python's ValueError messages (bad literal, or the 4300-digit limit).
+pub fn py_int_checked(text: &OsStr) -> Result<i128, String> {
+    let s = text.to_string_lossy();
+    let bad = || format!("invalid literal for int() with base 10: {}", py_repr(text));
+    if std::str::from_utf8(text.as_bytes()).is_err() {
+        return Err(bad());
+    }
+    let v = py_int(&s).ok_or_else(bad)?;
+    let digits = py_strip(&s).chars().filter(|c| crate::pyunicode::decimal(*c).is_some()).count();
+    if digits > 4300 {
+        return Err(format!("Exceeds the limit (4300 digits) for integer string conversion: value has {digits} digits; use sys.set_int_max_str_digits() to increase the limit"));
+    }
+    Ok(v)
+}
+
+/// pathlib `Path.mkdir(parents=True, exist_ok=True)`; on failure the error and the path it names.
+pub fn pathlib_mkdir(path: &Path) -> Result<(), (std::io::Error, PathBuf)> {
+    match std::fs::create_dir(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            match path.parent().map(|p| if p.as_os_str().is_empty() { Path::new(".") } else { p }) {
+                Some(parent) if parent != path => pathlib_mkdir(parent)?,
+                _ => return Err((e, path.to_path_buf())),
+            }
+            match std::fs::create_dir(path) {
+                Ok(()) => Ok(()),
+                Err(_) if path.is_dir() => Ok(()),
+                Err(e) => Err((e, path.to_path_buf())),
+            }
+        }
+        Err(_) if path.is_dir() => Ok(()),
+        Err(e) => Err((e, path.to_path_buf())),
+    }
+}
+
+/// pathlib `exists()` / `is_dir()`: false for ENOENT, ENOTDIR, EBADF, ELOOP; other errors raise.
+pub fn pathlib_stat(path: &Path) -> std::io::Result<Option<std::fs::Metadata>> {
+    match std::fs::metadata(path) {
+        Ok(m) => Ok(Some(m)),
+        Err(e) if matches!(e.raw_os_error(), Some(libc::ENOENT | libc::ENOTDIR | libc::EBADF | libc::ELOOP)) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// `tempfile.mkstemp(prefix=prefix, dir=dir)`: the open file and its (absolute) path.
+pub fn mkstemp(dir: &Path, prefix: &str) -> Result<(std::fs::File, PathBuf), (std::io::Error, PathBuf)> {
+    use std::os::unix::fs::OpenOptionsExt;
+    const CHARS: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789_";
+    let dir = bpath(&abspath(dir.as_os_str().as_bytes())).to_path_buf();
+    let mut seed = [0u8; 8];
+    for _ in 0..10000 {
+        // SAFETY: getrandom writes at most len bytes into the buffer.
+        unsafe { libc::getrandom(seed.as_mut_ptr().cast(), seed.len(), 0) };
+        let name: String = seed.iter().map(|b| CHARS[*b as usize % CHARS.len()] as char).collect();
+        let file = dir.join(format!("{prefix}{name}"));
+        match std::fs::OpenOptions::new().read(true).write(true).create_new(true).mode(0o600).custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC).open(&file) {
+            Ok(f) => return Ok((f, file)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err((e, file)),
+        }
+    }
+    Err((std::io::Error::from_raw_os_error(libc::EEXIST), dir))
+}
