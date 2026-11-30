@@ -4696,4 +4696,17 @@
     <string name="onboarding_steam_gave_up">توقف تنزيل عميل Steam عن التقدم. سيكمل التنزيل عند تشغيل Steam.</string>
     <string name="a11y_fallback_control">عنصر تحكم</string>
     <string name="a11y_fallback_progress">التقدّم</string>
+    <!-- Future Magic Deck 0.1-test23: إنهاء جلسة ستيم -->
+    <string name="session_notification_steam_background">ستيم شغال في الخلفية</string>
+    <string name="session_notification_background">الجلسة شغالة في الخلفية</string>
+    <string name="end_steam_session">إنهاء جلسة ستيم</string>
+    <string name="ending_steam_session">جاري إنهاء جلسة ستيم…</string>
+    <string name="steam_session_ended">تم إنهاء جلسة ستيم</string>
+    <string name="end_steam_session_confirm_title">تبي تنهي جلسة ستيم؟</string>
+    <string name="end_steam_session_confirm_game">فيه لعبة شغالة. بنطلب من ستيم يحفظها ويسكّرها أول.</string>
+    <string name="end_steam_session_confirm_download">فيه تنزيل في ستيم. بيوقف الحين ويكمل أول ما تفتح ستيم مرة ثانية.</string>
+    <string name="end_steam_session_confirm_both">فيه لعبة شغالة وتنزيل في ستيم. بنطلب من ستيم يحفظ اللعبة ويسكّرها، والتنزيل يكمل أول ما تفتح ستيم مرة ثانية.</string>
+    <string name="end_steam_session_confirm_yes">إنهاء الجلسة</string>
+    <string name="end_steam_session_confirm_no">كمّل اللعب</string>
+    <string name="steam_session_not_running">ما فيه جلسة ستيم شغالة</string>
 </resources>

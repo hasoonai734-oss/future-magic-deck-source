@@ -4601,4 +4601,17 @@
     <string name="onboarding_steam_gave_up">The Steam client download stopped moving. It continues when you start Steam.</string>
     <string name="a11y_fallback_control">Control</string>
     <string name="a11y_fallback_progress">Progress</string>
+    <!-- Future Magic Deck 0.1-test23: End Steam session (Hussain, t164u/t165u) -->
+    <string name="session_notification_steam_background">Steam is running in the background</string>
+    <string name="session_notification_background">Session is running in the background</string>
+    <string name="end_steam_session">End Steam session</string>
+    <string name="ending_steam_session">Ending Steam session…</string>
+    <string name="steam_session_ended">Steam session ended</string>
+    <string name="end_steam_session_confirm_title">End the Steam session?</string>
+    <string name="end_steam_session_confirm_game">A game is running. Steam will be asked to save and close it first.</string>
+    <string name="end_steam_session_confirm_download">A Steam download is in progress. It will stop now and continue the next time you open Steam.</string>
+    <string name="end_steam_session_confirm_both">A game is running and a Steam download is in progress. Steam will be asked to save and close the game; the download continues the next time you open Steam.</string>
+    <string name="end_steam_session_confirm_yes">End session</string>
+    <string name="end_steam_session_confirm_no">Keep playing</string>
+    <string name="steam_session_not_running">No Steam session is running</string>
 </resources>

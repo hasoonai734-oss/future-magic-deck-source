@@ -209,6 +209,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Future Magic Deck: "End Steam session" from the notification or home screen. -->
+        <activity
+            android:name=".session.EndSteamSessionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="${applicationId}.endsession"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity
             android:name=".PinRequestActivity"
             android:exported="true"

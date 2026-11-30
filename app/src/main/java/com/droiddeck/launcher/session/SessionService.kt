@@ -75,6 +75,10 @@ class SessionService : Service() {
     private val downloadMonitorExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "steam-download-monitor").apply { isDaemon = true } }
     private var downloadMonitorTask: Runnable? = null
     private var downloadActive = false
+        set(value) {
+            field = value
+            SessionState.steamDownloadActive = value
+        }
     private var clientInstallActive = false
     private var steamLibraryMounts: Map<String, File>
         get() = SessionState.steamLibraryMounts
@@ -448,6 +452,7 @@ class SessionService : Service() {
         runOnDownloadMonitor { steamDownloadMonitor.reset() }
         downloadActive = false
         clientInstallActive = false
+        SessionState.endAnnouncePending = false
         steamSleepToken = null
         completeNativeSleep()
         suspendOperationPending = false
@@ -1596,25 +1601,17 @@ class SessionService : Service() {
     }
 
     private fun teardown(prootPid: Int, expectedStartTime: Long? = null) {
-        fun stillSameProcess(): Boolean = expectedStartTime == null || readStat(prootPid)?.second == expectedStartTime
-        if (!stillSameProcess()) return
-        val tree = descendants(prootPid)
-        if (!stillSameProcess()) return
-        saveWineRegistries(tree)
-        android.os.Process.sendSignal(prootPid, 15)
-        if (!waitForExit(prootPid, GRACE_MS)) {
-            if (!stillSameProcess()) return
-            Log.w(TAG, "proot $prootPid did not exit on SIGTERM; killing it")
-            android.os.Process.killProcess(prootPid)
-        }
-        var killed = 0
-        for ((pid, started) in tree) {
-            val stat = readStat(pid) ?: continue
-            if (stat.second != started) continue
-            android.os.Process.killProcess(pid)
-            killed++
-        }
-        if (killed > 0) Log.i(TAG, "swept $killed process(es) proot left behind")
+        val result = ProcessTeardown.endTree(
+            root = prootPid,
+            expectedStartTime = expectedStartTime,
+            graceMs = GRACE_MS,
+            signals = androidSignals,
+            me = android.os.Process.myPid(),
+            save = ::saveWineRegistries,
+        )
+        if (ProcessTeardown.Step.KILL_ROOT in result.steps) Log.w(TAG, "proot $prootPid did not exit on SIGTERM; killed it")
+        if (result.swept > 0) Log.i(TAG, "swept ${result.swept} process(es) proot left behind")
+        if (result.survivors.isNotEmpty()) Log.w(TAG, "process(es) ${result.survivors} survived the session teardown")
     }
 
     private fun clearCachedApps() {
@@ -1642,37 +1639,13 @@ class SessionService : Service() {
         Log.i(TAG, "wineserver registry save: $saved of ${servers.size} exited after SIGTERM")
     }
 
-    private fun descendants(root: Int): List<Pair<Int, Long>> {
-        val started = HashMap<Int, Long>()
-        val children = HashMap<Int, MutableList<Int>>()
-        File("/proc").listFiles()?.forEach { entry ->
-            val pid = entry.name.toIntOrNull() ?: return@forEach
-            val stat = readStat(pid) ?: return@forEach
-            started[pid] = stat.second
-            children.getOrPut(stat.first) { ArrayList() }.add(pid)
-        }
-        val out = ArrayList<Pair<Int, Long>>()
-        val queue = ArrayDeque<Int>().apply { add(root) }
-        val me = android.os.Process.myPid()
-        while (queue.isNotEmpty()) {
-            for (kid in children[queue.removeFirst()] ?: continue) {
-                if (kid <= 1 || kid == me || kid == root) continue
-                val when_ = started[kid] ?: continue
-                out.add(Pair(kid, when_))
-                queue.add(kid)
-            }
-        }
-        return out
+    private val androidSignals = ProcessTeardown.Signals { pid, signal ->
+        if (signal == ProcessTeardown.SIGKILL) android.os.Process.killProcess(pid)
+        else android.os.Process.sendSignal(pid, signal)
     }
 
-    private fun readStat(pid: Int): Pair<Int, Long>? {
-        val stat = try { File("/proc/$pid/stat").readText() } catch (e: Exception) { return null }
-        val close = stat.lastIndexOf(')')
-        if (close < 0 || close + 2 >= stat.length) return null
-        val fields = stat.substring(close + 2).trim().split(Regex("\\s+"))
-        if (fields.size < 20) return null
-        return try { Pair(fields[1].toInt(), fields[19].toLong()) } catch (e: NumberFormatException) { null }
-    }
+    private fun readStat(pid: Int): Pair<Int, Long>? =
+        ProcessTeardown.readStat(pid)?.let { Pair(it.ppid, it.startTime) }
 
     private fun askSteamToExit(prootPid: Int) {
         if (!File("/proc/$prootPid").exists()) return
@@ -1692,14 +1665,7 @@ class SessionService : Service() {
         Log.i(TAG, "Steam client ${if (exited) "exited" else "did not exit"} after ${System.currentTimeMillis() - started} ms")
     }
 
-    private fun waitForExit(pid: Int, timeoutMs: Long): Boolean {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (!File("/proc/$pid").exists()) return true
-            try { Thread.sleep(50) } catch (e: InterruptedException) { return false }
-        }
-        return !File("/proc/$pid").exists()
-    }
+    private fun waitForExit(pid: Int, timeoutMs: Long): Boolean = ProcessTeardown.waitForExit(pid, timeoutMs)
 
     private fun queueSteamGame(gameId: String?) {
         if (!GameLaunchLink.validId(gameId.orEmpty()) || !SessionState.running ||
@@ -1961,20 +1927,21 @@ class SessionService : Service() {
     }
 
     private fun killGuestLeftovers() {
-        val me = android.os.Process.myPid()
-        val rootfs = try { File(filesDir, "linuxfs").canonicalPath } catch (e: Exception) { return } + "/"
-        val procs = File("/proc").listFiles { f -> f.name.all { it.isDigit() } } ?: return
-        val spared = OrphanReaper.spared()
-        var killed = 0
-        for (proc in procs) {
-            val pid = proc.name.toIntOrNull() ?: continue
-            if (pid == me || pid in spared) continue
-            val exe = try { File(proc, "exe").canonicalPath } catch (e: Exception) { continue }
-            if (!exe.startsWith(rootfs)) continue
-            android.os.Process.killProcess(pid)
-            killed++
+        val leftovers = ProcessTeardown.guestLeftovers(
+            File(filesDir, "linuxfs"), android.os.Process.myPid(), OrphanReaper.spared(),
+        )
+        leftovers.forEach { android.os.Process.killProcess(it) }
+        if (leftovers.isEmpty()) return
+        Log.w(TAG, "killed ${leftovers.size} guest process(es) proot no longer tracked")
+        // Ending the session must not leave Gaming Mode half alive: re-check once and report.
+        val deadline = System.currentTimeMillis() + LEFTOVER_RECHECK_MS
+        var survivors = leftovers.filter { ProcessTeardown.alive(it) }
+        while (survivors.isNotEmpty() && System.currentTimeMillis() < deadline) {
+            try { Thread.sleep(50) } catch (e: InterruptedException) { break }
+            survivors = survivors.filter { ProcessTeardown.alive(it) }
         }
-        if (killed > 0) Log.w(TAG, "killed $killed guest process(es) proot no longer tracked")
+        survivors.forEach { android.os.Process.killProcess(it) }
+        if (survivors.isNotEmpty()) Log.w(TAG, "guest process(es) $survivors outlived SIGKILL")
     }
 
     private fun killStragglers() {
@@ -2359,6 +2326,10 @@ class SessionService : Service() {
                 com.droiddeck.launcher.glasses.Glasses.set3dForVr(false)
                 SessionState.notifyEnded(status)
                 stopForeground(STOP_FOREGROUND_REMOVE)
+                if (SessionState.endAnnouncePending) {
+                    SessionState.endAnnouncePending = false
+                    SteamSessionEnd.announceEnded(this)
+                }
                 stopSelf()
             } finally {
                 afterStopped()
@@ -2601,6 +2572,10 @@ class SessionService : Service() {
             this, 1, Intent(this, SessionService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        val endSteam = PendingIntent.getActivity(
+            this, 4, EndSteamSessionActivity.intent(this, fromNotification = true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val resume = PendingIntent.getActivity(
             this, 2,
             Intent(this, SessionActivity::class.java)
@@ -2612,12 +2587,9 @@ class SessionService : Service() {
             .setSmallIcon(R.drawable.ic_stat_session)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(getString(
-                when {
-                    SessionState.suspended -> R.string.session_notification_paused
-                    downloadsKeepAwake() -> R.string.session_notification_downloads
-                    else -> R.string.session_notification
-                }
+                SteamSessionEnd.notificationText(SessionState.mode, SessionState.suspended, downloadsKeepAwake())
             ))
+            .setOnlyAlertOnce(true)
             .setContentIntent(open)
             .apply {
                 if (SessionState.suspended) {
@@ -2631,7 +2603,14 @@ class SessionService : Service() {
                     addAction(Notification.Action.Builder(null, getString(R.string.suspend_now), suspend).build())
                 }
             }
-            .addAction(Notification.Action.Builder(null, getString(R.string.stop_session), stop).build())
+            .addAction(
+                if (SessionState.mode == MODE_STEAM) {
+                    // Tap-time decision: the activity asks first only when a game or download is active.
+                    Notification.Action.Builder(null, getString(R.string.end_steam_session), endSteam).build()
+                } else {
+                    Notification.Action.Builder(null, getString(R.string.stop_session), stop).build()
+                },
+            )
             .setOngoing(true)
             .setShowWhen(false)
             .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
@@ -2777,6 +2756,7 @@ class SessionService : Service() {
         private val STRAGGLERS = listOf("droiddeck-session", "gamescope", "Xwayland", "steamrtarm64",
             "steamwebhelper", "linuxfs/opt/android-host/proot", "/libproot.so", "pulseaudio/libpulseaudio.so")
         private const val GRACE_MS = 1200L
+        private const val LEFTOVER_RECHECK_MS = 1000L
         private const val WINE_SAVE_MS = 3000L
         private const val STEAM_PICKUP_MS = 1500L
         private const val STEAM_EXIT_MS = 10_000L

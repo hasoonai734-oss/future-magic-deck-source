@@ -143,6 +143,7 @@ internal fun SteamHome(s: FrontEndState, a: FrontEndActions, modifier: Modifier)
             }
         },
         onOpen = a.onSteamSettings, onPrimary = a.onPlay,
+        beside = { EndSteamSessionButton() },
         modifier = modifier.clipToBounds(),
         start = if (narrow) 20.dp else 44.dp, bottom = 44.dp,
         onTextBounds = { words = it },

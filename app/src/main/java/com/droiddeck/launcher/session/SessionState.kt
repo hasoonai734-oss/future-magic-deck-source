@@ -45,8 +45,22 @@ object SessionState {
 
     val startLock = Any()
 
+    // Snapshot-backed so Compose screens (the home "End Steam session" button) recompose when a
+    // session starts or ends; reads and writes stay thread-safe from the service's worker threads.
+    private val runningState = mutableStateOf(false)
+    var running: Boolean
+        get() = runningState.value
+        set(value) {
+            runningState.value = value
+        }
+
+    /** Mirrors SessionService's Steam download monitor, so "End Steam session" can ask first. */
     @Volatile
-    var running = false
+    var steamDownloadActive = false
+
+    /** Set when the user asked to end the session, so its end is announced once it really ended. */
+    @Volatile
+    var endAnnouncePending = false
     @Volatile
     var activityDisplayId = 0
     @Volatile
