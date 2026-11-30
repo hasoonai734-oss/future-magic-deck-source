@@ -29,7 +29,14 @@ class BuildWatermarkTest {
     fun localBuildShowsBranch() {
         assertEquals(
             listOf("LOCAL | abcdef0", "feat/thing"),
-            BuildWatermark.lines(pr = 0, ci = false, commit = "abcdef0123", title = "", branch = "feat/thing"),
+            BuildWatermark.lines(pr = 0, ci = false, commit = "abcdef0123", title = "", branch = "feat/thing", stable = false),
         )
+    }
+
+    @Test
+    fun stableReleaseShowsNoBuildLabel() {
+        assertNull(BuildWatermark.lines(pr = 0, ci = false, commit = "abcdef0123", title = "", branch = "master", stable = true))
+        // A PR build stays labelled even with a plain version name.
+        assertEquals("PR-7 | abcdef0", BuildWatermark.lines(pr = 7, ci = true, commit = "abcdef0123", title = "x", branch = "", stable = true)!![0])
     }
 }

@@ -147,7 +147,8 @@ internal fun UpdatesPage(s: FrontEndState, a: FrontEndActions, modifier: Modifie
                         Box(Modifier.weight(1.15f)) { StatusPanel(s, u, ua, me) }
                     }
                 }
-                Box(Modifier.padding(top = 18.dp)) {
+                // Stable releases draw no build label (only a Lab overlay could), so the toggle goes too.
+                if (BuildWatermark.lines() != null || com.droiddeck.launcher.lab.LabOverlay.active != null) Box(Modifier.padding(top = 18.dp)) {
                     ToggleRow(
                         host, "build-watermark", stringResource(R.string.setup_build_watermark),
                         stringResource(R.string.setup_build_watermark_hint), s.buildWatermark,
@@ -307,11 +308,13 @@ private fun ChannelPicker(u: UpdatesState, ua: UpdatesActions, sessionRunning: B
             Icons.Outlined.Verified, stringResource(R.string.upd_stable), stringResource(R.string.upd_stable_hint),
             catalog?.stable?.let { stringResource(R.string.upd_version_ago, it.version ?: it.tag, ago(it.publishedAt)) }, u.follow.channel == Channel.STABLE,
         ) { ua.onFollow(Follow(Channel.STABLE)) }
-        ChannelCard(
+        // Future Magic Deck stable: only offer the channels its catalog actually publishes.
+        val stableBuild = com.droiddeck.launcher.update.ReleaseInfo.stable
+        if (!stableBuild || catalog?.preview != null || u.follow.channel == Channel.NIGHTLY) ChannelCard(
             Icons.Outlined.Bolt, stringResource(R.string.upd_preview), stringResource(R.string.upd_preview_hint),
             catalog?.preview?.let { ago(it.publishedAt) }, u.follow.channel == Channel.NIGHTLY,
         ) { ua.onFollow(Follow(Channel.NIGHTLY)) }
-        ChannelCard(
+        if (!stableBuild || tests.isNotEmpty() || u.follow.channel == Channel.TEST) ChannelCard(
             Icons.Outlined.Science, stringResource(R.string.upd_tests), stringResource(R.string.upd_tests_hint),
             if (tests.isEmpty()) stringResource(R.string.upd_tests_none) else pluralStringResource(R.plurals.upd_tests_count, ready, ready),
             u.follow.channel == Channel.TEST, enabled = tests.isNotEmpty() || u.follow.channel == Channel.TEST,

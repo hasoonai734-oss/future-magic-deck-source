@@ -34,8 +34,11 @@ object BuildWatermark {
         commit: String = BuildConfig.SOURCE_COMMIT,
         title: String = BuildConfig.PR_TITLE,
         branch: String = BuildConfig.BUILD_BRANCH,
+        stable: Boolean = com.droiddeck.launcher.update.ReleaseInfo.isStableName(BuildConfig.VERSION_NAME),
     ): List<String>? {
         if (ci && pr <= 0) return null
+        // A stable release (versionName "0.1") is not a test build: no LOCAL/branch label on screen.
+        if (stable && pr <= 0) return null
         val hash = commit.take(7).ifEmpty { "unknown" }
         val head = if (pr > 0) "PR-$pr | $hash" else "LOCAL | $hash"
         val detail = (if (pr > 0) title else branch).trim()

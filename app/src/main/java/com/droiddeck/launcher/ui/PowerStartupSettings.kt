@@ -169,6 +169,6 @@ internal fun AboutSettingsGroup() {
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             BrandLogoImage(96.dp, contentDescription = stringResource(R.string.about_logo_desc))
         }
-        SettingsRow(stringResource(R.string.about_version), stringResource(R.string.about_attribution)) {}
+        SettingsRow(stringResource(R.string.about_version, com.droiddeck.launcher.BuildConfig.VERSION_NAME), stringResource(R.string.about_attribution)) {}
     }
 }

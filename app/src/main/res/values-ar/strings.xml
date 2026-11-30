@@ -4300,7 +4300,6 @@
     <string name="startup_sound_hint">اترك ستيم يشغّل فيلم وصوت بدء وضع الألعاب الخاص به عند بدء وضع الصورة الكبيرة.</string>
     <string name="battery_saver_stopped_notice">تم إيقاف الجلسة السابقة لتوفير البطارية.</string>
     <string name="about_group">حول</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 14</string>
     <string name="about_attribution">مبني على DroidDeck، رخصة GPL-3.0</string>
     <string name="about_logo_desc">شعار Future Magic Deck: تنين بنفسجي عليه علم الإمارات، يمسك جهاز ألعاب محمول</string>
     <string name="background_stop_toggle">إيقاف الجلسة عند مغادرة التطبيق</string>
@@ -4503,7 +4502,7 @@
     <string name="rail_sync">Syncthing</string>
     <string name="downloads_settings">إعدادات التنزيل</string>
     <string name="dev_tools_title">أدوات المطوّر</string>
-    <string name="dev_tools_hint">الوكيل وسجلات الرسوميات وأدوات أخرى لاختبار Future Magic Deck</string>
+    <string name="dev_tools_hint">الوكيل وسجلات الرسوميات وأدوات المطوّرين الأخرى لـ Future Magic Deck</string>
     <string name="sheet_lip">خيارات</string>
     <string name="sheet_scope_steam">إعدادات Steam الافتراضية · تُستخدم في كل مرة يبدأ فيها Steam</string>
     <string name="sheet_scope_desktop">إعدادات سطح المكتب الافتراضية · تُستخدم في كل مرة يبدأ فيها سطح المكتب</string>

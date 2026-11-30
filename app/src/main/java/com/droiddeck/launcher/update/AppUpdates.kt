@@ -168,7 +168,7 @@ object AppUpdates {
         return when (follow.channel) {
             Channel.STABLE -> when {
                 me.pr != 0 -> Offer.SWITCH
-                // versionCode is what Android orders installs by; test names ("0.1-test22") tie in compareVersions.
+                // versionCode is what Android orders installs by (stable 0.1 is vc43, after every 0.1-testN).
                 r.versionCode > me.versionCode -> Offer.UPDATE
                 compareVersions(r.version ?: "", me.version) > 0 -> Offer.UPDATE
                 else -> Offer.AHEAD
@@ -434,14 +434,31 @@ object AppUpdates {
 
     fun compareVersions(a: String, b: String): Int {
         // "test22" counts as 22, so 0.1-test22 sorts after 0.1-test21 (it used to read as 0 and tie).
+        // A plain release sorts after its own pre-releases: 0.1 > 0.1-test24 (it used to read as older).
         fun part(s: String) = s.toIntOrNull() ?: Regex("\\d{1,9}").find(s)?.value?.toIntOrNull() ?: 0
-        val x = a.removePrefix("v").split('.', '-').map(::part)
-        val y = b.removePrefix("v").split('.', '-').map(::part)
-        for (i in 0 until maxOf(x.size, y.size)) {
-            val c = (x.getOrElse(i) { 0 }).compareTo(y.getOrElse(i) { 0 })
-            if (c != 0) return c
+        fun split(v: String): Pair<List<Int>, List<Int>?> {
+            val t = v.trim().removePrefix("v")
+            val dash = t.indexOf('-')
+            val core = if (dash < 0) t else t.substring(0, dash)
+            val pre = if (dash < 0) null else t.substring(dash + 1)
+            return core.split('.').map(::part) to pre?.split('.', '-')?.map(::part)
         }
-        return 0
+        fun cmp(x: List<Int>, y: List<Int>): Int {
+            for (i in 0 until maxOf(x.size, y.size)) {
+                val c = (x.getOrElse(i) { 0 }).compareTo(y.getOrElse(i) { 0 })
+                if (c != 0) return c
+            }
+            return 0
+        }
+        val (xc, xp) = split(a)
+        val (yc, yp) = split(b)
+        cmp(xc, yc).let { if (it != 0) return it }
+        return when {
+            xp == null && yp == null -> 0
+            xp == null -> 1
+            yp == null -> -1
+            else -> cmp(xp, yp)
+        }
     }
 
     private fun get(context: Context, url: String): String {

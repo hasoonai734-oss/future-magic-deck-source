@@ -4378,7 +4378,7 @@
     <string name="rail_sync">Syncthing</string>
     <string name="downloads_settings">Download settings</string>
     <string name="dev_tools_title">Developer tools</string>
-    <string name="dev_tools_hint">Agent, graphics logs and other tools for testing Future Magic Deck</string>
+    <string name="dev_tools_hint">Agent, graphics logs and other developer tools for Future Magic Deck</string>
     <string name="sheet_lip">Options</string>
     <string name="sheet_scope_steam">Steam defaults · used each time Steam starts</string>
     <string name="sheet_scope_desktop">Desktop defaults · used each time Desktop starts</string>
@@ -4448,7 +4448,7 @@
     <string name="startup_sound_hint">Let Steam play its own Gaming Mode boot movie and sound when Big Picture starts.</string>
     <string name="battery_saver_stopped_notice">The last session was stopped to save battery.</string>
     <string name="about_group">About</string>
-    <string name="about_version">Future Magic Deck 0.1 Test 14</string>
+    <string name="about_version" translatable="false">Future Magic Deck %1$s</string>
     <string name="about_attribution">Based on DroidDeck, GPL-3.0</string>
     <string name="about_logo_desc">Future Magic Deck logo: a purple dragon with the UAE flag, holding a handheld game console</string>
     <string name="background_stop_toggle">Stop the session when you leave the app</string>

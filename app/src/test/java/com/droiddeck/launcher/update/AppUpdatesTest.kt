@@ -125,6 +125,26 @@ class AppUpdatesTest {
         assertTrue(AppUpdates.compareVersions("0.1-test22", "0.1-test21") > 0)
         assertTrue(AppUpdates.compareVersions("0.1-test9", "0.1-test10") < 0)
         assertEquals(0, AppUpdates.compareVersions("0.1-test22", "0.1-test22"))
+        // Stable 0.1 is newer than every 0.1 test build, and older than the next release's tests.
+        assertTrue(AppUpdates.compareVersions("0.1", "0.1-test24") > 0)
+        assertTrue(AppUpdates.compareVersions("v0.1", "0.1-test99") > 0)
+        assertTrue(AppUpdates.compareVersions("0.1-test24", "0.1") < 0)
+        assertTrue(AppUpdates.compareVersions("0.2-test1", "0.1") > 0)
+        assertEquals(0, AppUpdates.compareVersions("0.1", "v0.1.0"))
+    }
+
+    @Test
+    fun stable01IsAnUpdateForEveryTestBuild() {
+        val stable = release("abcdef1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", version = "0.1", versionCode = 43)
+        val c = AppUpdates.Catalog(stable = stable, preview = null, tests = emptyList(), checkedAt = 0L)
+        for ((name, code) in listOf("0.1-test14" to 32, "0.1-test21" to 39, "0.1-test22" to 40, "0.1-test23" to 41, "0.1-test24" to 42)) {
+            val me = me("7654321bbb", version = name, versionCode = code)
+            assertEquals(name, Offer.UPDATE, AppUpdates.offer(c, Follow(Channel.STABLE), me))
+            assertNull(name, AppUpdates.installBlock(stable, me))
+        }
+        assertEquals(Channel.STABLE, AppUpdates.guessFollow(c, me("7654321bbb", version = "0.1-test24", versionCode = 42)).follow.channel)
+        assertTrue(com.droiddeck.launcher.update.ReleaseInfo.isStableName("0.1"))
+        assertFalse(com.droiddeck.launcher.update.ReleaseInfo.isStableName("0.1-test24"))
     }
 
     @Test
