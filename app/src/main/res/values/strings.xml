@@ -4614,4 +4614,8 @@
     <string name="end_steam_session_confirm_yes">End session</string>
     <string name="end_steam_session_confirm_no">Keep playing</string>
     <string name="steam_session_not_running">No Steam session is running</string>
+    <!-- Future Magic Deck 0.1-test24: End session inside the session screen (Hussain, t166u) -->
+    <string name="end_session">End session</string>
+    <string name="ending_session">Ending the session…</string>
+    <string name="session_ended">Session ended</string>
 </resources>

@@ -2572,10 +2572,6 @@ class SessionService : Service() {
             this, 1, Intent(this, SessionService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val endSteam = PendingIntent.getActivity(
-            this, 4, EndSteamSessionActivity.intent(this, fromNotification = true),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val resume = PendingIntent.getActivity(
             this, 2,
             Intent(this, SessionActivity::class.java)
@@ -2603,14 +2599,13 @@ class SessionService : Service() {
                     addAction(Notification.Action.Builder(null, getString(R.string.suspend_now), suspend).build())
                 }
             }
-            .addAction(
-                if (SessionState.mode == MODE_STEAM) {
-                    // Tap-time decision: the activity asks first only when a game or download is active.
-                    Notification.Action.Builder(null, getString(R.string.end_steam_session), endSteam).build()
-                } else {
-                    Notification.Action.Builder(null, getString(R.string.stop_session), stop).build()
-                },
-            )
+            .apply {
+                // Test 24 (Hussain, t166u): Steam is ended from inside the app (session menu and the
+                // quick-access "End session" over Steam), not from the notification.
+                if (SteamSessionEnd.notificationOffersStop(SessionState.mode)) {
+                    addAction(Notification.Action.Builder(null, getString(R.string.stop_session), stop).build())
+                }
+            }
             .setOngoing(true)
             .setShowWhen(false)
             .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }

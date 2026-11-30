@@ -1,5 +1,7 @@
 package com.droiddeck.launcher.session
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -52,9 +54,8 @@ object SteamSessionEnd {
         else -> R.string.session_notification_background
     }
 
-    @StringRes
-    fun actionLabel(mode: String): Int =
-        if (mode == SessionService.MODE_STEAM) R.string.end_steam_session else R.string.stop_session
+    /** Steam sessions are ended in the app, so their notification carries no stop button. */
+    fun notificationOffersStop(mode: String): Boolean = mode != SessionService.MODE_STEAM
 
     /** True when there is something to end (a running or still-starting session). */
     fun active(): Boolean = SessionState.running || SessionState.phase.let {
@@ -71,14 +72,49 @@ object SteamSessionEnd {
             announce(app, context.getString(R.string.steam_session_not_running))
             return false
         }
-        SessionState.endAnnouncePending = SessionState.running
-        announce(app, context.getString(R.string.ending_steam_session), toast = false)
-        SessionService.stop(app)
+        announce(app, context.getString(if (steamMode()) R.string.ending_steam_session else R.string.ending_session), toast = false)
+        requestStop(app)
         return true
     }
 
+    /** SessionService.stop, remembering to announce the end once the teardown has really finished. */
+    fun requestStop(context: Context) {
+        SessionState.endAnnounceSteam = steamMode()
+        SessionState.endAnnouncePending = SessionState.running
+        SessionService.stop(context.applicationContext ?: context)
+    }
+
+    private fun steamMode() = SessionState.mode == SessionService.MODE_STEAM
+
+    @StringRes
+    fun endedMessage(steam: Boolean): Int = if (steam) R.string.steam_session_ended else R.string.session_ended
+
     fun announceEnded(context: Context) {
-        announce(context.applicationContext ?: context, context.getString(R.string.steam_session_ended))
+        announce(context.applicationContext ?: context, context.getString(endedMessage(SessionState.endAnnounceSteam)))
+    }
+
+    /**
+     * The shared "End session" flow (home button, in-session menu, quick access over Steam): end at
+     * once when nothing would be lost, otherwise ask in a platform AlertDialog that Jieshuo and
+     * TalkBack read as title, message and two labelled buttons. [onEnded] runs after the stop was
+     * requested; [onCancelled] when the user keeps playing. Returns the dialog when one is shown.
+     */
+    fun confirmThenEnd(activity: Activity, onEnded: () -> Unit = {}, onCancelled: () -> Unit = {}): AlertDialog? {
+        val message = confirmationMessage(currentConfirmation())
+        if (message == null || !SessionState.running) {
+            end(activity)
+            onEnded()
+            return null
+        }
+        var decided = false
+        return AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(R.string.end_steam_session_confirm_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.end_steam_session_confirm_yes) { _, _ -> decided = true; end(activity); onEnded() }
+            .setNegativeButton(R.string.end_steam_session_confirm_no) { _, _ -> decided = true; onCancelled() }
+            .setOnCancelListener { if (!decided) { decided = true; onCancelled() } }
+            .create()
+            .also { it.show() }
     }
 
     private val main by lazy { Handler(Looper.getMainLooper()) }

@@ -378,6 +378,8 @@ class DrawerActions(
     val onUnfoldedControlsWithController: (Boolean) -> Unit = {},
     val onShareLogs: () -> Unit,
     val onStop: () -> Unit,
+    /** Test 24: the labelled "End session" item at the top of the menu (confirm only if a game or download runs). */
+    val onEndSession: (() -> Unit)? = null,
     val onStopFrom: ((androidx.compose.ui.geometry.Rect?) -> Unit)? = null,
     val onClose: () -> Unit,
     val onDismissScreen: (() -> Unit)? = null,
@@ -563,6 +565,9 @@ internal fun SessionDrawer(open: Boolean, requestedPage: SessionDrawerPage, cont
             ) {
                 val showPicker = a.secondScreenDisplays.isNotEmpty()
                 val roomyHeader = sheetWidth >= if (showPicker) 560.dp else 408.dp
+                a.onEndSession?.let { endSession ->
+                    DrawerEndSessionItem(focus.track(page, "end-session").padding(bottom = 6.dp)) { host.open = null; endSession() }
+                }
                 // Fixed-size header buttons (STEAM, ⋯, stop) overlapped each other at large font sizes.
                 CappedFontScale {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {

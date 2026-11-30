@@ -1319,6 +1319,9 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
                     drawerOpen = true
                 }
                 if (!drawerOpen && !pcKeyboardOpen && !loading.visible) {
+                    // Test 24 (Hussain, t166u): with Jieshuo on, "End session" and "Open the session menu"
+                    // are named buttons in the top corner over Steam, first in the overlay's focus order.
+                    com.droiddeck.launcher.ui.SessionQuickAccess(onEnd = ::endSessionFromApp, onMenu = { drawerOpen = true })
                     com.droiddeck.launcher.ui.DrawerEntryHint(SessionState.mode == SessionService.MODE_STEAM, backActionsInverted) { drawerOpen = true }
                     if (cornerTap) com.droiddeck.launcher.ui.DrawerCornerTap { drawerOpen = true }
                 }
@@ -2027,11 +2030,12 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             onUnfoldedControlsWithController = ::chooseUnfoldedControlsWithController,
             onBackground = { drawerOpen = false; pip.background(); moveTaskToBack(true) },
             onShareLogs = { drawerOpen = false; shareCurrentSessionLogs() },
-            onStop = { drawerOpen = false; SessionService.stop(this@SessionActivity); finish() },
+            onStop = { drawerOpen = false; com.droiddeck.launcher.session.SteamSessionEnd.requestStop(this@SessionActivity); finish() },
+            onEndSession = ::endSessionFromApp,
             onStopFrom = { onScreen ->
                 drawerOpen = false
                 if (onScreen == null || com.droiddeck.launcher.ui.Motion.scale == 0f || quitFrom != null) {
-                    if (quitFrom == null) { SessionService.stop(this@SessionActivity); finish() }
+                    if (quitFrom == null) { com.droiddeck.launcher.session.SteamSessionEnd.requestStop(this@SessionActivity); finish() }
                 } else {
                     val at = IntArray(2).also { sessionOverlay.getLocationOnScreen(it) }
                     quitFrom = onScreen.translate(-at[0].toFloat(), -at[1].toFloat())
@@ -3521,6 +3525,19 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
             }
         }
         handler.post(poll)
+    }
+
+    private var endSessionDialog: android.app.AlertDialog? = null
+
+    /** "End session" from the session menu or the quick access over Steam: the Test 23 shutdown flow. */
+    private fun endSessionFromApp() {
+        drawerOpen = false
+        if (endSessionDialog?.isShowing == true) return
+        endSessionDialog = com.droiddeck.launcher.session.SteamSessionEnd.confirmThenEnd(
+            this,
+            onEnded = { endSessionDialog = null; finish() },
+            onCancelled = { endSessionDialog = null },
+        )
     }
 
     private fun onSessionEnded(status: Int) {
@@ -6946,6 +6963,8 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     }
 
     override fun onDestroy() {
+        endSessionDialog?.dismiss()
+        endSessionDialog = null
         steamFocusReader?.shutdown()
         com.droiddeck.launcher.storage.CompatToolCleanup.noteSteamToolsSettled()
         uiHandler.removeCallbacks(panelHeldCheck)

@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
-import com.droiddeck.launcher.R
 
 /**
  * Invisible host for "End Steam session" from the notification or the home screen. With nothing
@@ -30,20 +29,8 @@ class EndSteamSessionActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         Log.i(TAG, "end Steam session requested from ${if (intent.getBooleanExtra(EXTRA_FROM_NOTIFICATION, false)) "the notification" else "the app"}")
-        val message = SteamSessionEnd.confirmationMessage(SteamSessionEnd.currentConfirmation())
-        if (message == null || !SessionState.running) {
-            SteamSessionEnd.end(this)
-            finish()
-            return
-        }
-        dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(R.string.end_steam_session_confirm_title)
-            .setMessage(message)
-            .setPositiveButton(R.string.end_steam_session_confirm_yes) { _, _ -> SteamSessionEnd.end(this) }
-            .setNegativeButton(R.string.end_steam_session_confirm_no, null)
-            .setOnDismissListener { finish() }
-            .create()
-            .also { it.show() }
+        dialog = SteamSessionEnd.confirmThenEnd(this, onEnded = { finish() }, onCancelled = { finish() })
+        dialog?.setOnDismissListener { finish() }
     }
 
     override fun onDestroy() {

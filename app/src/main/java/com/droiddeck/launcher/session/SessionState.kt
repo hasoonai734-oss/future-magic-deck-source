@@ -61,6 +61,10 @@ object SessionState {
     /** Set when the user asked to end the session, so its end is announced once it really ended. */
     @Volatile
     var endAnnouncePending = false
+
+    /** Which words the end announcement uses: "Steam session ended" or plain "Session ended". */
+    @Volatile
+    var endAnnounceSteam = true
     @Volatile
     var activityDisplayId = 0
     @Volatile

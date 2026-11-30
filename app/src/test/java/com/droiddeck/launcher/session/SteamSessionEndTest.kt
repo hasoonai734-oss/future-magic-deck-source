@@ -66,13 +66,13 @@ class SteamSessionEndTest {
         assertTrue(SteamSessionEnd.currentConfirmation() in setOf(Confirm.NONE, Confirm.GAME))
     }
 
-    @Test fun notification_saysSteamRunsInTheBackground_andOffersEndSteamSession() {
+    @Test fun notification_saysSteamRunsInTheBackground_withoutAnEndButton() {
         assertEquals(R.string.session_notification_steam_background, SteamSessionEnd.notificationText(SessionService.MODE_STEAM, false, false))
         assertEquals(R.string.session_notification_background, SteamSessionEnd.notificationText("desktop", false, false))
         assertEquals(R.string.session_notification_paused, SteamSessionEnd.notificationText(SessionService.MODE_STEAM, true, true))
         assertEquals(R.string.session_notification_downloads, SteamSessionEnd.notificationText(SessionService.MODE_STEAM, false, true))
-        assertEquals(R.string.end_steam_session, SteamSessionEnd.actionLabel(SessionService.MODE_STEAM))
-        assertEquals(R.string.stop_session, SteamSessionEnd.actionLabel("desktop"))
+        assertFalse("Steam is ended in the app, not from the notification", SteamSessionEnd.notificationOffersStop(SessionService.MODE_STEAM))
+        assertTrue(SteamSessionEnd.notificationOffersStop("desktop"))
     }
 
     private val ids = listOf(

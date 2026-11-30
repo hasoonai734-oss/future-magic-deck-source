@@ -4709,4 +4709,8 @@
     <string name="end_steam_session_confirm_yes">إنهاء الجلسة</string>
     <string name="end_steam_session_confirm_no">كمّل اللعب</string>
     <string name="steam_session_not_running">ما فيه جلسة ستيم شغالة</string>
+    <!-- Future Magic Deck 0.1-test24: إنهاء الجلسة داخل شاشة الجلسة -->
+    <string name="end_session">إنهاء الجلسة</string>
+    <string name="ending_session">جاري إنهاء الجلسة…</string>
+    <string name="session_ended">تم إنهاء الجلسة</string>
 </resources>
